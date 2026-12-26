@@ -43,15 +43,16 @@ def main():
     )
 
     def inline_img(match):
-        src = match.group(1)
+        src = match.group(1).split("?")[0]
         img_path = os.path.join(ROOT, src)
         if not os.path.exists(img_path):
             return match.group(0)
+        ext = "jpeg" if src.lower().endswith((".jpg", ".jpeg")) else "png"
         with open(img_path, "rb") as f:
             b64 = base64.b64encode(f.read()).decode("ascii")
-        return f'src="data:image/png;base64,{b64}"'
+        return f'src="data:image/{ext};base64,{b64}"'
 
-    html = re.sub(r'src="(assets/media/[^"]+\.png)"', inline_img, html)
+    html = re.sub(r'src="(assets/[^"]+\.(?:png|jpg|jpeg))(?:\?[^"]*)?"', inline_img, html)
 
     def inline_script(match):
         src = match.group(1).split("?")[0]

@@ -39,7 +39,8 @@
       catLabel,
       desc,
       prompt,
-      format: format || '4:3'
+      format: format || '4:3',
+      image: `assets/prompts/pm-${String(num).padStart(2, '0')}.jpg`
     };
   }
 

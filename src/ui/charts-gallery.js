@@ -20,6 +20,7 @@
   let searchQuery = '';
   let activeChartId = null;
   let activeCodeLang = 'r';
+  let activeSampleOverride = null;
 
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -28,6 +29,7 @@
   function getRefs() {
     return {
       data: globalThis.IAYB.d3GalleryData,
+      adapter: globalThis.IAYB.d3Adapter,
       rend: globalThis.IAYB.d3GalleryRenderers,
       mount: document.getElementById('d3-gallery-mount')
     };
@@ -54,12 +56,16 @@
     });
   }
 
-  function renderCard(item, rend) {
+  function renderCard(item, rend, adapter) {
     const modeBadge = item.isAnimated
       ? '<span class="d3-mode-badge">ANİMASYON</span>'
       : item.isInteractive
         ? '<span class="d3-mode-badge">ETKİLEŞİM</span>'
         : '';
+    const b = adapter ? adapter.resolveBinding(item) : null;
+    const dataBadge = b
+      ? `<strong>${esc(b.shortTitle)}</strong> · n=${b.n} · ${esc(b.colsSummary)}`
+      : `<strong>Veri:</strong> ${esc(item.recommendedData || 'Tablosal')}`;
     return `
       <button type="button" class="d3-card" data-d3-id="${esc(item.id)}" title="${esc(item.desc)}">
         <div class="d3-card-thumb">${rend.renderThumbnailSVG(item)}</div>
@@ -70,27 +76,27 @@
           </div>
           <span class="d3-card-title">${esc(item.titleTR)}</span>
           <span class="d3-card-sub">${esc(item.title)}</span>
-          <div class="d3-card-data"><strong>Veri:</strong> ${esc(item.recommendedData || 'Tablosal')}</div>
+          <div class="d3-card-data">${dataBadge}</div>
         </div>
       </button>`;
   }
 
   function render() {
-    const { data, rend, mount } = getRefs();
+    const { data, adapter, rend, mount } = getRefs();
     if (!mount || !data || !rend) return;
 
     if (activeChartId) {
       const item = data.getById(activeChartId);
       if (item) {
-        renderDetail(mount, data, rend, item);
+        renderDetail(mount, data, adapter, rend, item);
         return;
       }
       activeChartId = null;
     }
-    renderGrid(mount, data, rend);
+    renderGrid(mount, data, adapter, rend);
   }
 
-  function renderGrid(mount, data, rend) {
+  function renderGrid(mount, data, adapter, rend) {
     const q = searchQuery.trim().toLowerCase();
     const list = data.getByCategory(activeCat).filter(item => {
       if (!q) return true;
@@ -118,12 +124,12 @@
               <h3>${esc(cat.label)} <span>${esc(cat.id)}</span></h3>
               <span class="badge badge-primary">${items.length} Grafik</span>
             </div>
-            <div class="d3-grid">${items.map(it => renderCard(it, rend)).join('')}</div>
+            <div class="d3-grid">${items.map(it => renderCard(it, rend, adapter)).join('')}</div>
           </section>
         `;
       }).join('');
     } else {
-      bodyHtml = `<div class="d3-grid">${list.map(it => renderCard(it, rend)).join('') || '<p class="k-muted">Aramanızla eşleşen grafik bulunamadı.</p>'}</div>`;
+      bodyHtml = `<div class="d3-grid">${list.map(it => renderCard(it, rend, adapter)).join('') || '<p class="k-muted">Aramanızla eşleşen grafik bulunamadı.</p>'}</div>`;
     }
 
     mount.innerHTML = `
@@ -149,7 +155,7 @@
     if (searchEl) {
       searchEl.addEventListener('input', e => {
         searchQuery = e.target.value;
-        renderGrid(mount, data, rend);
+        renderGrid(mount, data, adapter, rend);
         const again = mount.querySelector('#d3-search-input');
         if (again) {
           again.focus();
@@ -168,15 +174,38 @@
     mount.querySelectorAll('[data-d3-id]').forEach(card => {
       card.addEventListener('click', () => {
         activeChartId = card.dataset.d3Id;
+        activeSampleOverride = null;
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
   }
 
-  function renderDetail(mount, data, rend, item) {
-    const codeObj = data.getChartCode(item);
+  function renderDetail(mount, data, adapter, rend, item) {
+    const b = adapter ? adapter.resolveBinding(item, activeSampleOverride) : null;
+    const compat = adapter ? adapter.getCompatibleDatasets(item) : [];
+    const codeObj = (adapter && b)
+      ? adapter.generateRealChartCode(item, b)
+      : data.getChartCode(item);
     const activeCode = activeCodeLang === 'py' ? codeObj.pyCode : codeObj.rCode;
+
+    const dsOptions = compat.map(ds =>
+      `<option value="${esc(ds.key)}" ${b && ds.key === b.sampleKey ? 'selected' : ''}>${esc(ds.title)} (n=${ds.n})</option>`
+    ).join('');
+
+    const previewTable = (b && b.previewRows && b.previewRows.length) ? `
+      <div class="d3-sample-preview">
+        <div class="d3-preview-head">
+          <span>KULLANILAN ÖRNEK VERİ ÖNİZLEMESİ (İLK ${b.previewRows.length} / ${b.n} SATIR)</span>
+          <span>${esc(b.colsSummary)}</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>${b.previewHeaders.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+            <tbody>${b.previewRows.map(r => `<tr>${b.previewHeaders.map(h => `<td>${esc(r[h])}</td>`).join('')}</tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>` : '';
 
     mount.innerHTML = `
       ${renderSubSwitcher()}
@@ -205,15 +234,26 @@
           </div>
         </div>
 
+        ${b ? `
+        <div class="d3-dataset-bar">
+          <div class="d3-dataset-bar-left">
+            <label for="d3-dataset-select">Örnek Veri Seti</label>
+            <select id="d3-dataset-select" class="k-input">${dsOptions}</select>
+          </div>
+          <button type="button" class="k-btn k-btn-ghost k-btn-sm" id="d3-open-analysis-btn">Analiz Aracında Aç →</button>
+        </div>` : ''}
+
         <div class="d3-stage" id="d3-detail-svg-box">
-          ${rend.renderFullChartSVG(item)}
+          ${rend.renderFullChartSVG(item, activeSampleOverride)}
         </div>
+
+        ${previewTable}
 
         <section id="d3-code-section" class="d3-code-section">
           <div class="d3-code-bar">
             <div>
               <div class="k-eyebrow">UYGULAMA KODU</div>
-              <h3 class="k-h3">${esc(item.titleTR)} — R &amp; Python Kodu</h3>
+              <h3 class="k-h3">${esc(item.titleTR)} — R &amp; Python Kodu (${esc(b ? b.shortTitle : '')})</h3>
             </div>
             <div class="d3-lang-switch" role="tablist">
               <button type="button" class="k-pill ${activeCodeLang === 'r' ? 'active' : ''}" data-d3-lang="r">R Kodu</button>
@@ -227,6 +267,23 @@
     `;
 
     bindSubSwitcher(mount);
+
+    const dsSelect = mount.querySelector('#d3-dataset-select');
+    if (dsSelect) {
+      dsSelect.addEventListener('change', e => {
+        activeSampleOverride = e.target.value;
+        renderDetail(mount, data, adapter, rend, item);
+      });
+    }
+
+    const openAnalysisBtn = mount.querySelector('#d3-open-analysis-btn');
+    if (openAnalysisBtn && b) {
+      openAnalysisBtn.addEventListener('click', () => {
+        if (globalThis.IAYB && typeof globalThis.IAYB.openSampleInAnalysis === 'function') {
+          globalThis.IAYB.openSampleInAnalysis(b.sampleKey);
+        }
+      });
+    }
 
     const stageBox = mount.querySelector('#d3-detail-svg-box');
     if (stageBox && typeof rend.attachStageBehavior === 'function') {
@@ -244,13 +301,14 @@
 
     mount.querySelector('#d3-back-btn').addEventListener('click', () => {
       activeChartId = null;
+      activeSampleOverride = null;
       render();
     });
 
     mount.querySelectorAll('[data-d3-lang]').forEach(btn => {
       btn.addEventListener('click', () => {
         activeCodeLang = btn.dataset.d3Lang;
-        renderDetail(mount, data, rend, item);
+        renderDetail(mount, data, adapter, rend, item);
       });
     });
 

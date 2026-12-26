@@ -457,6 +457,12 @@
     }
   }
   I.navigate = setPage;
+  I.openSampleInAnalysis = function (sampleKey) {
+    if (sampleKey && samples[sampleKey]) {
+      loadSample(sampleKey);
+    }
+    setPage('analysis');
+  };
 
   function activateTab(tabId, navContainer) {
     const scopeNav = navContainer || (state.page === 'report' ? $('reportTabs') : $('teachTabs'));

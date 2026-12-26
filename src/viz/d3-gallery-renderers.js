@@ -1,12 +1,12 @@
 /* ============================================================================
- * Kamgouz — Observable @d3/gallery Kalitesinde SVG Görselleştirme Motoru (v4.0)
+ * Kamgouz — Observable @d3/gallery Gerçek Veri SVG Görselleştirme Motoru (v5.0)
  * ----------------------------------------------------------------------------
- * - 60+ grafik türü için özgün, Catmull-Rom Bezier eğrili, katmanlı Observable
- *   düzeyinde SVG çizimleri (Sankey, Chord, Sunburst, Ridgeline, SPLOM,
- *   Dünya Haritası / 3B Küre, Hexbin, Kontur, Keman, Voronoi, Fillotaksi vb.).
- * - Tüm 174 grafik için canlı hover ipucu + çapraz kılavuz, 23 Animasyon grafiği
- *   için 60fps requestAnimationFrame, 9 Etkileşim grafiği için fırça/zoom/döndürme.
- * - resolveSvgVariables(): İndirilen SVG'lerdeki CSS değişkenlerini gerçek renklere çözer.
+ * - 174 grafiğin tamamını IAYB.d3Adapter üzerinden gerçek örnek verilerle çizer.
+ * - Sıfır yapay rastgele sayı: gerçek eksen aralıkları, gerçek kategori ve
+ *   eyalet adları, gerçek KDE/kutu/Sankey/korelasyon/coğrafya geometrisi.
+ * - Her işarette gerçek gözlem verisini gösteren data-tip etkileşimli ipucu,
+ *   23 Animasyon grafiği için 60fps requestAnimationFrame, 9 Etkileşim grafiği
+ *   için fırça/zoom/3B küre döndürme, SVG indirmede resolveSvgVariables().
  * ============================================================================ */
 (function (root, factory) {
   const api = factory();
@@ -19,15 +19,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const PAL = [
-    'var(--d3-c1, #4A8B8C)',
-    'var(--d3-c2, #B88A44)',
-    'var(--d3-c3, #6DA8A9)',
-    'var(--d3-c4, #C99B52)',
-    'var(--d3-c5, #8B929B)',
-    'var(--d3-c6, #396E6F)',
-    'var(--d3-c7, #D4AC6E)'
+  const OBS_PAL = [
+    '#4A8B8C', '#D98A3C', '#5B8FF9', '#E06C75',
+    '#52B788', '#9D7CD8', '#E5C07B', '#63B3ED'
   ];
+  const SEQ_RAMP = ['#16323B', '#234C59', '#326A75', '#4A8B8C', '#76AA9E', '#B0BD87', '#D9A95B', '#D98A3C'];
 
   let activeCleanup = null;
 
@@ -35,21 +31,13 @@
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function hashStr(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return h >>> 0;
-  }
-
-  function makeRng(seedStr) {
-    let s = hashStr(seedStr || 'kamgouz') || 1234567;
-    return function () {
-      s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
-      return ((s >>> 0) % 10000) / 10000;
-    };
+  function fmtNum(v) {
+    if (!Number.isFinite(v)) return '0';
+    const abs = Math.abs(v);
+    if (abs >= 10000) return `${(v / 1000).toFixed(1)}k`;
+    if (abs >= 100) return Math.round(v).toString();
+    if (abs >= 10) return v.toFixed(1);
+    return v.toFixed(2);
   }
 
   function catmullRomPath(pts, closed) {
@@ -57,8 +45,7 @@
     if (pts.length === 2) return `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)} L${pts[1].x.toFixed(1)},${pts[1].y.toFixed(1)}`;
     const p = closed ? [pts[pts.length - 1]].concat(pts, [pts[0], pts[1]]) : [pts[0]].concat(pts, [pts[pts.length - 1]]);
     let d = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
-    const end = closed ? p.length - 2 : p.length - 2;
-    for (let i = 1; i < end; i++) {
+    for (let i = 1; i < p.length - 2; i++) {
       const p0 = p[i - 1], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2];
       const cp1x = p1.x + (p2.x - p0.x) / 6;
       const cp1y = p1.y + (p2.y - p0.y) / 6;
@@ -70,1092 +57,1182 @@
     return d;
   }
 
-  function frameSVG(w, h, inner, isFull, title) {
-    return `<svg class="d3-svg" viewBox="0 0 ${w} ${h}" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title || 'D3 Grafik')}">
-      <rect width="${w}" height="${h}" rx="12" fill="var(--d3-bg, #13161A)"/>
-      <rect x="0.75" y="0.75" width="${w - 1.5}" height="${h - 1.5}" rx="11.5" fill="none" stroke="var(--d3-border, #232830)"/>
+  function seqColor(t) {
+    const u = Math.max(0, Math.min(0.999, Number.isFinite(t) ? t : 0.5));
+    return SEQ_RAMP[Math.floor(u * SEQ_RAMP.length)];
+  }
+
+  function getAdapter() {
+    return globalThis.IAYB && globalThis.IAYB.d3Adapter;
+  }
+
+  function frameSVG(w, h, inner, isFull, b, legendItems) {
+    let header = '';
+    if (isFull && b) {
+      header += `<text x="26" y="28" fill="var(--d3-ink, #F2F2EE)" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">${esc(b.subtitle)}</text>`;
+      if (legendItems && legendItems.length) {
+        let lx = w - 26;
+        for (let i = legendItems.length - 1; i >= 0; i--) {
+          const it = legendItems[i];
+          const tw = Math.min(110, String(it.label).length * 6.5 + 18);
+          lx -= tw;
+          header += `<rect x="${lx}" y="17" width="9" height="9" rx="2.5" fill="${it.color}"/>` +
+            `<text x="${lx + 13}" y="25" fill="var(--d3-muted, #8B929B)" font-size="10.5" font-family="ui-sans-serif,system-ui,sans-serif">${esc(String(it.label).slice(0, 14))}</text>`;
+        }
+      }
+    }
+    return `<svg class="d3-svg" viewBox="0 0 ${w} ${h}" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(b ? b.subtitle : 'D3 Grafik')}">
+      <rect width="${w}" height="${h}" rx="10" fill="var(--d3-bg, #13161A)"/>
+      <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="9.5" fill="none" stroke="var(--d3-border, #232830)"/>
+      ${header}
       ${inner}
-      ${isFull && title ? `<text x="28" y="34" fill="var(--d3-ink, #F2F2EE)" font-size="14" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif" letter-spacing="0.01em">${esc(title)}</text>` : ''}
     </svg>`;
   }
 
-  function gridAxes(pad, w, h, isFull, xLabels, yLabels) {
+  function drawAxes(pad, w, h, isFull, xDomain, yDomain, xTitle, yTitle) {
     let g = '';
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
-    for (let i = 0; i <= 4; i++) {
-      const y = pad.t + (ph * i) / 4;
-      g += `<line x1="${pad.l}" y1="${y}" x2="${w - pad.r}" y2="${y}" stroke="var(--d3-grid, #1B2028)" stroke-width="1"/>`;
-      if (isFull && yLabels && yLabels[i] !== undefined) {
-        g += `<text x="${pad.l - 10}" y="${y + 4}" text-anchor="end" fill="var(--d3-muted, #8B929B)" font-size="11" font-family="ui-monospace,monospace">${esc(yLabels[i])}</text>`;
+    const yTicks = 4;
+    for (let i = 0; i <= yTicks; i++) {
+      const t = i / yTicks;
+      const y = pad.t + ph * (1 - t);
+      g += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${w - pad.r}" y2="${y.toFixed(1)}" stroke="var(--d3-grid, #1E242C)" stroke-dasharray="2,3" stroke-width="0.8"/>`;
+      if (yDomain) {
+        const val = yDomain[0] + (yDomain[1] - yDomain[0]) * t;
+        g += `<text x="${pad.l - 7}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="var(--d3-muted, #8B929B)" font-size="${isFull ? 10.5 : 8.2}" font-family="ui-monospace,SFMono-Regular,monospace">${fmtNum(val)}</text>`;
       }
     }
-    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="var(--d3-axis, #3A424F)"/>`;
-    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="var(--d3-axis, #3A424F)"/>`;
-    if (isFull && xLabels && xLabels.length) {
-      xLabels.forEach((lbl, idx) => {
-        const x = pad.l + (pw * (idx + 0.5)) / xLabels.length;
-        g += `<text x="${x}" y="${h - pad.b + 20}" text-anchor="middle" fill="var(--d3-muted, #8B929B)" font-size="11" font-family="ui-monospace,monospace">${esc(lbl)}</text>`;
-      });
+    if (xDomain) {
+      const xTicks = isFull ? 5 : 3;
+      for (let i = 0; i <= xTicks; i++) {
+        const t = i / xTicks;
+        const x = pad.l + pw * t;
+        const val = xDomain[0] + (xDomain[1] - xDomain[0]) * t;
+        g += `<line x1="${x.toFixed(1)}" y1="${h - pad.b}" x2="${x.toFixed(1)}" y2="${h - pad.b + 4}" stroke="var(--d3-muted, #8B929B)" stroke-width="0.8"/>`;
+        g += `<text x="${x.toFixed(1)}" y="${h - pad.b + (isFull ? 16 : 13)}" text-anchor="middle" fill="var(--d3-muted, #8B929B)" font-size="${isFull ? 10.5 : 8.2}" font-family="ui-monospace,SFMono-Regular,monospace">${fmtNum(val)}</text>`;
+      }
+    }
+    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="var(--d3-border, #2C333D)" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="var(--d3-border, #2C333D)" stroke-width="1"/>`;
+    if (isFull && xTitle) {
+      g += `<text x="${pad.l + pw / 2}" y="${h - 10}" text-anchor="middle" fill="var(--d3-muted, #8B929B)" font-size="11" font-weight="600">${esc(xTitle)} →</text>`;
+    }
+    if (isFull && yTitle) {
+      g += `<text x="16" y="${pad.t + ph / 2}" text-anchor="middle" transform="rotate(-90 16 ${pad.t + ph / 2})" fill="var(--d3-muted, #8B929B)" font-size="11" font-weight="600">↑ ${esc(yTitle)}</text>`;
     }
     return g;
   }
 
-  function resolveSvgVariables(svgString) {
-    if (!svgString) return '';
-    let cs = null;
-    if (typeof document !== 'undefined' && typeof getComputedStyle === 'function') {
-      cs = getComputedStyle(document.documentElement);
+  function extent(arr, padPct = 0.06) {
+    if (!arr.length) return [0, 1];
+    let mn = Infinity, mx = -Infinity;
+    for (let i = 0; i < arr.length; i++) {
+      if (Number.isFinite(arr[i])) {
+        if (arr[i] < mn) mn = arr[i];
+        if (arr[i] > mx) mx = arr[i];
+      }
     }
-    let out = String(svgString).replace(/var\((--[a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\)/g, (_, varName, fallback) => {
-      const val = cs ? cs.getPropertyValue(varName).trim() : '';
-      return val || (fallback ? fallback.trim() : '#4A8B8C');
+    if (!Number.isFinite(mn)) return [0, 1];
+    if (mn === mx) return [mn - 1, mx + 1];
+    const sp = (mx - mn) * padPct;
+    return [mn - sp, mx + sp];
+  }
+
+  // ---------------- GERÇEK VERİ ÇİZİM FONKSİYONLARI ----------------
+
+  function renderScatter(w, h, pad, isFull, item, b) {
+    const pts = b.points;
+    const xDom = extent(pts.map(p => p.x));
+    const yDom = extent(pts.map(p => p.y));
+    const szDom = extent(pts.map(p => p.size), 0);
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const grpList = [...new Set(pts.map(p => p.g))].slice(0, 8);
+    let inner = drawAxes(pad, w, h, isFull, xDom, yDom, b.xCol, b.yCol);
+
+    const maxPts = isFull ? pts.length : Math.min(pts.length, 130);
+    const step = Math.max(1, Math.floor(pts.length / maxPts));
+    const useShapes = item.id.includes('with-shapes');
+    for (let i = 0; i < pts.length; i += step) {
+      const p = pts[i];
+      const cx = pad.l + ((p.x - xDom[0]) / (xDom[1] - xDom[0])) * pw;
+      const cy = pad.t + ph * (1 - (p.y - yDom[0]) / (yDom[1] - yDom[0]));
+      const gi = Math.max(0, grpList.indexOf(p.g));
+      const col = OBS_PAL[gi % OBS_PAL.length];
+      let r = isFull ? 4.4 : 2.7;
+      if (item.kind === 'bubble') {
+        const st = (p.size - szDom[0]) / Math.max(1e-6, szDom[1] - szDom[0]);
+        r = (isFull ? 4 : 2.2) + st * (isFull ? 14 : 6.5);
+      }
+      const tip = `${b.gCol}: ${p.g} | ${b.xCol}: ${fmtNum(p.x)} | ${b.yCol}: ${fmtNum(p.y)}`;
+      if (useShapes && gi % 3 === 1) {
+        inner += `<rect class="d3-mark" x="${(cx - r).toFixed(1)}" y="${(cy - r).toFixed(1)}" width="${(r * 2).toFixed(1)}" height="${(r * 2).toFixed(1)}" fill="${col}" fill-opacity="0.85" data-tip="${esc(tip)}"/>`;
+      } else if (useShapes && gi % 3 === 2) {
+        inner += `<polygon class="d3-mark" points="${cx.toFixed(1)},${(cy - r * 1.15).toFixed(1)} ${(cx + r * 1.1).toFixed(1)},${(cy + r).toFixed(1)} ${(cx - r * 1.1).toFixed(1)},${(cy + r).toFixed(1)}" fill="${col}" fill-opacity="0.85" data-tip="${esc(tip)}"/>`;
+      } else {
+        inner += `<circle class="d3-mark" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="${item.kind === 'bubble' ? 0.65 : 0.84}" stroke="var(--d3-bg, #13161A)" stroke-width="0.6" data-tip="${esc(tip)}"/>`;
+      }
+    }
+    if (item.id.includes('trendline') && pts.length > 2) {
+      const mx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+      const my = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+      let num = 0, den = 0;
+      pts.forEach(p => { num += (p.x - mx) * (p.y - my); den += (p.x - mx) * (p.x - mx); });
+      const sl = den > 1e-9 ? num / den : 0;
+      const ic = my - sl * mx;
+      const yStart = sl * xDom[0] + ic, yEnd = sl * xDom[1] + ic;
+      const sy1 = pad.t + ph * (1 - (yStart - yDom[0]) / (yDom[1] - yDom[0]));
+      const sy2 = pad.t + ph * (1 - (yEnd - yDom[0]) / (yDom[1] - yDom[0]));
+      inner += `<line x1="${pad.l}" y1="${sy1.toFixed(1)}" x2="${w - pad.r}" y2="${sy2.toFixed(1)}" stroke="#D98A3C" stroke-width="2" stroke-dasharray="5,3"/>`;
+    }
+    const leg = grpList.map((g, idx) => ({ label: g, color: OBS_PAL[idx % OBS_PAL.length] }));
+    return { inner, leg };
+  }
+
+  function renderHexOrContour(w, h, pad, isFull, item, b) {
+    const pts = b.points;
+    const xDom = extent(pts.map(p => p.x));
+    const yDom = extent(pts.map(p => p.y));
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    let inner = drawAxes(pad, w, h, isFull, xDom, yDom, b.xCol, b.yCol);
+
+    const cols = isFull ? 18 : 11, rows = isFull ? 10 : 7;
+    const grid = Array.from({ length: rows }, () => new Array(cols).fill(0));
+    pts.forEach(p => {
+      const gx = Math.min(cols - 1, Math.max(0, Math.floor(((p.x - xDom[0]) / (xDom[1] - xDom[0])) * cols)));
+      const gy = Math.min(rows - 1, Math.max(0, Math.floor((1 - (p.y - yDom[0]) / (yDom[1] - yDom[0])) * rows)));
+      grid[gy][gx]++;
     });
-    if (!/xmlns=/.test(out)) {
-      out = out.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-    }
-    return out;
-  }
+    const maxC = Math.max(1, ...grid.flat());
 
-  function renderChart(item, isFull) {
-    const w = isFull ? 928 : 320;
-    const h = isFull ? 540 : 200;
-    const pad = isFull ? { l: 64, r: 38, t: 58, b: 52 } : { l: 20, r: 14, t: 16, b: 18 };
-    const pw = w - pad.l - pad.r;
-    const ph = h - pad.t - pad.b;
-    const rng = makeRng(item.id);
-    const k = item.kind || 'bar';
-    const ttl = item.title || '';
-    const animCls = (!isFull && item.isAnimated) ? ' d3-thumb-anim' : '';
-    let g = '';
-
-    // 1. BARS, WATERFALL, MARIMEKKO, CALENDAR
-    if (k === 'diverging-bar' && /waterfall/i.test(ttl)) {
-      const n = isFull ? 9 : 7;
-      g += gridAxes(pad, w, h, isFull, Array.from({ length: n }, (_, i) => `A${i + 1}`), ['100', '75', '50', '25', '0']);
-      const bw = pw / n;
-      let cum = 0.25;
-      for (let i = 0; i < n; i++) {
-        const delta = i === 0 ? 0.25 : i === n - 1 ? -cum : (rng() - 0.42) * 0.26;
-        const next = i === n - 1 ? 0 : Math.max(0.08, Math.min(0.92, cum + delta));
-        const lo = i === 0 || i === n - 1 ? 0 : Math.min(cum, next);
-        const hi = i === 0 ? cum : i === n - 1 ? cum : Math.max(cum, next);
-        const yTop = pad.t + ph * (1 - hi);
-        const bh = Math.max(4, ph * (hi - lo));
-        const col = i === 0 || i === n - 1 ? PAL[4] : (delta >= 0 ? PAL[0] : PAL[1]);
-        g += `<rect class="d3-mark" data-label="Adım ${i + 1}" data-val="${(delta * 100).toFixed(1)}" x="${pad.l + i * bw + bw * 0.16}" y="${yTop.toFixed(1)}" width="${(bw * 0.68).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}"/>`;
-        if (i < n - 1) {
-          const cy = pad.t + ph * (1 - (i === 0 ? cum : next));
-          g += `<line x1="${(pad.l + i * bw + bw * 0.84).toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(pad.l + (i + 1) * bw + bw * 0.16).toFixed(1)}" y2="${cy.toFixed(1)}" stroke="var(--d3-muted, #8B929B)" stroke-dasharray="3,2"/>`;
-        }
-        cum = i === 0 ? cum : next;
-      }
-    } else if (k === 'marimekko') {
-      const cols = [0.28, 0.24, 0.26, 0.22];
-      let cx = pad.l;
-      cols.forEach((cw, ci) => {
-        const wPx = pw * cw - 3;
-        const s1 = 0.25 + rng() * 0.35;
-        const s2 = 0.2 + rng() * 0.3;
-        const s3 = Math.max(0.1, 1 - s1 - s2);
-        const h1 = ph * s1, h2 = ph * s2, h3 = ph * s3;
-        g += `<rect class="d3-mark" data-label="Seg ${ci + 1} · A" data-val="${Math.round(s1 * 100)}%" x="${cx.toFixed(1)}" y="${(pad.t + ph - h1).toFixed(1)}" width="${wPx.toFixed(1)}" height="${(h1 - 2).toFixed(1)}" rx="3" fill="${PAL[0]}"/>`;
-        g += `<rect class="d3-mark" data-label="Seg ${ci + 1} · B" data-val="${Math.round(s2 * 100)}%" x="${cx.toFixed(1)}" y="${(pad.t + ph - h1 - h2).toFixed(1)}" width="${wPx.toFixed(1)}" height="${(h2 - 2).toFixed(1)}" rx="3" fill="${PAL[1]}"/>`;
-        g += `<rect class="d3-mark" data-label="Seg ${ci + 1} · C" data-val="${Math.round(s3 * 100)}%" x="${cx.toFixed(1)}" y="${pad.t.toFixed(1)}" width="${wPx.toFixed(1)}" height="${Math.max(4, h3 - 2).toFixed(1)}" rx="3" fill="${PAL[2]}"/>`;
-        cx += pw * cw;
-      });
-    } else if (k === 'calendar') {
-      const weeks = isFull ? 26 : 16;
-      const days = 7;
-      const cs = Math.min(pw / weeks, ph / days) - 2;
-      const ox = pad.l + (pw - weeks * (cs + 2)) / 2;
-      const oy = pad.t + (ph - days * (cs + 2)) / 2;
-      for (let wk = 0; wk < weeks; wk++) {
-        for (let dy = 0; dy < days; dy++) {
-          const v = rng();
-          const col = v > 0.78 ? PAL[1] : v > 0.45 ? PAL[0] : PAL[2];
-          g += `<rect class="d3-mark" data-label="Hafta ${wk + 1} · Gün ${dy + 1}" data-val="${Math.round(v * 100)}" x="${(ox + wk * (cs + 2)).toFixed(1)}" y="${(oy + dy * (cs + 2)).toFixed(1)}" width="${cs.toFixed(1)}" height="${cs.toFixed(1)}" rx="2.5" fill="${col}" fill-opacity="${(0.18 + v * 0.8).toFixed(2)}"/>`;
-        }
-      }
-    } else if (k === 'bar' || k === 'grouped-bar' || k === 'stacked-bar') {
-      const n = isFull ? 10 : 7;
-      const cats = Array.from({ length: n }, (_, i) => `K${i + 1}`);
-      g += gridAxes(pad, w, h, isFull, cats, ['100', '75', '50', '25', '0']);
-      const bw = pw / n;
-      for (let i = 0; i < n; i++) {
-        if (k === 'grouped-bar') {
-          const v1 = 0.25 + rng() * 0.7;
-          const v2 = 0.2 + rng() * 0.65;
-          const h1 = ph * v1, h2 = ph * v2;
-          g += `<rect class="d3-mark d3-bar-g1${animCls}" data-idx="${i}" data-label="K${i + 1} · Seri A" data-val="${Math.round(v1 * 100)}" x="${pad.l + i * bw + bw * 0.14}" y="${pad.t + ph - h1}" width="${bw * 0.34}" height="${h1}" rx="3.5" fill="${PAL[0]}"/>`;
-          g += `<rect class="d3-mark d3-bar-g2${animCls}" data-idx="${i}" data-label="K${i + 1} · Seri B" data-val="${Math.round(v2 * 100)}" x="${pad.l + i * bw + bw * 0.52}" y="${pad.t + ph - h2}" width="${bw * 0.34}" height="${h2}" rx="3.5" fill="${PAL[1]}"/>`;
-        } else if (k === 'stacked-bar') {
-          const s1 = 0.2 + rng() * 0.28, s2 = 0.16 + rng() * 0.28, s3 = 0.12 + rng() * 0.22;
-          const wCol = bw * 0.68, x0 = pad.l + i * bw + (bw - wCol) / 2;
-          const h1 = ph * s1, h2 = ph * s2, h3 = ph * s3;
-          g += `<rect class="d3-mark${animCls}" data-label="K${i + 1} · Alt 1" data-val="${Math.round(s1 * 100)}%" x="${x0}" y="${pad.t + ph - h1}" width="${wCol}" height="${h1}" rx="3" fill="${PAL[0]}"/>`;
-          g += `<rect class="d3-mark${animCls}" data-label="K${i + 1} · Alt 2" data-val="${Math.round(s2 * 100)}%" x="${x0}" y="${pad.t + ph - h1 - h2}" width="${wCol}" height="${h2}" rx="3" fill="${PAL[1]}"/>`;
-          g += `<rect class="d3-mark${animCls}" data-label="K${i + 1} · Alt 3" data-val="${Math.round(s3 * 100)}%" x="${x0}" y="${pad.t + ph - h1 - h2 - h3}" width="${wCol}" height="${h3}" rx="3" fill="${PAL[2]}"/>`;
-        } else {
-          const v = 0.2 + rng() * 0.75;
-          const bh = ph * v;
-          g += `<rect class="d3-mark${animCls}" data-label="K${i + 1}" data-val="${Math.round(v * 100)}" x="${pad.l + i * bw + bw * 0.18}" y="${pad.t + ph - bh}" width="${bw * 0.64}" height="${bh}" rx="3.5" fill="${PAL[0]}" fill-opacity="0.92"/>`;
-        }
-      }
-    } else if (k === 'barh' || k === 'diverging-bar') {
-      const n = isFull ? 10 : 7;
-      g += gridAxes(pad, w, h, isFull, null, null);
-      const rh = ph / n;
-      const midX = pad.l + pw * (k === 'diverging-bar' ? 0.5 : 0);
-      if (k === 'diverging-bar') {
-        g += `<line x1="${midX}" y1="${pad.t}" x2="${midX}" y2="${h - pad.b}" stroke="var(--d3-axis, #3A424F)" stroke-width="1.5"/>`;
-      }
-      for (let i = 0; i < n; i++) {
-        const y = pad.t + i * rh + rh * 0.18;
-        if (k === 'diverging-bar') {
-          const raw = (rng() - 0.45) * 90;
-          const bw = (raw / 100) * pw * 0.85;
-          const x = bw >= 0 ? midX : midX + bw;
-          g += `<rect class="d3-mark${animCls}" data-label="Birim ${i + 1}" data-val="${raw.toFixed(1)}" x="${x}" y="${y}" width="${Math.abs(bw)}" height="${rh * 0.64}" rx="3.5" fill="${bw >= 0 ? PAL[0] : PAL[1]}"/>`;
-        } else {
-          const frac = 0.22 + rng() * 0.72;
-          const bw = pw * frac;
-          g += `<g class="d3-race-row" data-idx="${i}" data-base="${frac.toFixed(4)}">`;
-          g += `<rect class="d3-mark d3-race-bar${animCls}" data-label="Sıra ${i + 1}" data-val="${Math.round(frac * 100)}" x="${pad.l + 2}" y="${y}" width="${bw}" height="${rh * 0.64}" rx="3.5" fill="${PAL[i % 3]}"/>`;
-          if (isFull) {
-            g += `<text class="d3-race-lbl" x="${pad.l + bw + 8}" y="${y + rh * 0.44}" fill="var(--d3-ink, #F2F2EE)" font-size="11" font-family="ui-monospace,monospace">G${i + 1} (${Math.round(frac * 100)})</text>`;
-          }
-          g += `</g>`;
-        }
-      }
-
-    // 2. LINES, PARALLEL COORDINATES, SLOPE, BUMP, SPARKLINES, CANDLESTICK, BOLLINGER
-    } else if (k === 'multi-line' && /parallel/i.test(ttl)) {
-      const dims = isFull ? 5 : 4;
-      for (let d = 0; d < dims; d++) {
-        const ax = pad.l + (pw * d) / (dims - 1);
-        g += `<line x1="${ax}" y1="${pad.t}" x2="${ax}" y2="${pad.t + ph}" stroke="var(--d3-axis, #3A424F)" stroke-width="1.6"/>`;
-        if (isFull) g += `<text x="${ax}" y="${pad.t + ph + 18}" text-anchor="middle" fill="var(--d3-muted, #8B929B)" font-size="11">Boyut ${d + 1}</text>`;
-      }
-      const rows = isFull ? 22 : 12;
+    if (item.kind === 'hexbin') {
+      const rx = pw / cols;
+      const ry = ph / rows;
+      const rad = Math.min(rx, ry) * 0.56;
       for (let r = 0; r < rows; r++) {
-        const grp = r % 3;
-        const pts = [];
-        for (let d = 0; d < dims; d++) {
-          const val = 0.15 + grp * 0.22 + (rng() - 0.5) * 0.35;
-          pts.push({ x: pad.l + (pw * d) / (dims - 1), y: pad.t + ph * (1 - Math.max(0.06, Math.min(0.94, val))) });
-        }
-        g += `<path class="d3-mark d3-series-line" data-label="Gözlem #${r + 1}" data-val="Grup ${grp + 1}" d="${catmullRomPath(pts)}" fill="none" stroke="${PAL[grp]}" stroke-opacity="0.55" stroke-width="${isFull ? 1.8 : 1.2}"/>`;
-      }
-    } else if (k === 'sparkline') {
-      const rows = isFull ? 5 : 4;
-      const rh = ph / rows;
-      for (let r = 0; r < rows; r++) {
-        const y0 = pad.t + r * rh + rh * 0.16;
-        const sh = rh * 0.68;
-        const pts = [];
-        let val = 0.4 + 0.2 * rng();
-        for (let i = 0; i < 20; i++) {
-          val = Math.max(0.1, Math.min(0.9, val + (rng() - 0.48) * 0.28));
-          pts.push({ x: pad.l + (pw * i) / 19, y: y0 + sh * (1 - val) });
-        }
-        g += `<line x1="${pad.l}" y1="${y0 + sh}" x2="${pad.l + pw}" y2="${y0 + sh}" stroke="var(--d3-grid, #1B2028)"/>`;
-        g += `<path class="d3-anim-line" d="${catmullRomPath(pts)}" fill="none" stroke="${PAL[r % 3]}" stroke-width="2"/>`;
-        const last = pts[pts.length - 1];
-        g += `<circle class="d3-mark" data-label="Seri ${r + 1}" data-val="${Math.round(val * 100)}" cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="3.5" fill="${PAL[1]}"/>`;
-      }
-    } else if (k === 'bump') {
-      g += gridAxes(pad, w, h, isFull, ['2020', '2021', '2022', '2023', '2024'], ['1.', '2.', '3.', '4.', '5.']);
-      const cols = 5, series = 5;
-      const orders = [[0,1,2,3,4], [1,0,3,2,4], [1,2,0,4,3], [2,0,1,3,4], [0,2,1,4,3]];
-      for (let s = 0; s < series; s++) {
-        const pts = [];
         for (let c = 0; c < cols; c++) {
-          const rank = orders[c][s];
-          pts.push({ x: pad.l + (pw * c) / (cols - 1), y: pad.t + ph * (0.12 + rank * 0.19) });
-        }
-        g += `<path class="d3-anim-line d3-series-line" d="${catmullRomPath(pts)}" fill="none" stroke="${PAL[s % PAL.length]}" stroke-width="${isFull ? 3 : 2}"/>`;
-        pts.forEach((pt, ci) => {
-          g += `<circle class="d3-mark" data-label="Grup ${s + 1} · T${ci + 1}" data-val="Sıra #${orders[ci][s] + 1}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${isFull ? 5 : 2.8}" fill="${PAL[s % PAL.length]}" stroke="var(--d3-bg, #13161A)" stroke-width="1.2"/>`;
-        });
-      }
-    } else if (k === 'line' || k === 'multi-line' || k === 'slope' || k === 'candlestick' || k === 'bollinger') {
-      g += gridAxes(pad, w, h, isFull, isFull ? ['T1', 'T2', 'T3', 'T4', 'T5'] : null, ['100', '75', '50', '25', '0']);
-      const series = k === 'multi-line' || k === 'slope' ? 3 : 1;
-      const ptsCount = k === 'slope' ? 2 : (isFull ? 28 : 16);
-      if (k === 'bollinger') {
-        const upper = [], lower = [], mid = [];
-        for (let i = 0; i < ptsCount; i++) {
-          const x = pad.l + (pw * i) / (ptsCount - 1);
-          const yBase = pad.t + ph * (0.5 + 0.22 * Math.sin(i * 0.45 + rng() * 0.4));
-          const band = ph * (0.12 + 0.06 * rng());
-          mid.push({ x, y: yBase });
-          upper.push(`${x.toFixed(1)},${(yBase - band).toFixed(1)}`);
-          lower.unshift(`${x.toFixed(1)},${(yBase + band).toFixed(1)}`);
-        }
-        g += `<polygon points="${upper.concat(lower).join(' ')}" fill="${PAL[0]}" fill-opacity="0.18"/>`;
-        g += `<path class="d3-anim-line" d="${catmullRomPath(mid)}" fill="none" stroke="${PAL[0]}" stroke-width="2.4"/>`;
-      } else if (k === 'candlestick') {
-        const n = isFull ? 22 : 12;
-        const step = pw / n;
-        for (let i = 0; i < n; i++) {
-          const cx = pad.l + (i + 0.5) * step;
-          const o = 0.25 + rng() * 0.5;
-          const c = o + (rng() - 0.48) * 0.25;
-          const hi = Math.max(o, c) + rng() * 0.12;
-          const lo = Math.min(o, c) - rng() * 0.12;
-          const sy = v => pad.t + ph * (1 - Math.max(0.05, Math.min(0.95, v)));
-          const up = c >= o;
-          g += `<line x1="${cx}" y1="${sy(hi)}" x2="${cx}" y2="${sy(lo)}" stroke="${up ? PAL[0] : PAL[1]}" stroke-width="1.5"/>`;
-          g += `<rect class="d3-mark" data-label="Gün ${i + 1}" data-val="${(c * 100).toFixed(1)}" x="${cx - step * 0.28}" y="${sy(Math.max(o, c))}" width="${step * 0.56}" height="${Math.max(3, Math.abs(sy(o) - sy(c)))}" rx="2" fill="${up ? PAL[0] : PAL[1]}"/>`;
-        }
-      } else {
-        for (let s = 0; s < series; s++) {
-          const pts = [];
-          let val = 0.3 + 0.4 * rng();
-          for (let i = 0; i < ptsCount; i++) {
-            val = Math.max(0.1, Math.min(0.9, val + (rng() - 0.48) * 0.24));
-            pts.push({ x: pad.l + (pw * i) / (ptsCount - 1), y: pad.t + ph * (1 - val), val });
-          }
-          const isMissing = /missing/i.test(ttl) && s === 0 && pts.length > 10;
-          if (isMissing) {
-            const pA = pts.slice(0, Math.floor(pts.length * 0.42));
-            const pB = pts.slice(Math.floor(pts.length * 0.62));
-            g += `<line x1="${pA[pA.length - 1].x.toFixed(1)}" y1="${pA[pA.length - 1].y.toFixed(1)}" x2="${pB[0].x.toFixed(1)}" y2="${pB[0].y.toFixed(1)}" stroke="var(--d3-muted, #8B929B)" stroke-dasharray="4,4" stroke-width="1.5"/>`;
-            g += `<path class="d3-anim-line d3-series-line" d="${catmullRomPath(pA)}" fill="none" stroke="${PAL[0]}" stroke-width="${isFull ? 2.6 : 2}"/>`;
-            g += `<path class="d3-anim-line d3-series-line" d="${catmullRomPath(pB)}" fill="none" stroke="${PAL[0]}" stroke-width="${isFull ? 2.6 : 2}"/>`;
-          } else {
-            g += `<path class="d3-anim-line d3-series-line${animCls}" data-series="${s}" d="${catmullRomPath(pts)}" fill="none" stroke="${PAL[s % PAL.length]}" stroke-width="${isFull ? 2.6 : 2}" stroke-linecap="round"/>`;
-          }
-          pts.filter((_, idx) => k === 'slope' || idx % 3 === 0).forEach((pt, idx) => {
-            g += `<circle class="d3-mark" data-label="Seri ${s + 1} · T${idx + 1}" data-val="${(pt.val * 100).toFixed(1)}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${isFull ? 4 : 2.3}" fill="${PAL[s % PAL.length]}"/>`;
-          });
-        }
-      }
-
-    // 3. AREAS, STREAMGRAPH, RIDGELINE, HORIZON, BAND
-    } else if (k === 'ridgeline') {
-      const bands = isFull ? 7 : 5;
-      const ptsCount = isFull ? 32 : 20;
-      for (let l = 0; l < bands; l++) {
-        const yBase = pad.t + ph * (0.2 + (l / bands) * 0.78);
-        const mu = 0.28 + ((l * 0.13) % 0.48);
-        const pts = [];
-        for (let i = 0; i < ptsCount; i++) {
-          const rx = i / (ptsCount - 1);
-          const d = Math.exp(-Math.pow((rx - mu) / 0.14, 2)) + 0.35 * Math.exp(-Math.pow((rx - (1 - mu)) / 0.12, 2));
-          pts.push({ x: pad.l + pw * rx, y: yBase - ph * 0.2 * d });
-        }
-        const pathD = `${catmullRomPath(pts)} L${(pad.l + pw).toFixed(1)},${yBase.toFixed(1)} L${pad.l.toFixed(1)},${yBase.toFixed(1)} Z`;
-        g += `<path class="d3-mark d3-area-poly${animCls}" data-label="Grup ${l + 1}" data-val="Yoğunluk" d="${pathD}" fill="${PAL[l % 3]}" fill-opacity="0.72" stroke="var(--d3-bg, #13161A)" stroke-width="1.4"/>`;
-      }
-    } else if (k === 'horizon') {
-      const rows = isFull ? 4 : 3;
-      const rh = ph / rows;
-      for (let r = 0; r < rows; r++) {
-        const y0 = pad.t + r * rh + 4;
-        const bh = rh - 8;
-        g += `<rect x="${pad.l}" y="${y0}" width="${pw}" height="${bh}" rx="4" fill="var(--d3-grid, #1B2028)"/>`;
-        for (let tier = 0; tier < 3; tier++) {
-          const pts = [];
-          for (let i = 0; i <= 18; i++) {
-            const rx = i / 18;
-            const v = Math.max(0, Math.sin(rx * Math.PI * 2.5 + r + rng() * 0.4) * 0.5 + 0.4 - tier * 0.25);
-            pts.push({ x: pad.l + pw * rx, y: y0 + bh * (1 - v) });
-          }
-          const d = `${catmullRomPath(pts)} L${(pad.l + pw).toFixed(1)},${(y0 + bh).toFixed(1)} L${pad.l.toFixed(1)},${(y0 + bh).toFixed(1)} Z`;
-          g += `<path d="${d}" fill="${PAL[tier % 2]}" fill-opacity="${0.28 + tier * 0.22}"/>`;
-        }
-      }
-    } else if (k === 'area' || k === 'stacked-area' || k === 'streamgraph' || k === 'band') {
-      g += gridAxes(pad, w, h, isFull, isFull ? ['2020', '2021', '2022', '2023', '2024'] : null, null);
-      const layers = k === 'area' ? 1 : (k === 'streamgraph' ? 5 : 3);
-      const ptsCount = isFull ? 28 : 16;
-      for (let l = 0; l < layers; l++) {
-        const topPts = [], botPts = [];
-        for (let i = 0; i < ptsCount; i++) {
-          const x = pad.l + (pw * i) / (ptsCount - 1);
-          const wave = 0.12 + 0.18 * rng() + 0.1 * Math.sin(i * 0.45 + l * 0.9);
-          const yTop = k === 'streamgraph'
-            ? pad.t + ph * 0.5 - ph * wave * (0.25 + l * 0.2)
-            : pad.t + ph * (1 - Math.min(0.92, wave * (k === 'area' ? 2.1 : 1) + l * 0.2));
-          const yBot = k === 'streamgraph'
-            ? pad.t + ph * 0.5 + ph * wave * (0.25 + l * 0.18)
-            : pad.t + ph;
-          topPts.push({ x, y: yTop });
-          botPts.unshift({ x, y: yBot });
-        }
-        const dTop = catmullRomPath(topPts);
-        const dBot = botPts.map(p => `L${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-        g += `<path class="d3-mark d3-area-poly${animCls}" data-layer="${l}" data-label="Katman ${l + 1}" data-val="Alan Serisi" d="${dTop} ${dBot} Z" fill="${PAL[l % PAL.length]}" fill-opacity="0.38" stroke="${PAL[l % PAL.length]}" stroke-width="1.6"/>`;
-      }
-
-    // 4. SPLOM, VIOLIN, CONTOUR, HEXBIN, SCATTER, BUBBLE, BEESWARM, QQ, HISTOGRAM, HEATMAP
-    } else if (k === 'splom') {
-      const n = 3;
-      const cellW = pw / n, cellH = ph / n;
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) {
-          const x0 = pad.l + c * cellW + 4, y0 = pad.t + r * cellH + 4;
-          const cw = cellW - 8, ch = cellH - 8;
-          g += `<rect x="${x0}" y="${y0}" width="${cw}" height="${ch}" rx="4" fill="var(--d3-grid, #1B2028)" stroke="var(--d3-border, #232830)"/>`;
-          if (r === c) {
-            for (let b = 0; b < 6; b++) {
-              const bh = ch * (0.25 + 0.6 * Math.exp(-Math.pow((b - 2.5) / 1.5, 2)));
-              g += `<rect x="${x0 + 4 + (b * (cw - 8)) / 6}" y="${y0 + ch - bh - 2}" width="${(cw - 12) / 6}" height="${bh}" rx="1.5" fill="${PAL[0]}" fill-opacity="0.78"/>`;
-            }
-          } else {
-            for (let p = 0; p < 12; p++) {
-              const rx = 0.15 + 0.7 * rng();
-              const ry = 0.15 + 0.7 * (rx * 0.65 + rng() * 0.35);
-              g += `<circle class="d3-mark d3-pt" data-label="Matris (${r + 1},${c + 1})" data-val="(${Math.round(rx * 100)}; ${Math.round(ry * 100)})" cx="${(x0 + rx * cw).toFixed(1)}" cy="${(y0 + (1 - ry) * ch).toFixed(1)}" r="${isFull ? 3 : 1.9}" fill="${PAL[p % 2]}"/>`;
-            }
-          }
-        }
-      }
-    } else if (k === 'violin') {
-      g += gridAxes(pad, w, h, isFull, ['Grup A', 'Grup B', 'Grup C', 'Grup D'].slice(0, isFull ? 4 : 3), null);
-      const groups = isFull ? 4 : 3;
-      const gw = pw / groups;
-      for (let i = 0; i < groups; i++) {
-        const cx = pad.l + (i + 0.5) * gw;
-        const left = [], right = [];
-        for (let s = 0; s <= 12; s++) {
-          const t = s / 12;
-          const y = pad.t + ph * (0.1 + t * 0.8);
-          const wFrac = (Math.exp(-Math.pow((t - 0.38) / 0.22, 2)) + 0.45 * Math.exp(-Math.pow((t - 0.72) / 0.16, 2))) * gw * 0.32;
-          right.push({ x: cx + wFrac, y });
-          left.unshift({ x: cx - wFrac, y });
-        }
-        g += `<path class="d3-mark" data-label="Grup ${i + 1}" data-val="Keman Yoğunluğu" d="${catmullRomPath(right.concat(left), true)}" fill="${PAL[i % 3]}" fill-opacity="0.45" stroke="${PAL[i % 3]}" stroke-width="1.8"/>`;
-        g += `<rect x="${cx - 4}" y="${pad.t + ph * 0.35}" width="8" height="${ph * 0.3}" rx="2" fill="var(--d3-ink, #F2F2EE)" fill-opacity="0.85"/>`;
-      }
-    } else if (k === 'contour') {
-      const cx1 = pad.l + pw * 0.38, cy1 = pad.t + ph * 0.48;
-      const cx2 = pad.l + pw * 0.68, cy2 = pad.t + ph * 0.52;
-      for (let ring = 6; ring >= 1; ring--) {
-        const rx = (pw * 0.065) * ring;
-        const ry = (ph * 0.07) * ring;
-        const pts = [];
-        for (let a = 0; a < 12; a++) {
-          const ang = (a / 12) * Math.PI * 2;
-          const wobble = 1 + 0.14 * Math.sin(ang * 2 + ring);
-          const cx = ring < 4 ? cx1 : (cx1 + cx2) / 2;
-          const cy = ring < 4 ? cy1 : (cy1 + cy2) / 2;
-          pts.push({ x: cx + Math.cos(ang) * rx * wobble, y: cy + Math.sin(ang) * ry * wobble });
-        }
-        g += `<path class="d3-mark" data-label="Kontur Seviye ${7 - ring}" data-val="Yoğunluk: ${(7 - ring) * 15}%" d="${catmullRomPath(pts, true)}" fill="${PAL[ring % 2]}" fill-opacity="0.18" stroke="${PAL[ring % 2]}" stroke-width="1.6"/>`;
-      }
-    } else if (k === 'hexbin') {
-      const r = isFull ? 24 : 13;
-      const dx = r * 1.732, dy = r * 1.5;
-      const cols = Math.floor(pw / dx), rows = Math.floor(ph / dy);
-      for (let row = 0; row < rows; row++) {
-        for (let col = 0; col < cols; col++) {
-          const hx = pad.l + col * dx + (row % 2 ? dx / 2 : 0) + r;
-          const hy = pad.t + row * dy + r;
-          if (hx + r > pad.l + pw || hy + r > pad.t + ph) continue;
-          const distC = Math.hypot((hx - (pad.l + pw / 2)) / pw, (hy - (pad.t + ph / 2)) / ph);
-          const v = Math.max(0.1, 1 - distC * 1.8 + (rng() - 0.5) * 0.35);
-          const pts = Array.from({ length: 6 }, (_, i) => {
-            const ang = (Math.PI / 3) * i - Math.PI / 6;
-            return `${(hx + (r - 1.5) * Math.cos(ang)).toFixed(1)},${(hy + (r - 1.5) * Math.sin(ang)).toFixed(1)}`;
+          const cnt = grid[r][c];
+          if (!cnt) continue;
+          const cx = pad.l + (c + 0.5 + (r % 2 ? 0.28 : -0.15)) * rx;
+          const cy = pad.t + (r + 0.5) * ry;
+          const col = seqColor(cnt / maxC);
+          const hexPts = Array.from({ length: 6 }, (_, k) => {
+            const a = (Math.PI / 3) * k + Math.PI / 6;
+            return `${(cx + rad * Math.cos(a)).toFixed(1)},${(cy + rad * Math.sin(a)).toFixed(1)}`;
           }).join(' ');
-          g += `<polygon class="d3-mark" data-label="Altıgen (${row + 1},${col + 1})" data-val="${Math.round(v * 60)} nokta" points="${pts}" fill="${v > 0.6 ? PAL[1] : PAL[0]}" fill-opacity="${Math.min(0.95, v).toFixed(2)}" stroke="var(--d3-bg, #13161A)" stroke-width="1"/>`;
+          inner += `<polygon class="d3-mark" points="${hexPts}" fill="${col}" stroke="var(--d3-bg, #13161A)" stroke-width="0.9" data-tip="Hücre (${c + 1},${r + 1}) | Gözlem: ${cnt}"/>`;
         }
       }
-    } else if (k === 'scatter' || k === 'bubble' || k === 'beeswarm' || k === 'dot-plot' || k === 'interactive-brush' || k === 'qq') {
-      g += gridAxes(pad, w, h, isFull, null, null);
-      if (k === 'qq') {
-        g += `<line x1="${pad.l}" y1="${pad.t + ph}" x2="${pad.l + pw}" y2="${pad.t}" stroke="${PAL[1]}" stroke-dasharray="5,4" stroke-width="1.8"/>`;
-      }
-      if (k === 'dot-plot') {
-        const rows = isFull ? 8 : 6;
-        const rh = ph / rows;
-        for (let i = 0; i < rows; i++) {
-          const y = pad.t + (i + 0.5) * rh;
-          const x1 = pad.l + pw * (0.18 + rng() * 0.35);
-          const x2 = pad.l + pw * (0.55 + rng() * 0.35);
-          g += `<line x1="${x1.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--d3-axis, #3A424F)" stroke-width="2"/>`;
-          g += `<circle class="d3-mark" data-label="Kategori ${i + 1} · A" data-val="${Math.round((x1 - pad.l) / pw * 100)}" cx="${x1.toFixed(1)}" cy="${y.toFixed(1)}" r="${isFull ? 5.5 : 3.2}" fill="${PAL[0]}"/>`;
-          g += `<circle class="d3-mark" data-label="Kategori ${i + 1} · B" data-val="${Math.round((x2 - pad.l) / pw * 100)}" cx="${x2.toFixed(1)}" cy="${y.toFixed(1)}" r="${isFull ? 5.5 : 3.2}" fill="${PAL[1]}"/>`;
-        }
-      } else {
-        const n = isFull ? 54 : 26;
-        for (let i = 0; i < n; i++) {
-          const rx = i / n;
-          const cx = k === 'qq' ? pad.l + pw * rx : pad.l + pw * (0.08 + 0.84 * rng());
-          const cy = k === 'qq'
-            ? pad.t + ph * (1 - Math.max(0.05, Math.min(0.95, rx + (rng() - 0.5) * 0.08)))
-            : k === 'beeswarm'
-              ? pad.t + ph * 0.5 + (rng() - 0.5) * ph * 0.52 * Math.exp(-Math.pow((cx - pad.l - pw * 0.5) / (pw * 0.4), 2))
-              : pad.t + ph * (0.1 + 0.8 * rng());
-          const r = k === 'bubble' ? (isFull ? 7 + rng() * 20 : 3.5 + rng() * 8) : (isFull ? 5 : 2.9);
-          g += `<circle class="d3-mark d3-pt${animCls}" data-idx="${i}" data-label="Gözlem #${i + 1}" data-val="(${((cx - pad.l) / pw * 100).toFixed(1)}; ${((1 - (cy - pad.t) / ph) * 100).toFixed(1)})" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${PAL[i % 3]}" fill-opacity="0.78" stroke="var(--d3-bg, #13161A)" stroke-width="0.9"/>`;
-        }
-        if (k === 'interactive-brush') {
-          g += `<rect class="d3-live-brush" x="${pad.l + pw * 0.28}" y="${pad.t + ph * 0.2}" width="${pw * 0.36}" height="${ph * 0.45}" rx="6" fill="${PAL[0]}" fill-opacity="0.14" stroke="${PAL[0]}" stroke-dasharray="4,3"/>`;
-        }
-      }
-    } else if (k === 'histogram' || k === 'kde' || k === 'boxplot') {
-      g += gridAxes(pad, w, h, isFull, null, null);
-      if (k === 'histogram' || k === 'kde') {
-        const bins = isFull ? 16 : 10;
-        const bw = pw / bins;
-        const curve = [];
-        for (let i = 0; i < bins; i++) {
-          const z = (i - bins / 2) / (bins * 0.24);
-          const d = Math.exp(-0.5 * z * z) * (0.75 + 0.25 * rng());
-          const bh = ph * d * 0.88;
-          if (k === 'histogram') {
-            g += `<rect class="d3-mark d3-hist-bin" data-bin="${i}" data-label="Aralık ${i + 1}" data-val="${Math.round(d * 100)}" x="${pad.l + i * bw + 1.5}" y="${pad.t + ph - bh}" width="${bw - 3}" height="${bh}" rx="3" fill="${PAL[0]}" fill-opacity="0.58" stroke="${PAL[0]}" stroke-width="0.9"/>`;
-          }
-          curve.push({ x: pad.l + (i + 0.5) * bw, y: pad.t + ph - bh });
-        }
-        if (k === 'kde') {
-          const fillD = `${catmullRomPath(curve)} L${curve[curve.length - 1].x.toFixed(1)},${(pad.t + ph).toFixed(1)} L${curve[0].x.toFixed(1)},${(pad.t + ph).toFixed(1)} Z`;
-          g += `<path d="${fillD}" fill="${PAL[0]}" fill-opacity="0.28"/>`;
-        }
-        g += `<path d="${catmullRomPath(curve)}" fill="none" stroke="${PAL[1]}" stroke-width="2.4"/>`;
-      } else {
-        const groups = isFull ? 4 : 3;
-        const gw = pw / groups;
-        for (let i = 0; i < groups; i++) {
-          const cx = pad.l + (i + 0.5) * gw;
-          const q1 = pad.t + ph * (0.55 + rng() * 0.12), q3 = pad.t + ph * (0.22 + rng() * 0.12), med = (q1 + q3) / 2;
-          g += `<line x1="${cx}" y1="${q3 - ph * 0.12}" x2="${cx}" y2="${q1 + ph * 0.12}" stroke="var(--d3-muted, #8B929B)" stroke-width="1.6"/>`;
-          g += `<rect class="d3-mark" data-label="Grup ${i + 1}" data-val="Medyan ≈ ${Math.round((1 - (med - pad.t) / ph) * 100)}" x="${cx - gw * 0.22}" y="${q3}" width="${gw * 0.44}" height="${q1 - q3}" rx="4" fill="${PAL[i % 3]}" fill-opacity="0.48" stroke="${PAL[i % 3]}" stroke-width="1.7"/>`;
-          g += `<line x1="${cx - gw * 0.22}" y1="${med}" x2="${cx + gw * 0.22}" y2="${med}" stroke="var(--d3-ink, #F2F2EE)" stroke-width="2.2"/>`;
-        }
-      }
-    } else if (k === 'heatmap') {
-      const cols = isFull ? 10 : 6, rows = isFull ? 7 : 5;
-      const cw = pw / cols, ch = ph / rows;
+    } else {
+      // Yoğunluk konturu + altta gerçek noktalar
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const v = rng();
-          g += `<rect class="d3-mark" data-label="Hücre (${r + 1},${c + 1})" data-val="${(v * 100).toFixed(0)}%" x="${pad.l + c * cw + 1.5}" y="${pad.t + r * ch + 1.5}" width="${cw - 3}" height="${ch - 3}" rx="3" fill="${v > 0.65 ? PAL[1] : PAL[0]}" fill-opacity="${(0.2 + v * 0.78).toFixed(2)}"/>`;
+          const cnt = grid[r][c];
+          if (!cnt) continue;
+          const cx = pad.l + (c + 0.5) * (pw / cols);
+          const cy = pad.t + (r + 0.5) * (ph / rows);
+          const rad = (Math.min(pw / cols, ph / rows) * 0.85) * (0.5 + cnt / maxC);
+          inner += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="${seqColor(cnt / maxC)}" fill-opacity="0.22" stroke="${seqColor(cnt / maxC)}" stroke-opacity="0.55" stroke-width="0.9"/>`;
         }
       }
+      pts.slice(0, isFull ? 250 : 90).forEach(p => {
+        const cx = pad.l + ((p.x - xDom[0]) / (xDom[1] - xDom[0])) * pw;
+        const cy = pad.t + ph * (1 - (p.y - yDom[0]) / (yDom[1] - yDom[0]));
+        inner += `<circle class="d3-mark" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isFull ? 2.6 : 1.7}" fill="#F2F2EE" fill-opacity="0.68" data-tip="${b.xCol}: ${fmtNum(p.x)} | ${b.yCol}: ${fmtNum(p.y)}"/>`;
+      });
+    }
+    return { inner, leg: [{ label: `Yoğunluk (n=${b.n})`, color: '#4A8B8C' }] };
+  }
 
-    // 5. HIERARCHIES: TREEMAP, ICICLE, INDENTED TREE, CIRCLE PACK, SUNBURST, DENDROGRAM, RADIAL TREE
-    } else if (k === 'treemap' || k === 'icicle') {
-      if (k === 'icicle') {
-        const depths = [
-          [[0, 1, PAL[0], 'Kök']],
-          [[0, 0.56, PAL[0], 'Dal A'], [0.56, 0.44, PAL[1], 'Dal B']],
-          [[0, 0.32, PAL[2], 'Alt 1'], [0.32, 0.24, PAL[0], 'Alt 2'], [0.56, 0.26, PAL[1], 'Alt 3'], [0.82, 0.18, PAL[3], 'Alt 4']],
-          [[0, 0.18, PAL[0], 'Yaprak 1'], [0.18, 0.14, PAL[2], 'Yaprak 2'], [0.32, 0.24, PAL[4], 'Yaprak 3'], [0.56, 0.14, PAL[3], 'Yaprak 4'], [0.70, 0.30, PAL[1], 'Yaprak 5']]
-        ];
-        const colW = pw / depths.length;
-        depths.forEach((col, ci) => {
-          col.forEach(([y0, h0, fill, lbl], idx) => {
-            g += `<rect class="d3-mark d3-tree-rect${animCls}" data-label="${lbl}" data-val="${Math.round(h0 * 100)}%" x="${(pad.l + ci * colW + 1.5).toFixed(1)}" y="${(pad.t + ph * y0 + 1.5).toFixed(1)}" width="${(colW - 3).toFixed(1)}" height="${(ph * h0 - 3).toFixed(1)}" rx="3" fill="${fill}" fill-opacity="0.82"/>`;
-          });
-        });
-      } else {
-        const rects = [
-          [0, 0, 0.52, 0.58, PAL[0], 'Ana Dal A'],
-          [0.53, 0, 0.47, 0.34, PAL[1], 'Ana Dal B'],
-          [0.53, 0.36, 0.24, 0.64, PAL[2], 'Alt Dal C'],
-          [0.78, 0.36, 0.22, 0.36, PAL[3], 'Alt Dal D'],
-          [0.78, 0.74, 0.22, 0.26, PAL[4], 'Alt Dal E'],
-          [0, 0.6, 0.26, 0.4, PAL[1], 'Alt Dal F'],
-          [0.27, 0.6, 0.25, 0.4, PAL[0], 'Alt Dal G']
-        ];
-        rects.forEach(([rx, ry, rw, rh, col, lbl], idx) => {
-          g += `<rect class="d3-mark d3-tree-rect${animCls}" data-idx="${idx}" data-label="${lbl}" data-val="${Math.round(rw * rh * 1000)}" x="${pad.l + pw * rx}" y="${pad.t + ph * ry}" width="${pw * rw - 3}" height="${ph * rh - 3}" rx="5" fill="${col}" fill-opacity="0.8" stroke="var(--d3-bg, #13161A)" stroke-width="1.5"/>`;
-        });
-      }
-    } else if (k === 'indented-tree') {
-      const items = [
-        [0, 'Kök Düğüm', 0.95], [1, 'Alt Modül A', 0.62], [2, 'Yaprak A1', 0.38],
-        [2, 'Yaprak A2', 0.24], [1, 'Alt Modül B', 0.52], [2, 'Yaprak B1', 0.34]
-      ];
-      const rh = ph / items.length;
-      items.forEach(([lvl, lbl, bar], idx) => {
-        const y = pad.t + idx * rh + rh * 0.5;
-        const x = pad.l + lvl * (isFull ? 36 : 16) + 12;
-        g += `<circle cx="${x}" cy="${y}" r="4" fill="${PAL[lvl % 3]}"/>`;
-        if (lvl > 0) g += `<line x1="${x - (isFull ? 24 : 10)}" y1="${y}" x2="${x - 5}" y2="${y}" stroke="var(--d3-axis, #3A424F)"/>`;
-        g += `<rect class="d3-mark" data-label="${lbl}" data-val="${Math.round(bar * 100)}" x="${x + 12}" y="${y - 6}" width="${(pw * 0.45 * bar).toFixed(1)}" height="12" rx="3" fill="${PAL[lvl % 3]}" fill-opacity="0.72"/>`;
-      });
-    } else if (k === 'circle-pack') {
-      const cx = w / 2, cy = h / 2 + (isFull ? 10 : 0), R = Math.min(pw, ph) * 0.45;
-      g += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${PAL[0]}" fill-opacity="0.1" stroke="${PAL[0]}" stroke-width="1.5"/>`;
-      const parents = [
-        [cx - R * 0.38, cy - R * 0.15, R * 0.42, PAL[0], 'Küme A'],
-        [cx + R * 0.36, cy - R * 0.22, R * 0.36, PAL[1], 'Küme B'],
-        [cx + R * 0.22, cy + R * 0.36, R * 0.32, PAL[2], 'Küme C'],
-        [cx - R * 0.28, cy + R * 0.44, R * 0.24, PAL[3], 'Küme D']
-      ];
-      parents.forEach(([px, py, pr, col, lbl]) => {
-        g += `<circle class="d3-mark d3-node${animCls}" data-label="${lbl}" data-val="Kapsayıcı" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr.toFixed(1)}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.4"/>`;
-        for (let c = 0; c < 3; c++) {
-          const ang = c * 2.1 + 0.4;
-          const cr = pr * (0.28 + c * 0.05);
-          const lx = px + Math.cos(ang) * (pr * 0.42), ly = py + Math.sin(ang) * (pr * 0.42);
-          g += `<circle class="d3-mark" data-label="${lbl} · ${c + 1}" data-val="${Math.round(cr)}" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="${cr.toFixed(1)}" fill="${col}" fill-opacity="0.72"/>`;
-        }
-      });
-    } else if (k === 'dendrogram') {
-      const x0 = pad.l + 16, x1 = pad.l + pw * 0.36, x2 = pad.l + pw * 0.68, x3 = pad.l + pw - 16;
-      const cy = pad.t + ph / 2;
-      const l1 = [pad.t + ph * 0.24, pad.t + ph * 0.76];
-      const l2 = [pad.t + ph * 0.12, pad.t + ph * 0.36, pad.t + ph * 0.64, pad.t + ph * 0.88];
-      const l3 = Array.from({ length: 8 }, (_, i) => pad.t + ph * (0.06 + i * 0.125));
-      const link = (ax, ay, bx, by, col) => {
-        const mx = (ax + bx) / 2;
-        return `<path d="M${ax},${ay} C${mx},${ay} ${mx},${by} ${bx},${by}" fill="none" stroke="${col}" stroke-width="1.6" stroke-opacity="0.75"/>`;
-      };
-      l1.forEach((y, i) => { g += link(x0, cy, x1, y, PAL[0]); });
-      l2.forEach((y, i) => { g += link(x1, l1[Math.floor(i / 2)], x2, y, PAL[i % 2]); });
-      l3.forEach((y, i) => { g += link(x2, l2[Math.floor(i / 2)], x3, y, PAL[i % 3]); });
-      [[x0, cy]].concat(l1.map(y => [x1, y]), l2.map(y => [x2, y]), l3.map(y => [x3, y])).forEach(([nx, ny], idx) => {
-        g += `<circle class="d3-mark d3-node${animCls}" data-label="Düğüm ${idx + 1}" data-val="Hiyerarşi" cx="${nx}" cy="${ny}" r="${isFull ? 4.5 : 2.6}" fill="${PAL[idx % 2]}"/>`;
-      });
-    } else if (k === 'radial-tree') {
-      const cx = w / 2, cy = h / 2 + (isFull ? 10 : 0), R = Math.min(pw, ph) * 0.44;
-      const branches = 6, leaves = 18;
-      for (let b = 0; b < branches; b++) {
-        const ba = (b / branches) * Math.PI * 2;
-        const bx = cx + Math.cos(ba) * R * 0.5, by = cy + Math.sin(ba) * R * 0.5;
-        g += `<path d="M${cx},${cy} Q${(cx + bx) / 2},${(cy + by) / 2} ${bx.toFixed(1)},${by.toFixed(1)}" fill="none" stroke="${PAL[0]}" stroke-width="1.8"/>`;
-        for (let l = 0; l < 3; l++) {
-          const la = ba + (l - 1) * 0.28;
-          const lx = cx + Math.cos(la) * R, ly = cy + Math.sin(la) * R;
-          g += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${PAL[1]}" stroke-opacity="0.7" stroke-width="1.4"/>`;
-          g += `<circle class="d3-mark" data-label="Dal ${b + 1}.${l + 1}" data-val="Yaprak" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="${isFull ? 4.2 : 2.3}" fill="${PAL[l % 2]}"/>`;
-        }
-      }
-      g += `<circle cx="${cx}" cy="${cy}" r="5" fill="${PAL[0]}"/>`;
-
-    // 6. NETWORKS: SANKEY, ARC, CHORD, EDGE BUNDLING, FORCE
-    } else if (k === 'sankey') {
-      const leftNodes = [[0.05, 0.35], [0.46, 0.25], [0.76, 0.2]];
-      const rightNodes = [[0.08, 0.28], [0.42, 0.32], [0.8, 0.16]];
-      const lx = pad.l + 14, rx = pad.l + pw - 26;
-      const flows = [[0, 0, 0.16, 0], [0, 1, 0.14, 1], [1, 1, 0.15, 0], [1, 2, 0.1, 2], [2, 0, 0.1, 1], [2, 2, 0.08, 3]];
-      flows.forEach(([li, ri, thick, ci], idx) => {
-        const y1 = pad.t + ph * (leftNodes[li][0] + leftNodes[li][1] * 0.45);
-        const y2 = pad.t + ph * (rightNodes[ri][0] + rightNodes[ri][1] * 0.45);
-        const mx = (lx + rx) / 2;
-        const sw = Math.max(4, ph * thick * 0.42);
-        g += `<path class="d3-mark" data-label="Akış ${li + 1} → ${ri + 1}" data-val="${Math.round(thick * 100)} birim" d="M${lx + 12},${y1.toFixed(1)} C${mx},${y1.toFixed(1)} ${mx},${y2.toFixed(1)} ${rx},${y2.toFixed(1)}" fill="none" stroke="${PAL[ci % PAL.length]}" stroke-opacity="0.48" stroke-width="${sw.toFixed(1)}"/>`;
-      });
-      leftNodes.forEach(([y, hh], i) => {
-        g += `<rect class="d3-mark" data-label="Kaynak ${i + 1}" data-val="${Math.round(hh * 100)}" x="${lx}" y="${(pad.t + ph * y).toFixed(1)}" width="12" height="${(ph * hh).toFixed(1)}" rx="3" fill="${PAL[0]}"/>`;
-      });
-      rightNodes.forEach(([y, hh], i) => {
-        g += `<rect class="d3-mark" data-label="Hedef ${i + 1}" data-val="${Math.round(hh * 100)}" x="${rx}" y="${(pad.t + ph * y).toFixed(1)}" width="12" height="${(ph * hh).toFixed(1)}" rx="3" fill="${PAL[1]}"/>`;
-      });
-    } else if (k === 'arc') {
-      const n = isFull ? 14 : 9;
-      const yBase = pad.t + ph * 0.84;
-      const xs = Array.from({ length: n }, (_, i) => pad.l + (pw * (i + 0.5)) / n);
-      for (let i = 0; i < n; i++) {
-        const j = (i + 2 + Math.floor(rng() * 4)) % n;
+  function renderVoronoiOrDelaunay(w, h, pad, isFull, item, b) {
+    const pts = b.points.slice(0, isFull ? 55 : 28);
+    const xDom = extent(pts.map(p => p.x));
+    const yDom = extent(pts.map(p => p.y));
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const coords = pts.map((p, idx) => ({
+      x: pad.l + ((p.x - xDom[0]) / (xDom[1] - xDom[0])) * pw,
+      y: pad.t + ph * (1 - (p.y - yDom[0]) / (yDom[1] - yDom[0])),
+      g: p.g,
+      rawX: p.x,
+      rawY: p.y,
+      idx
+    }));
+    let inner = drawAxes(pad, w, h, isFull, xDom, yDom, b.xCol, b.yCol);
+    // Yakın komşu üçgenleme kenarları (gerçek noktalar üzerinden)
+    for (let i = 0; i < coords.length; i++) {
+      const dists = [];
+      for (let j = 0; j < coords.length; j++) {
         if (i === j) continue;
-        const x1 = xs[i], x2 = xs[j], rad = Math.abs(x2 - x1) / 2;
-        const d = `M${x1.toFixed(1)},${yBase} A${rad.toFixed(1)},${rad.toFixed(1)} 0 0,${x2 > x1 ? 1 : 0} ${x2.toFixed(1)},${yBase}`;
-        g += `<path class="d3-mark" data-label="Bağ ${i + 1} ↔ ${j + 1}" data-val="Uzaklık ${Math.abs(j - i)}" d="${d}" fill="none" stroke="${PAL[i % 3]}" stroke-opacity="0.62" stroke-width="${isFull ? 1.8 : 1.2}"/>`;
+        const dx = coords[i].x - coords[j].x, dy = coords[i].y - coords[j].y;
+        dists.push({ j, d: dx * dx + dy * dy });
       }
-      xs.forEach((x, i) => {
-        g += `<circle class="d3-mark" data-label="Düğüm ${i + 1}" data-val="Sıra" cx="${x.toFixed(1)}" cy="${yBase}" r="${isFull ? 5 : 3}" fill="${PAL[i % 2]}"/>`;
-      });
-    } else if (k === 'chord' || k === 'edge-bundling') {
-      const cx = w / 2, cy = h / 2 + (isFull ? 10 : 0), R = Math.min(pw, ph) * 0.44;
-      const n = k === 'chord' ? 6 : 16;
-      const pts = Array.from({ length: n }, (_, i) => {
-        const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-        return { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, a };
-      });
-      for (let i = 0; i < n; i++) {
-        const j = (i + 2 + Math.floor(rng() * (n / 2))) % n;
-        g += `<path class="d3-mark" data-label="Akış ${i + 1} → ${j + 1}" data-val="${Math.round(18 + rng() * 45)}" d="M${pts[i].x.toFixed(1)},${pts[i].y.toFixed(1)} Q${cx},${cy} ${pts[j].x.toFixed(1)},${pts[j].y.toFixed(1)}" fill="none" stroke="${PAL[i % PAL.length]}" stroke-width="${k === 'chord' ? (isFull ? 6 : 3.2) : (isFull ? 1.8 : 1.1)}" stroke-opacity="0.58"/>`;
-      }
-      if (k === 'chord') {
-        pts.forEach((p, i) => {
-          const a0 = p.a - 0.38, a1 = p.a + 0.38;
-          g += `<path d="M${(cx + Math.cos(a0) * R).toFixed(1)},${(cy + Math.sin(a0) * R).toFixed(1)} A${R},${R} 0 0,1 ${(cx + Math.cos(a1) * R).toFixed(1)},${(cy + Math.sin(a1) * R).toFixed(1)}" fill="none" stroke="${PAL[i % PAL.length]}" stroke-width="${isFull ? 10 : 6}"/>`;
-        });
-      } else {
-        pts.forEach((p, i) => {
-          g += `<circle class="d3-mark" data-label="Modül ${i + 1}" data-val="Bağ" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isFull ? 4 : 2.3}" fill="${PAL[i % 2]}"/>`;
-        });
-      }
-
-    // 7. RADIAL: PIE, DONUT, SUNBURST, RADIAL BAR, RADAR
-    } else if (k === 'radar') {
-      const cx = w / 2, cy = h / 2 + (isFull ? 10 : 0), R = Math.min(pw, ph) * 0.42;
-      for (let ring = 1; ring <= 4; ring++) {
-        const rr = (R * ring) / 4;
-        const hex = Array.from({ length: 6 }, (_, i) => {
-          const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
-          return `${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr).toFixed(1)}`;
-        }).join(' ');
-        g += `<polygon points="${hex}" fill="none" stroke="var(--d3-grid, #1B2028)" stroke-width="1.2"/>`;
-      }
-      for (let s = 0; s < 2; s++) {
-        const poly = Array.from({ length: 6 }, (_, i) => {
-          const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
-          const v = 0.35 + rng() * 0.6;
-          return `${(cx + Math.cos(a) * R * v).toFixed(1)},${(cy + Math.sin(a) * R * v).toFixed(1)}`;
-        }).join(' ');
-        g += `<polygon class="d3-mark" data-label="Profil ${s + 1}" data-val="Çok Değişkenli" points="${poly}" fill="${PAL[s]}" fill-opacity="0.28" stroke="${PAL[s]}" stroke-width="2"/>`;
-      }
-    } else if (k === 'pie' || k === 'donut' || k === 'sunburst' || k === 'radial-bar') {
-      const cx = w / 2, cy = h / 2 + (isFull ? 10 : 0), R = Math.min(pw, ph) * 0.44;
-      const rings = k === 'sunburst' ? 3 : (k === 'radial-bar' ? 4 : 1);
-      g += `<g class="d3-radial-group${animCls}" data-cx="${cx}" data-cy="${cy}">`;
-      const weights = [0.28, 0.22, 0.18, 0.14, 0.1, 0.08];
-      for (let rg = 0; rg < rings; rg++) {
-        const rad = R * (1 - rg * 0.24);
-        let aCur = -Math.PI / 2;
-        weights.forEach((wt, i) => {
-          const span = wt * Math.PI * 2 * (k === 'radial-bar' ? (0.45 + rng() * 0.5) : 0.96);
-          const aNext = aCur + span;
-          const x1 = cx + Math.cos(aCur) * rad, y1 = cy + Math.sin(aCur) * rad;
-          const x2 = cx + Math.cos(aNext) * rad, y2 = cy + Math.sin(aNext) * rad;
-          const lg = span > Math.PI ? 1 : 0;
-          g += `<path class="d3-mark d3-slice" data-ring="${rg}" data-slice="${i}" data-label="Dilim ${i + 1}" data-val="%${Math.round(wt * 100)}" d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${rad},${rad} 0 ${lg},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${PAL[(i + rg) % PAL.length]}" fill-opacity="${0.84 - rg * 0.14}" stroke="var(--d3-bg, #13161A)" stroke-width="1.6"/>`;
-          aCur += wt * Math.PI * 2;
-        });
-      }
-      if (k === 'donut' || k === 'sunburst' || k === 'radial-bar') {
-        g += `<circle cx="${cx}" cy="${cy}" r="${R * 0.36}" fill="var(--d3-bg, #13161A)"/>`;
-      }
-      g += `</g>`;
-
-    // 8. MAPS: ORTHOGRAPHIC GLOBE, WORLD CONTINENTS, FLIGHT ROUTES, SPIKE & BUBBLE MAPS
-    } else if (k === 'choropleth' || k === 'cartogram' || k === 'spike-map' || k === 'bubble-map' || k === 'geo-projection') {
-      const isGlobe = /world tour|orthographic|versor|solar|tissot/i.test(ttl);
-      g += `<g class="d3-geo-group${animCls}">`;
-      if (isGlobe) {
-        const cx = w / 2, cy = h / 2 + (isFull ? 8 : 0), R = Math.min(pw, ph) * 0.44;
-        g += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--d3-grid, #1B2028)" stroke="${PAL[0]}" stroke-width="1.6"/>`;
-        for (let m = -2; m <= 2; m++) {
-          g += `<ellipse cx="${cx}" cy="${cy}" rx="${Math.max(12, Math.abs(m) * R * 0.35)}" ry="${R}" fill="none" stroke="var(--d3-axis, #3A424F)" stroke-width="0.9"/>`;
+      dists.sort((a, b2) => a.d - b2.d);
+      dists.slice(0, 3).forEach(nb => {
+        if (nb.j > i) {
+          inner += `<line x1="${coords[i].x.toFixed(1)}" y1="${coords[i].y.toFixed(1)}" x2="${coords[nb.j].x.toFixed(1)}" y2="${coords[nb.j].y.toFixed(1)}" stroke="#4A8B8C" stroke-opacity="0.45" stroke-width="1"/>`;
         }
-        g += `<line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="var(--d3-axis, #3A424F)" stroke-width="0.9"/>`;
-      } else {
-        for (let gline = 1; gline <= 3; gline++) {
-          const gy = pad.t + (ph * gline) / 4;
-          g += `<line x1="${pad.l}" y1="${gy}" x2="${pad.l + pw}" y2="${gy}" stroke="var(--d3-grid, #1B2028)" stroke-dasharray="2,3"/>`;
-        }
-      }
-      const blobs = [
-        [[0.12, 0.22], [0.28, 0.18], [0.34, 0.36], [0.24, 0.54], [0.16, 0.44]],
-        [[0.26, 0.58], [0.36, 0.62], [0.32, 0.86], [0.22, 0.78]],
-        [[0.44, 0.2], [0.68, 0.16], [0.84, 0.28], [0.78, 0.52], [0.54, 0.48], [0.46, 0.34]],
-        [[0.48, 0.5], [0.62, 0.52], [0.6, 0.78], [0.48, 0.72]],
-        [[0.74, 0.64], [0.88, 0.66], [0.86, 0.82], [0.72, 0.78]]
-      ];
-      blobs.forEach((poly, idx) => {
-        const pts = poly.map(([px, py]) => `${(pad.l + pw * px).toFixed(1)},${(pad.t + ph * py).toFixed(1)}`).join(' ');
-        g += `<polygon class="d3-mark d3-geo-poly" data-idx="${idx}" data-label="Bölge ${idx + 1}" data-val="Endeks: ${40 + idx * 12}" points="${pts}" fill="${PAL[idx % 3]}" fill-opacity="${0.26 + rng() * 0.42}" stroke="${PAL[0]}" stroke-width="1.1"/>`;
       });
-      if (k === 'bubble-map' || k === 'spike-map' || k === 'cartogram') {
-        for (let i = 0; i < 8; i++) {
-          const cx = pad.l + pw * (0.18 + rng() * 0.68), cy = pad.t + ph * (0.22 + rng() * 0.58);
-          if (k === 'spike-map') {
-            const sh = 16 + rng() * (isFull ? 70 : 28);
-            g += `<polygon class="d3-mark" data-label="Konum ${i + 1}" data-val="${Math.round(sh * 10)}" points="${cx - 4},${cy} ${cx},${cy - sh} ${cx + 4},${cy}" fill="${PAL[1]}" fill-opacity="0.88"/>`;
-          } else {
-            g += `<circle class="d3-mark d3-pt${animCls}" data-idx="${i}" data-label="Merkez ${i + 1}" data-val="${Math.round(20 + rng() * 80)}" cx="${cx}" cy="${cy}" r="${isFull ? 8 + rng() * 16 : 3.5 + rng() * 7}" fill="${PAL[i % 2]}" fill-opacity="0.62" stroke="${PAL[0]}"/>`;
+    }
+    const grpList = [...new Set(coords.map(c => c.g))];
+    coords.forEach(c => {
+      const col = OBS_PAL[Math.max(0, grpList.indexOf(c.g)) % OBS_PAL.length];
+      inner += `<circle class="d3-mark" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isFull ? 4 : 2.5}" fill="${col}" stroke="var(--d3-bg, #13161A)" stroke-width="0.8" data-tip="${b.xCol}: ${fmtNum(c.rawX)} | ${b.yCol}: ${fmtNum(c.rawY)}"/>`;
+    });
+    return { inner, leg: grpList.slice(0, 5).map((g, i) => ({ label: g, color: OBS_PAL[i % OBS_PAL.length] })) };
+  }
+
+  function renderSPLOM(w, h, pad, isFull, item, b) {
+    const cols = (b.cols && b.cols.length >= 3 ? b.cols : [b.xCol, b.yCol, b.sizeCol]).slice(0, isFull ? 4 : 3);
+    const k = cols.length;
+    const adapter = getAdapter();
+    const samples = globalThis.IAYB.samples;
+    const rows = samples[b.sampleKey]?.rows || [];
+    const grpList = [...new Set(rows.map(r => String(r[b.gCol] ?? 'Tümü')))].slice(0, 5);
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const cellW = pw / k, cellH = ph / k;
+    const gap = isFull ? 10 : 5;
+    let inner = '';
+
+    const colVals = cols.map(c => rows.map(r => Number(String(r[c] ?? '').replace(',', '.'))));
+    const colExt = colVals.map(arr => extent(arr.filter(Number.isFinite)));
+
+    for (let r = 0; r < k; r++) {
+      for (let c = 0; c < k; c++) {
+        const x0 = pad.l + c * cellW + gap / 2;
+        const y0 = pad.t + r * cellH + gap / 2;
+        const cw = cellW - gap, ch = cellH - gap;
+        inner += `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" rx="4" fill="var(--d3-grid, #181D24)" stroke="var(--d3-border, #262D38)" stroke-width="0.7"/>`;
+        if (r === c) {
+          inner += `<text x="${(x0 + 8).toFixed(1)}" y="${(y0 + 16).toFixed(1)}" fill="var(--d3-ink, #F2F2EE)" font-size="${isFull ? 10.5 : 7.5}" font-weight="600">${esc(cols[c].slice(0, 14))}</text>`;
+          // Küçük histogram
+          const valid = colVals[c].filter(Number.isFinite);
+          const bins = 8;
+          const cnts = new Array(bins).fill(0);
+          valid.forEach(v => {
+            const bi = Math.min(bins - 1, Math.max(0, Math.floor(((v - colExt[c][0]) / (colExt[c][1] - colExt[c][0])) * bins)));
+            cnts[bi]++;
+          });
+          const mx = Math.max(1, ...cnts);
+          cnts.forEach((cnt, bi) => {
+            const bh = (cnt / mx) * (ch - 26);
+            const bw = (cw - 12) / bins;
+            inner += `<rect x="${(x0 + 6 + bi * bw).toFixed(1)}" y="${(y0 + ch - 4 - bh).toFixed(1)}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${bh.toFixed(1)}" fill="#4A8B8C" fill-opacity="0.75"/>`;
+          });
+        } else {
+          const step = Math.max(1, Math.floor(rows.length / (isFull ? 90 : 35)));
+          for (let i = 0; i < rows.length; i += step) {
+            const xv = colVals[c][i], yv = colVals[r][i];
+            if (!Number.isFinite(xv) || !Number.isFinite(yv)) continue;
+            const px = x0 + 4 + ((xv - colExt[c][0]) / (colExt[c][1] - colExt[c][0])) * (cw - 8);
+            const py = y0 + 4 + (1 - (yv - colExt[r][0]) / (colExt[r][1] - colExt[r][0])) * (ch - 8);
+            const gi = Math.max(0, grpList.indexOf(String(rows[i][b.gCol] ?? 'Tümü')));
+            inner += `<circle class="d3-mark" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isFull ? 2.4 : 1.5}" fill="${OBS_PAL[gi % OBS_PAL.length]}" fill-opacity="0.82" data-tip="${cols[c]}: ${fmtNum(xv)} | ${cols[r]}: ${fmtNum(yv)}"/>`;
           }
         }
       }
-      g += `</g>`;
+    }
+    return { inner, leg: grpList.map((g, i) => ({ label: g, color: OBS_PAL[i % OBS_PAL.length] })) };
+  }
 
-    // 9. FORCE, VORONOI, DELAUNAY, SPIRAL (PHYLLOTAXIS / ULAM), GEAR, ORBIT, ESSAY
-    } else if (k === 'spiral') {
-      const cx = w / 2, cy = h / 2 + (isFull ? 8 : 0);
-      const golden = Math.PI * (3 - Math.sqrt(5));
-      const count = isFull ? 160 : 75;
-      for (let i = 1; i < count; i++) {
-        const a = i * golden;
-        const r = Math.sqrt(i / count) * Math.min(pw, ph) * 0.44;
-        g += `<circle class="d3-mark" data-label="Tohum #${i}" data-val="${Math.round(r)}" cx="${(cx + Math.cos(a) * r).toFixed(1)}" cy="${(cy + Math.sin(a) * r).toFixed(1)}" r="${isFull ? 4 : 2.3}" fill="${PAL[i % 3]}"/>`;
+  function renderDistribution(w, h, pad, isFull, item, b) {
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const allVals = b.points.map(p => p.x).filter(Number.isFinite);
+    const xDom = extent(allVals);
+
+    if (item.kind === 'qq') {
+      const sorted = allVals.slice().sort((a, c) => a - c);
+      const adapter = getAdapter();
+      const qDom = [-3, 3];
+      const yDom = extent(sorted);
+      let inner = drawAxes(pad, w, h, isFull, qDom, yDom, 'Teorik Normal Z-Skoru', b.xCol);
+      const x1 = pad.l, y1 = pad.t + ph * (1 - (sorted[0] - yDom[0]) / (yDom[1] - yDom[0]));
+      const x2 = w - pad.r, y2 = pad.t + ph * (1 - (sorted[sorted.length - 1] - yDom[0]) / (yDom[1] - yDom[0]));
+      inner += `<line x1="${x1}" y1="${y1.toFixed(1)}" x2="${x2}" y2="${y2.toFixed(1)}" stroke="#D98A3C" stroke-dasharray="5,3" stroke-width="1.4"/>`;
+      const step = Math.max(1, Math.floor(sorted.length / (isFull ? 160 : 65)));
+      for (let i = 0; i < sorted.length; i += step) {
+        const z = adapter.normInv((i + 0.5) / sorted.length);
+        const cx = pad.l + ((z - qDom[0]) / (qDom[1] - qDom[0])) * pw;
+        const cy = pad.t + ph * (1 - (sorted[i] - yDom[0]) / (yDom[1] - yDom[0]));
+        inner += `<circle class="d3-mark" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isFull ? 3.5 : 2.1}" fill="#4A8B8C" fill-opacity="0.85" data-tip="Z: ${z.toFixed(2)} | ${b.xCol}: ${fmtNum(sorted[i])}"/>`;
       }
-    } else if (k === 'gear' || k === 'orbit') {
-      const cx = w / 2, cy = h / 2 + (isFull ? 8 : 0), R = Math.min(pw, ph) * 0.4;
-      for (let ring = 1; ring <= 3; ring++) {
-        const rr = R * (ring / 3);
-        g += `<circle cx="${cx}" cy="${cy}" r="${rr.toFixed(1)}" fill="none" stroke="${PAL[ring % 2]}" stroke-dasharray="${ring === 2 ? '4,3' : 'none'}" stroke-width="1.6"/>`;
-        const a = ring * 1.4;
-        g += `<circle class="d3-mark d3-pt${animCls}" data-label="Yörünge ${ring}" data-val="${Math.round(rr)}" cx="${(cx + Math.cos(a) * rr).toFixed(1)}" cy="${(cy + Math.sin(a) * rr).toFixed(1)}" r="${isFull ? 8 : 4.5}" fill="${PAL[ring % 2]}"/>`;
+      return { inner, leg: [{ label: b.xCol, color: '#4A8B8C' }, { label: 'Normal Çizgisi', color: '#D98A3C' }] };
+    }
+
+    if (item.kind === 'histogram' || item.kind === 'kde') {
+      const bins = isFull ? 20 : 14;
+      const cnts = new Array(bins).fill(0);
+      allVals.forEach(v => {
+        const bi = Math.min(bins - 1, Math.max(0, Math.floor(((v - xDom[0]) / (xDom[1] - xDom[0])) * bins)));
+        cnts[bi]++;
+      });
+      const maxC = Math.max(1, ...cnts);
+      let inner = drawAxes(pad, w, h, isFull, xDom, [0, maxC], b.xCol, 'Frekans');
+      const bw = pw / bins;
+      if (item.kind === 'histogram') {
+        cnts.forEach((cnt, i) => {
+          const bh = (cnt / maxC) * ph;
+          const x = pad.l + i * bw;
+          const y = pad.t + ph - bh;
+          const lo = xDom[0] + (i / bins) * (xDom[1] - xDom[0]);
+          const hi = xDom[0] + ((i + 1) / bins) * (xDom[1] - xDom[0]);
+          inner += `<rect class="d3-mark" x="${(x + 0.7).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, bw - 1.4).toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5" fill="#4A8B8C" fill-opacity="0.85" data-tip="${fmtNum(lo)}–${fmtNum(hi)} | n=${cnt}"/>`;
+        });
       }
-      g += `<circle cx="${cx}" cy="${cy}" r="${isFull ? 12 : 6}" fill="${PAL[1]}"/>`;
+      // KDE katmanı (histogram üzerinde de hafif eğri, kde'de dolu çoklu grup eğrisi)
+      const groups = b.groups.slice(0, item.kind === 'kde' ? 4 : 1);
+      groups.forEach((grp, gi) => {
+        const maxK = Math.max(1e-9, ...grp.kde.map(p => p.y));
+        const pts = grp.kde.map(p => ({
+          x: pad.l + ((p.x - xDom[0]) / (xDom[1] - xDom[0])) * pw,
+          y: pad.t + ph * (1 - (p.y / maxK) * 0.92)
+        }));
+        const dLine = catmullRomPath(pts, false);
+        const col = item.kind === 'kde' ? OBS_PAL[gi % OBS_PAL.length] : '#D98A3C';
+        if (item.kind === 'kde') {
+          const dArea = `${dLine} L${pts[pts.length - 1].x.toFixed(1)},${(pad.t + ph).toFixed(1)} L${pts[0].x.toFixed(1)},${(pad.t + ph).toFixed(1)} Z`;
+          inner += `<path d="${dArea}" fill="${col}" fill-opacity="0.22"/>`;
+        }
+        inner += `<path d="${dLine}" fill="none" stroke="${col}" stroke-width="${isFull ? 2.2 : 1.6}"/>`;
+      });
+      return { inner, leg: b.groups.slice(0, item.kind === 'kde' ? 4 : 1).map((g, i) => ({ label: g.name, color: item.kind === 'kde' ? OBS_PAL[i] : '#4A8B8C' })) };
+    }
+
+    if (item.kind === 'ridgeline') {
+      const grps = b.groups.slice(0, 6);
+      let inner = drawAxes(pad, w, h, isFull, xDom, null, b.xCol, null);
+      const rowH = ph / Math.max(1, grps.length);
+      grps.forEach((grp, gi) => {
+        const baseY = pad.t + (gi + 0.92) * rowH;
+        const maxK = Math.max(1e-9, ...grp.kde.map(p => p.y));
+        const col = OBS_PAL[gi % OBS_PAL.length];
+        const pts = grp.kde.map(p => ({
+          x: pad.l + ((p.x - xDom[0]) / (xDom[1] - xDom[0])) * pw,
+          y: baseY - (p.y / maxK) * (rowH * 1.25)
+        }));
+        const dLine = catmullRomPath(pts, false);
+        const dArea = `${dLine} L${pts[pts.length - 1].x.toFixed(1)},${baseY.toFixed(1)} L${pts[0].x.toFixed(1)},${baseY.toFixed(1)} Z`;
+        inner += `<path class="d3-mark" d="${dArea}" fill="${col}" fill-opacity="0.45" stroke="${col}" stroke-width="1.6" data-tip="${grp.name} | Medyan: ${fmtNum(grp.q.med)} | n=${grp.values.length}"/>`;
+        if (isFull) {
+          inner += `<text x="${pad.l - 8}" y="${(baseY - 4).toFixed(1)}" text-anchor="end" fill="var(--d3-ink, #F2F2EE)" font-size="10.5">${esc(grp.name.slice(0, 12))}</text>`;
+        }
+      });
+      return { inner, leg: grps.map((g, i) => ({ label: g.name, color: OBS_PAL[i % OBS_PAL.length] })) };
+    }
+
+    // Boxplot, Violin, Beeswarm
+    const grps = b.groups.slice(0, 7);
+    let inner = drawAxes(pad, w, h, isFull, null, xDom, b.gCol, b.xCol);
+    const bandW = pw / Math.max(1, grps.length);
+    grps.forEach((grp, gi) => {
+      const cx = pad.l + (gi + 0.5) * bandW;
+      const col = OBS_PAL[gi % OBS_PAL.length];
+      const yFn = v => pad.t + ph * (1 - (v - xDom[0]) / (xDom[1] - xDom[0]));
+      const q = grp.q;
+
+      if (item.kind === 'violin') {
+        const maxK = Math.max(1e-9, ...grp.kde.map(p => p.y));
+        const halfW = Math.min(bandW * 0.4, 42);
+        const rightPts = grp.kde.map(p => ({ x: cx + (p.y / maxK) * halfW, y: yFn(p.x) }));
+        const leftPts = grp.kde.slice().reverse().map(p => ({ x: cx - (p.y / maxK) * halfW, y: yFn(p.x) }));
+        const dViolin = catmullRomPath(rightPts.concat(leftPts), true);
+        inner += `<path class="d3-mark" d="${dViolin}" fill="${col}" fill-opacity="0.38" stroke="${col}" stroke-width="1.5" data-tip="${grp.name} | Medyan: ${fmtNum(q.med)} | IQR: ${fmtNum(q.iqr)} | n=${grp.values.length}"/>`;
+      }
+      if (item.kind === 'beeswarm') {
+        grp.values.slice(0, isFull ? 60 : 25).forEach((v, vi) => {
+          const jitter = (((vi * 37) % 19) - 9) * (bandW * 0.032);
+          inner += `<circle class="d3-mark" cx="${(cx + jitter).toFixed(1)}" cy="${yFn(v).toFixed(1)}" r="${isFull ? 3.2 : 2}" fill="${col}" fill-opacity="0.85" data-tip="${grp.name} | ${b.xCol}: ${fmtNum(v)}"/>`;
+        });
+      } else {
+        const bw = Math.min(bandW * 0.46, item.kind === 'violin' ? 10 : 34);
+        inner += `<line x1="${cx.toFixed(1)}" y1="${yFn(q.max).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yFn(q.min).toFixed(1)}" stroke="${col}" stroke-width="1.4"/>`;
+        inner += `<rect class="d3-mark" x="${(cx - bw / 2).toFixed(1)}" y="${yFn(q.q3).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, yFn(q.q1) - yFn(q.q3)).toFixed(1)}" rx="2.5" fill="${col}" fill-opacity="${item.kind === 'violin' ? 0.85 : 0.45}" stroke="${col}" stroke-width="1.4" data-tip="${grp.name} | Q1:${fmtNum(q.q1)} Med:${fmtNum(q.med)} Q3:${fmtNum(q.q3)} (n=${grp.values.length})"/>`;
+        inner += `<line x1="${(cx - bw / 2).toFixed(1)}" y1="${yFn(q.med).toFixed(1)}" x2="${(cx + bw / 2).toFixed(1)}" y2="${yFn(q.med).toFixed(1)}" stroke="#F2F2EE" stroke-width="2"/>`;
+        q.outliers.slice(0, 8).forEach(ov => {
+          inner += `<circle cx="${cx.toFixed(1)}" cy="${yFn(ov).toFixed(1)}" r="2.2" fill="none" stroke="${col}" stroke-width="1.2"/>`;
+        });
+      }
+      inner += `<text x="${cx.toFixed(1)}" y="${h - pad.b + (isFull ? 16 : 13)}" text-anchor="middle" fill="var(--d3-muted, #8B929B)" font-size="${isFull ? 10.5 : 8}">${esc(grp.name.slice(0, 10))}</text>`;
+    });
+    return { inner, leg: grps.map((g, i) => ({ label: g.name, color: OBS_PAL[i % OBS_PAL.length] })) };
+  }
+
+  function renderBars(w, h, pad, isFull, item, b) {
+    const bars = b.bars.slice(0, isFull ? 12 : 8);
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    if (item.kind === 'diverging-bar') {
+      const meanAll = bars.reduce((s, r) => s + r.value, 0) / Math.max(1, bars.length);
+      const devs = bars.map(r => ({ label: r.label, val: r.value - meanAll }));
+      const maxAbs = Math.max(1e-6, ...devs.map(d => Math.abs(d.val)));
+      const zeroX = pad.l + pw / 2;
+      let inner = drawAxes(pad, w, h, isFull, [-maxAbs, maxAbs], null, `${b.yCol} (Ortalamadan Sapma)`, null);
+      inner += `<line x1="${zeroX.toFixed(1)}" y1="${pad.t}" x2="${zeroX.toFixed(1)}" y2="${h - pad.b}" stroke="var(--d3-ink, #F2F2EE)" stroke-width="1"/>`;
+      const rowH = ph / Math.max(1, devs.length);
+      devs.forEach((d, i) => {
+        const y = pad.t + i * rowH + rowH * 0.18;
+        const bh = Math.max(3, rowH * 0.64);
+        const bw = (Math.abs(d.val) / maxAbs) * (pw * 0.46);
+        const x = d.val >= 0 ? zeroX : zeroX - bw;
+        const col = d.val >= 0 ? '#4A8B8C' : '#D98A3C';
+        inner += `<rect class="d3-mark" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${col}" fill-opacity="0.88" data-tip="${d.label} | Sapma: ${d.val >= 0 ? '+' : ''}${fmtNum(d.val)}"/>`;
+        if (isFull) inner += `<text x="${(d.val >= 0 ? zeroX - 6 : zeroX + 6).toFixed(1)}" y="${(y + bh * 0.72).toFixed(1)}" text-anchor="${d.val >= 0 ? 'end' : 'start'}" fill="var(--d3-muted, #8B929B)" font-size="10">${esc(d.label.slice(0, 14))}</text>`;
+      });
+      return { inner, leg: [{ label: 'Ortalama Üstü', color: '#4A8B8C' }, { label: 'Ortalama Altı', color: '#D98A3C' }] };
+    }
+
+    if (item.kind === 'barh' || item.kind === 'dot-plot') {
+      const maxV = Math.max(1e-6, ...bars.map(r => r.value));
+      let inner = drawAxes(pad, w, h, isFull, [0, maxV], null, b.yCol, null);
+      const rowH = ph / Math.max(1, bars.length);
+      bars.forEach((r, i) => {
+        const cy = pad.t + (i + 0.5) * rowH;
+        const bw = (r.value / maxV) * pw;
+        const col = OBS_PAL[i % OBS_PAL.length];
+        if (item.kind === 'dot-plot') {
+          inner += `<line x1="${pad.l}" y1="${cy.toFixed(1)}" x2="${(pad.l + bw).toFixed(1)}" y2="${cy.toFixed(1)}" stroke="var(--d3-border, #2C333D)" stroke-width="1.2"/>`;
+          inner += `<circle class="d3-mark" cx="${(pad.l + bw).toFixed(1)}" cy="${cy.toFixed(1)}" r="${isFull ? 5 : 3.2}" fill="${col}" data-tip="${r.label}: ${fmtNum(r.value)} (n=${r.count})"/>`;
+        } else {
+          const bh = Math.max(3, rowH * 0.66);
+          inner += `<rect class="d3-mark" x="${pad.l}" y="${(cy - bh / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2.5" fill="${OBS_PAL[0]}" fill-opacity="0.88" data-tip="${r.label}: ${fmtNum(r.value)} (n=${r.count})"/>`;
+        }
+        if (isFull) inner += `<text x="${pad.l - 6}" y="${(cy + 3.5).toFixed(1)}" text-anchor="end" fill="var(--d3-muted, #8B929B)" font-size="10">${esc(r.label.slice(0, 14))}</text>`;
+      });
+      return { inner, leg: [{ label: b.yCol, color: OBS_PAL[0] }] };
+    }
+
+    if (item.kind === 'grouped-bar' || item.kind === 'stacked-bar' || item.kind === 'marimekko') {
+      const subKeys = [...new Set(bars.flatMap(r => r.subs.map(s => s.key)))].slice(0, 5);
+      const maxTot = Math.max(1, ...bars.map(r => r.count));
+      let inner = drawAxes(pad, w, h, isFull, null, [0, maxTot], b.gCol, 'Gözlem Sayısı (n)');
+      const totAll = Math.max(1, bars.reduce((s, r) => s + r.count, 0));
+      let xCur = pad.l;
+      bars.forEach((r, i) => {
+        const bw = item.kind === 'marimekko' ? (r.count / totAll) * pw : pw / Math.max(1, bars.length);
+        let yBase = pad.t + ph;
+        r.subs.forEach((s) => {
+          const si = Math.max(0, subKeys.indexOf(s.key));
+          const col = OBS_PAL[si % OBS_PAL.length];
+          if (item.kind === 'grouped-bar') {
+            const sbw = Math.max(2, (bw * 0.78) / Math.max(1, subKeys.length));
+            const bh = (s.count / maxTot) * ph;
+            const bx = xCur + bw * 0.11 + si * sbw;
+            inner += `<rect class="d3-mark" x="${bx.toFixed(1)}" y="${(pad.t + ph - bh).toFixed(1)}" width="${Math.max(1.5, sbw - 1).toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5" fill="${col}" data-tip="${r.label} · ${s.key}: ${s.count}"/>`;
+          } else {
+            const bh = item.kind === 'marimekko' ? (s.count / Math.max(1, r.count)) * ph : (s.count / maxTot) * ph;
+            yBase -= bh;
+            inner += `<rect class="d3-mark" x="${(xCur + 1.5).toFixed(1)}" y="${yBase.toFixed(1)}" width="${Math.max(2, bw - 3).toFixed(1)}" height="${bh.toFixed(1)}" fill="${col}" stroke="var(--d3-bg, #13161A)" stroke-width="0.6" data-tip="${r.label} · ${s.key}: ${s.count}"/>`;
+          }
+        });
+        inner += `<text x="${(xCur + bw / 2).toFixed(1)}" y="${h - pad.b + (isFull ? 16 : 13)}" text-anchor="middle" fill="var(--d3-muted, #8B929B)" font-size="${isFull ? 10 : 7.8}">${esc(r.label.slice(0, 8))}</text>`;
+        xCur += bw;
+      });
+      return { inner, leg: subKeys.map((sk, i) => ({ label: sk, color: OBS_PAL[i % OBS_PAL.length] })) };
+    }
+
+    // Dikey Çubuk & Lolipop
+    const maxV = Math.max(1e-6, ...bars.map(r => r.value));
+    let inner = drawAxes(pad, w, h, isFull, null, [0, maxV], b.gCol, b.yCol);
+    const colW = pw / Math.max(1, bars.length);
+    bars.forEach((r, i) => {
+      const cx = pad.l + (i + 0.5) * colW;
+      const bh = (r.value / maxV) * ph;
+      const y = pad.t + ph - bh;
+      if (item.kind === 'lollipop') {
+        inner += `<line x1="${cx.toFixed(1)}" y1="${(pad.t + ph).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#4A8B8C" stroke-width="2"/>`;
+        inner += `<circle class="d3-mark" cx="${cx.toFixed(1)}" cy="${y.toFixed(1)}" r="${isFull ? 6 : 3.6}" fill="#D98A3C" data-tip="${r.label}: ${fmtNum(r.value)} (n=${r.count})"/>`;
+      } else {
+        const bw = Math.max(4, colW * 0.68);
+        inner += `<rect class="d3-mark" x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2.5" fill="${OBS_PAL[i % OBS_PAL.length]}" fill-opacity="0.88" data-tip="${r.label}: ${fmtNum(r.value)} (n=${r.count})"/>`;
+      }
+      inner += `<text x="${cx.toFixed(1)}" y="${h - pad.b + (isFull ? 16 : 13)}" text-anchor="middle" fill="var(--d3-muted, #8B929B)" font-size="${isFull ? 10 : 7.8}">${esc(r.label.slice(0, 8))}</text>`;
+    });
+    return { inner, leg: [{ label: b.yCol, color: '#4A8B8C' }] };
+  }
+
+  function renderLinesAndAreas(w, h, pad, isFull, item, b) {
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const sd = b.seriesData;
+    const pts = sd.pts;
+
+    if (item.kind === 'candlestick') {
+      const ohlc = sd.ohlc.slice(0, 26);
+      const yDom = extent(ohlc.flatMap(d => [d.high, d.low]));
+      let inner = drawAxes(pad, w, h, isFull, [1, ohlc.length], yDom, '5-Günlük Dönem', sd.colName);
+      const cw = pw / Math.max(1, ohlc.length);
+      const yFn = v => pad.t + ph * (1 - (v - yDom[0]) / (yDom[1] - yDom[0]));
+      ohlc.forEach((d, i) => {
+        const cx = pad.l + (i + 0.5) * cw;
+        const up = d.close >= d.open;
+        const col = up ? '#52B788' : '#E06C75';
+        const yTop = yFn(Math.max(d.open, d.close));
+        const yBot = yFn(Math.min(d.open, d.close));
+        inner += `<line x1="${cx.toFixed(1)}" y1="${yFn(d.high).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yFn(d.low).toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;
+        inner += `<rect class="d3-mark" x="${(cx - cw * 0.28).toFixed(1)}" y="${yTop.toFixed(1)}" width="${Math.max(2.5, cw * 0.56).toFixed(1)}" height="${Math.max(2, yBot - yTop).toFixed(1)}" fill="${col}" data-tip="${d.xLabel} | Açılış:${fmtNum(d.open)} Kapanış:${fmtNum(d.close)} [${fmtNum(d.low)}–${fmtNum(d.high)}]"/>`;
+      });
+      return { inner, leg: [{ label: 'Artış', color: '#52B788' }, { label: 'Düşüş', color: '#E06C75' }] };
+    }
+
+    if (item.kind === 'slope' || item.kind === 'bump') {
+      const cols = (b.cols && b.cols.length >= 2 ? b.cols : [b.xCol, b.yCol]).slice(0, item.kind === 'slope' ? 2 : 4);
+      const bars = b.bars.slice(0, 6);
+      const samples = globalThis.IAYB.samples;
+      const rows = samples[b.sampleKey]?.rows || [];
+      const series = bars.map((br, bi) => {
+        const sub = rows.filter(r => String(r[b.gCol] ?? '') === br.label);
+        const vals = cols.map(c => {
+          const arr = sub.map(r => Number(String(r[c] ?? '').replace(',', '.'))).filter(Number.isFinite);
+          return arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : br.value;
+        });
+        return { name: br.label, vals, color: OBS_PAL[bi % OBS_PAL.length] };
+      });
+      const yDom = extent(series.flatMap(s => s.vals));
+      let inner = drawAxes(pad, w, h, isFull, null, yDom, null, 'Grup Ortalaması');
+      const xFn = ci => pad.l + (ci / Math.max(1, cols.length - 1)) * pw;
+      const yFn = v => pad.t + ph * (1 - (v - yDom[0]) / (yDom[1] - yDom[0]));
+      cols.forEach((c, ci) => {
+        inner += `<line x1="${xFn(ci).toFixed(1)}" y1="${pad.t}" x2="${xFn(ci).toFixed(1)}" y2="${h - pad.b}" stroke="var(--d3-border, #2C333D)" stroke-dasharray="2,3"/>`;
+        inner += `<text x="${xFn(ci).toFixed(1)}" y="${h - pad.b + (isFull ? 16 : 13)}" text-anchor="middle" fill="var(--d3-muted, #8B929B)" font-size="${isFull ? 10.5 : 8.2}">${esc(c)}</text>`;
+      });
+      series.forEach(s => {
+        const linePts = s.vals.map((v, ci) => ({ x: xFn(ci), y: yFn(v) }));
+        inner += `<path d="${catmullRomPath(linePts, false)}" fill="none" stroke="${s.color}" stroke-width="${isFull ? 2.4 : 1.6}"/>`;
+        linePts.forEach((pt, ci) => {
+          inner += `<circle class="d3-mark" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${isFull ? 4.5 : 2.8}" fill="${s.color}" data-tip="${s.name} | ${cols[ci]}: ${fmtNum(s.vals[ci])}"/>`;
+        });
+      });
+      return { inner, leg: series.map(s => ({ label: s.name, color: s.color })) };
+    }
+
+    if (item.kind === 'sparkline') {
+      const cols = ['Ozone', 'Temp', 'Wind', 'Solar'];
+      let inner = '';
+      const rowH = ph / cols.length;
+      cols.forEach((cname, ci) => {
+        const vals = pts.map(p => Number.isFinite(p[cname]) ? p[cname] : p.y);
+        const yDom = extent(vals);
+        const y0 = pad.t + ci * rowH + 6;
+        const ch = rowH - 14;
+        const lPts = vals.map((v, i) => ({
+          x: pad.l + (i / Math.max(1, vals.length - 1)) * pw,
+          y: y0 + ch * (1 - (v - yDom[0]) / (yDom[1] - yDom[0]))
+        }));
+        const col = OBS_PAL[ci % OBS_PAL.length];
+        inner += `<path d="${catmullRomPath(lPts, false)}" fill="none" stroke="${col}" stroke-width="1.6"/>`;
+        if (isFull) {
+          inner += `<text x="${pad.l - 6}" y="${(y0 + ch / 2 + 3).toFixed(1)}" text-anchor="end" fill="${col}" font-size="10.5" font-weight="600">${cname}</text>`;
+        }
+      });
+      return { inner, leg: cols.map((c, i) => ({ label: c, color: OBS_PAL[i] })) };
+    }
+
+    if (item.kind === 'multi-line' && item.id.includes('parallel')) {
+      const cols = (b.cols && b.cols.length >= 3 ? b.cols : [b.xCol, b.yCol, b.sizeCol]).slice(0, 5);
+      const samples = globalThis.IAYB.samples;
+      const rows = samples[b.sampleKey]?.rows || [];
+      const grpList = [...new Set(rows.map(r => String(r[b.gCol] ?? 'Tümü')))].slice(0, 5);
+      const exts = cols.map(c => extent(rows.map(r => Number(String(r[c] ?? '').replace(',', '.'))).filter(Number.isFinite), 0.02));
+      let inner = '';
+      cols.forEach((c, ci) => {
+        const x = pad.l + (ci / Math.max(1, cols.length - 1)) * pw;
+        inner += `<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${h - pad.b}" stroke="var(--d3-border, #38414E)" stroke-width="1.2"/>`;
+        inner += `<text x="${x.toFixed(1)}" y="${h - pad.b + (isFull ? 16 : 13)}" text-anchor="middle" fill="var(--d3-muted, #8B929B)" font-size="${isFull ? 10 : 7.8}">${esc(c.slice(0, 10))}</text>`;
+      });
+      const step = Math.max(1, Math.floor(rows.length / (isFull ? 75 : 32)));
+      for (let i = 0; i < rows.length; i += step) {
+        const r = rows[i];
+        const lPts = cols.map((c, ci) => {
+          const v = Number(String(r[c] ?? '').replace(',', '.'));
+          const t = Number.isFinite(v) ? (v - exts[ci][0]) / (exts[ci][1] - exts[ci][0]) : 0.5;
+          return { x: pad.l + (ci / Math.max(1, cols.length - 1)) * pw, y: pad.t + ph * (1 - t) };
+        });
+        const gi = Math.max(0, grpList.indexOf(String(r[b.gCol] ?? 'Tümü')));
+        inner += `<path class="d3-mark" d="${catmullRomPath(lPts, false)}" fill="none" stroke="${OBS_PAL[gi % OBS_PAL.length]}" stroke-opacity="0.48" stroke-width="${isFull ? 1.5 : 1}" data-tip="${b.gCol}: ${r[b.gCol]} | ${cols[0]}: ${r[cols[0]]}"/>`;
+      }
+      return { inner, leg: grpList.map((g, i) => ({ label: g, color: OBS_PAL[i % OBS_PAL.length] })) };
+    }
+
+    // Tek/Çoklu Çizgi, Alan, Band, Bollinger, Streamgraph, Horizon
+    const yDom = extent(pts.flatMap(p => [p.y, p.upper ?? p.y, p.lower ?? p.y]));
+    let inner = drawAxes(pad, w, h, isFull, [1, pts.length], yDom, 'Gözlem Sırası / Gün', sd.colName);
+    const xFn = i => pad.l + (i / Math.max(1, pts.length - 1)) * pw;
+    const yFn = v => pad.t + ph * (1 - (v - yDom[0]) / (yDom[1] - yDom[0]));
+
+    if (item.kind === 'bollinger' || item.kind === 'band') {
+      const upPts = pts.map((p, i) => ({ x: xFn(i), y: yFn(p.upper ?? p.y) }));
+      const loPts = pts.slice().reverse().map((p, idx) => ({ x: xFn(pts.length - 1 - idx), y: yFn(p.lower ?? p.y) }));
+      inner += `<path d="${catmullRomPath(upPts.concat(loPts), true)}" fill="#4A8B8C" fill-opacity="0.22"/>`;
+      const maPts = pts.map((p, i) => ({ x: xFn(i), y: yFn(p.ma ?? p.y) }));
+      inner += `<path d="${catmullRomPath(maPts, false)}" fill="none" stroke="#D98A3C" stroke-width="1.6" stroke-dasharray="4,2"/>`;
+    }
+
+    const linePts = pts.map((p, i) => ({ x: xFn(i), y: yFn(p.y) }));
+    const dLine = catmullRomPath(linePts, false);
+    if (item.kind === 'area' || item.kind === 'stacked-area' || item.kind === 'streamgraph' || item.kind === 'horizon') {
+      const dArea = `${dLine} L${linePts[linePts.length - 1].x.toFixed(1)},${(pad.t + ph).toFixed(1)} L${linePts[0].x.toFixed(1)},${(pad.t + ph).toFixed(1)} Z`;
+      inner += `<path d="${dArea}" fill="#4A8B8C" fill-opacity="0.32"/>`;
+    }
+    inner += `<path class="d3-anim-path" d="${dLine}" fill="none" stroke="#4A8B8C" stroke-width="${isFull ? 2.2 : 1.5}"/>`;
+    const step = Math.max(1, Math.floor(pts.length / (isFull ? 45 : 18)));
+    for (let i = 0; i < pts.length; i += step) {
+      inner += `<circle class="d3-mark" cx="${linePts[i].x.toFixed(1)}" cy="${linePts[i].y.toFixed(1)}" r="${isFull ? 3.2 : 1.8}" fill="#4A8B8C" data-tip="${pts[i].xLabel} | ${sd.colName}: ${fmtNum(pts[i].y)}"/>`;
+    }
+    return { inner, leg: [{ label: sd.colName, color: '#4A8B8C' }] };
+  }
+
+  function renderHierarchy(w, h, pad, isFull, item, b) {
+    const tree = b.tree;
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const topKids = tree.children || [];
+    const total = Math.max(1, tree.value);
+    let inner = '';
+
+    if (item.kind === 'sunburst') {
+      const cx = w / 2, cy = pad.t + ph / 2;
+      const maxR = Math.min(pw, ph) * 0.48;
+      const r1 = maxR * 0.34, r2 = maxR * 0.66, r3 = maxR;
+      const arcPath = (ra, rb, a0, a1) => {
+        const x0 = cx + ra * Math.cos(a0), y0 = cy + ra * Math.sin(a0);
+        const x1 = cx + rb * Math.cos(a0), y1 = cy + rb * Math.sin(a0);
+        const x2 = cx + rb * Math.cos(a1), y2 = cy + rb * Math.sin(a1);
+        const x3 = cx + ra * Math.cos(a1), y3 = cy + ra * Math.sin(a1);
+        const lg = a1 - a0 > Math.PI ? 1 : 0;
+        return `M${x0.toFixed(1)},${y0.toFixed(1)} L${x1.toFixed(1)},${y1.toFixed(1)} A${rb},${rb} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${ra},${ra} 0 ${lg} 0 ${x0.toFixed(1)},${y0.toFixed(1)} Z`;
+      };
+      let a = -Math.PI / 2;
+      topKids.forEach((k1, i1) => {
+        const span1 = (k1.value / total) * Math.PI * 2;
+        const col = OBS_PAL[i1 % OBS_PAL.length];
+        inner += `<path class="d3-mark" d="${arcPath(r1 * 0.55, r1, a, a + span1 - 0.02)}" fill="${col}" data-tip="${k1.name}: ${k1.value}"/>`;
+        let a2 = a;
+        (k1.children || []).forEach(k2 => {
+          const span2 = (k2.value / total) * Math.PI * 2;
+          inner += `<path class="d3-mark" d="${arcPath(r1 + 2, r2, a2, a2 + span2 - 0.015)}" fill="${col}" fill-opacity="0.78" data-tip="${k1.name} → ${k2.name}: ${k2.value}"/>`;
+          let a3 = a2;
+          (k2.children || []).forEach(k3 => {
+            const span3 = (k3.value / total) * Math.PI * 2;
+            inner += `<path class="d3-mark" d="${arcPath(r2 + 2, r3, a3, a3 + span3 - 0.01)}" fill="${col}" fill-opacity="0.52" data-tip="${k1.name} → ${k2.name} → ${k3.name}: ${k3.value}"/>`;
+            a3 += span3;
+          });
+          a2 += span2;
+        });
+        a += span1;
+      });
+      return { inner, leg: topKids.map((k, i) => ({ label: `${k.name} (${k.value})`, color: OBS_PAL[i % OBS_PAL.length] })) };
+    }
+
+    if (item.kind === 'circle-pack') {
+      const cx = w / 2, cy = pad.t + ph / 2;
+      const maxR = Math.min(pw, ph) * 0.46;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${maxR.toFixed(1)}" fill="none" stroke="var(--d3-border, #2C333D)" stroke-width="1"/>`;
+      topKids.forEach((k1, i1) => {
+        const ang = (i1 / Math.max(1, topKids.length)) * Math.PI * 2 - Math.PI / 2;
+        const r1 = maxR * Math.sqrt(k1.value / total) * 0.62;
+        const dist = maxR * 0.48;
+        const x1 = cx + dist * Math.cos(ang), y1 = cy + dist * Math.sin(ang);
+        const col = OBS_PAL[i1 % OBS_PAL.length];
+        inner += `<circle class="d3-mark" cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="${r1.toFixed(1)}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.4" data-tip="${k1.name}: ${k1.value}"/>`;
+        (k1.children || []).forEach((k2, i2) => {
+          const ang2 = ang + (i2 - 0.5) * 1.4;
+          const r2 = Math.max(4, r1 * Math.sqrt(k2.value / Math.max(1, k1.value)) * 0.55);
+          const x2 = x1 + (r1 * 0.45) * Math.cos(ang2), y2 = y1 + (r1 * 0.45) * Math.sin(ang2);
+          inner += `<circle class="d3-mark" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="${r2.toFixed(1)}" fill="${col}" fill-opacity="0.65" data-tip="${k1.name} → ${k2.name}: ${k2.value}"/>`;
+        });
+      });
+      return { inner, leg: topKids.map((k, i) => ({ label: k.name, color: OBS_PAL[i % OBS_PAL.length] })) };
+    }
+
+    if (item.kind === 'dendrogram' || item.kind === 'radial-tree' || item.kind === 'indented-tree') {
+      if (item.kind === 'indented-tree') {
+        let rowY = pad.t + 10;
+        const stepY = Math.min(26, ph / Math.max(6, topKids.length * 3));
+        topKids.forEach((k1, i1) => {
+          const col = OBS_PAL[i1 % OBS_PAL.length];
+          const bw = (k1.value / total) * (pw * 0.45);
+          inner += `<text x="${pad.l + 6}" y="${rowY + 11}" fill="var(--d3-ink, #F2F2EE)" font-size="${isFull ? 11.5 : 8.5}" font-weight="700">▾ ${esc(k1.name)} (${k1.value})</text>`;
+          inner += `<rect class="d3-mark" x="${pad.l + pw * 0.52}" y="${rowY + 2}" width="${Math.max(4, bw).toFixed(1)}" height="${Math.max(6, stepY * 0.55).toFixed(1)}" rx="3" fill="${col}" data-tip="${k1.name}: ${k1.value}"/>`;
+          rowY += stepY;
+          (k1.children || []).slice(0, isFull ? 4 : 2).forEach(k2 => {
+            if (rowY > h - pad.b - 6) return;
+            const bw2 = (k2.value / total) * (pw * 0.45);
+            inner += `<text x="${pad.l + 22}" y="${rowY + 10}" fill="var(--d3-muted, #8B929B)" font-size="${isFull ? 10.5 : 7.8}">└ ${esc(k2.name)} (${k2.value})</text>`;
+            inner += `<rect class="d3-mark" x="${pad.l + pw * 0.52}" y="${rowY + 2}" width="${Math.max(3, bw2).toFixed(1)}" height="${Math.max(5, stepY * 0.48).toFixed(1)}" rx="2.5" fill="${col}" fill-opacity="0.62" data-tip="${k1.name} → ${k2.name}: ${k2.value}"/>`;
+            rowY += stepY * 0.86;
+          });
+        });
+        return { inner, leg: topKids.map((k, i) => ({ label: k.name, color: OBS_PAL[i % OBS_PAL.length] })) };
+      }
+
+      if (item.kind === 'radial-tree') {
+        const cx = w / 2, cy = pad.t + ph / 2;
+        const R = Math.min(pw, ph) * 0.44;
+        inner += `<circle cx="${cx}" cy="${cy}" r="5" fill="#4A8B8C"/>`;
+        let leafIdx = 0;
+        const leaves = topKids.reduce((s, k1) => s + Math.max(1, (k1.children || []).length), 0);
+        topKids.forEach((k1, i1) => {
+          const kids2 = k1.children || [];
+          const a1 = ((leafIdx + kids2.length / 2) / Math.max(1, leaves)) * Math.PI * 2 - Math.PI / 2;
+          const x1 = cx + R * 0.48 * Math.cos(a1), y1 = cy + R * 0.48 * Math.sin(a1);
+          const col = OBS_PAL[i1 % OBS_PAL.length];
+          inner += `<line x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${col}" stroke-width="1.6"/>`;
+          inner += `<circle class="d3-mark" cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="4.5" fill="${col}" data-tip="${k1.name}: ${k1.value}"/>`;
+          kids2.forEach(k2 => {
+            const a2 = ((leafIdx + 0.5) / Math.max(1, leaves)) * Math.PI * 2 - Math.PI / 2;
+            const x2 = cx + R * 0.92 * Math.cos(a2), y2 = cy + R * 0.92 * Math.sin(a2);
+            inner += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-opacity="0.65" stroke-width="1.2"/>`;
+            inner += `<circle class="d3-mark" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="${col}" data-tip="${k1.name} → ${k2.name}: ${k2.value}"/>`;
+            leafIdx++;
+          });
+        });
+        return { inner, leg: topKids.map((k, i) => ({ label: k.name, color: OBS_PAL[i % OBS_PAL.length] })) };
+      }
+
+      const rootX = pad.l + 18, rootY = pad.t + ph / 2;
+      inner += `<circle cx="${rootX}" cy="${rootY}" r="5" fill="#4A8B8C"/>`;
+      let leafIdx = 0;
+      const leaves = topKids.reduce((s, k1) => s + Math.max(1, (k1.children || []).length), 0);
+      topKids.forEach((k1, i1) => {
+        const kids2 = k1.children || [];
+        const y1 = pad.t + ((leafIdx + kids2.length / 2) / Math.max(1, leaves)) * ph;
+        const x1 = pad.l + pw * 0.36;
+        const col = OBS_PAL[i1 % OBS_PAL.length];
+        inner += `<path d="M${rootX},${rootY} C${(rootX + x1) / 2},${rootY} ${(rootX + x1) / 2},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6"/>`;
+        inner += `<circle class="d3-mark" cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="4.5" fill="${col}" data-tip="${k1.name}: ${k1.value}"/>`;
+        if (isFull) inner += `<text x="${x1 - 8}" y="${(y1 - 6).toFixed(1)}" text-anchor="end" fill="var(--d3-ink, #F2F2EE)" font-size="10.5">${esc(k1.name)}</text>`;
+        kids2.forEach(k2 => {
+          const y2 = pad.t + ((leafIdx + 0.5) / Math.max(1, leaves)) * ph;
+          const x2 = pad.l + pw * 0.78;
+          inner += `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} C${(x1 + x2) / 2},${y1.toFixed(1)} ${(x1 + x2) / 2},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-opacity="0.65" stroke-width="1.2"/>`;
+          inner += `<circle class="d3-mark" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="${col}" data-tip="${k1.name} → ${k2.name}: ${k2.value}"/>`;
+          if (isFull) inner += `<text x="${x2 + 8}" y="${(y2 + 3.5).toFixed(1)}" fill="var(--d3-muted, #8B929B)" font-size="10">${esc(k2.name)} (${k2.value})</text>`;
+          leafIdx++;
+        });
+      });
+      return { inner, leg: topKids.map((k, i) => ({ label: k.name, color: OBS_PAL[i % OBS_PAL.length] })) };
+    }
+
+    // Treemap & Icicle
+    let xCur = pad.l;
+    topKids.forEach((k1, i1) => {
+      const w1 = (k1.value / total) * pw;
+      const col = OBS_PAL[i1 % OBS_PAL.length];
+      let yCur = pad.t;
+      (k1.children || []).forEach(k2 => {
+        const h2 = (k2.value / Math.max(1, k1.value)) * ph;
+        let x3 = xCur;
+        (k2.children || []).forEach((k3, i3) => {
+          const w3 = (k3.value / Math.max(1, k2.value)) * w1;
+          inner += `<rect class="d3-mark" x="${(x3 + 1).toFixed(1)}" y="${(yCur + 1).toFixed(1)}" width="${Math.max(2, w3 - 2).toFixed(1)}" height="${Math.max(2, h2 - 2).toFixed(1)}" rx="3" fill="${col}" fill-opacity="${0.85 - i3 * 0.14}" stroke="var(--d3-bg, #13161A)" stroke-width="1" data-tip="${k1.name} → ${k2.name} → ${k3.name}: ${k3.value}"/>`;
+          if (isFull && w3 > 52 && h2 > 22) {
+            inner += `<text x="${(x3 + 6).toFixed(1)}" y="${(yCur + 16).toFixed(1)}" fill="#0A0C0E" font-size="10" font-weight="700">${esc(k3.name)} (${k3.value})</text>`;
+          }
+          x3 += w3;
+        });
+        yCur += h2;
+      });
+      xCur += w1;
+    });
+    return { inner, leg: topKids.map((k, i) => ({ label: `${k.name} (${k.value})`, color: OBS_PAL[i % OBS_PAL.length] })) };
+  }
+
+  function renderNetworks(w, h, pad, isFull, item, b) {
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    if (item.kind === 'sankey') {
+      const sk = b.sankey;
+      const stages = [0, 1, 2].map(st => sk.nodes.filter(n => n.stage === st));
+      const stageX = [pad.l + 18, pad.l + pw * 0.48, w - pad.r - 28];
+      const pos = {};
+      stages.forEach((list, si) => {
+        const tot = Math.max(1, list.reduce((s, n) => s + n.total, 0));
+        let y = pad.t;
+        const avail = ph - Math.max(0, list.length - 1) * 8;
+        list.forEach((n, ni) => {
+          const nh = Math.max(10, (n.total / tot) * avail);
+          pos[n.id] = { x: stageX[si], y, h: nh, outY: y, inY: y, color: OBS_PAL[(si * 3 + ni) % OBS_PAL.length], label: n.label, total: n.total };
+          y += nh + 8;
+        });
+      });
+      let inner = '';
+      sk.links.forEach(lk => {
+        const src = pos[lk.source], dst = pos[lk.target];
+        if (!src || !dst) return;
+        const lh = Math.max(2, (lk.value / Math.max(1, src.total)) * src.h);
+        const y0 = src.outY + lh / 2, y1 = dst.inY + lh / 2;
+        src.outY += lh; dst.inY += lh;
+        const mx = (src.x + 12 + dst.x) / 2;
+        inner += `<path class="d3-mark" d="M${src.x + 12},${y0.toFixed(1)} C${mx.toFixed(1)},${y0.toFixed(1)} ${mx.toFixed(1)},${y1.toFixed(1)} ${dst.x},${y1.toFixed(1)}" fill="none" stroke="${src.color}" stroke-opacity="0.38" stroke-width="${lh.toFixed(1)}" data-tip="${src.label} → ${dst.label}: ${lk.value}"/>`;
+      });
+      Object.values(pos).forEach(nd => {
+        inner += `<rect class="d3-mark" x="${nd.x}" y="${nd.y.toFixed(1)}" width="12" height="${nd.h.toFixed(1)}" rx="3" fill="${nd.color}" data-tip="${nd.label}: ${nd.total}"/>`;
+        if (isFull) inner += `<text x="${nd.x + 16}" y="${(nd.y + nd.h / 2 + 3.5).toFixed(1)}" fill="var(--d3-ink, #F2F2EE)" font-size="10.5">${esc(nd.label)} (${nd.total})</text>`;
+      });
+      return { inner, leg: sk.stages.map((st, i) => ({ label: st, color: OBS_PAL[i * 3] })) };
+    }
+
+    // Chord, Force, Arc, Edge-Bundling -> gerçek korelasyon matrisi (b.matrix)
+    const mat = b.matrix;
+    const labels = mat.labels;
+    const N = labels.length;
+    const cx = w / 2, cy = pad.t + ph / 2;
+    const R = Math.min(pw, ph) * 0.41;
+    let inner = '';
+    const nodes = labels.map((lb, i) => {
+      const ang = (i / N) * Math.PI * 2 - Math.PI / 2;
+      return {
+        label: lb,
+        x: item.kind === 'arc' ? pad.l + ((i + 0.5) / N) * pw : cx + R * Math.cos(ang),
+        y: item.kind === 'arc' ? pad.t + ph * 0.78 : cy + R * Math.sin(ang),
+        color: OBS_PAL[i % OBS_PAL.length]
+      };
+    });
+
+    for (let i = 0; i < N; i++) {
+      for (let j = i + 1; j < N; j++) {
+        const r = mat.values[i][j];
+        if (Math.abs(r) < 0.15) continue;
+        const col = r >= 0 ? '#4A8B8C' : '#D98A3C';
+        const sw = 0.8 + Math.abs(r) * (isFull ? 4.5 : 2.5);
+        const dPath = item.kind === 'arc'
+          ? `M${nodes[i].x.toFixed(1)},${nodes[i].y.toFixed(1)} A${Math.abs(nodes[j].x - nodes[i].x) / 2},${Math.abs(nodes[j].x - nodes[i].x) / 2} 0 0 1 ${nodes[j].x.toFixed(1)},${nodes[j].y.toFixed(1)}`
+          : `M${nodes[i].x.toFixed(1)},${nodes[i].y.toFixed(1)} Q${cx},${cy} ${nodes[j].x.toFixed(1)},${nodes[j].y.toFixed(1)}`;
+        inner += `<path class="d3-mark" d="${dPath}" fill="none" stroke="${col}" stroke-opacity="${(0.25 + Math.abs(r) * 0.55).toFixed(2)}" stroke-width="${sw.toFixed(1)}" data-tip="${labels[i]} ↔ ${labels[j]} | r = ${r.toFixed(2)}"/>`;
+      }
+    }
+    nodes.forEach(nd => {
+      inner += `<circle class="d3-mark" cx="${nd.x.toFixed(1)}" cy="${nd.y.toFixed(1)}" r="${isFull ? 9 : 5.5}" fill="${nd.color}" stroke="var(--d3-bg, #13161A)" stroke-width="1.5" data-tip="Değişken: ${nd.label}"/>`;
+      if (isFull) inner += `<text x="${nd.x.toFixed(1)}" y="${(nd.y - 13).toFixed(1)}" text-anchor="middle" fill="var(--d3-ink, #F2F2EE)" font-size="10.5" font-weight="600">${esc(nd.label)}</text>`;
+    });
+    return { inner, leg: [{ label: 'Pozitif r', color: '#4A8B8C' }, { label: 'Negatif r', color: '#D98A3C' }] };
+  }
+
+  function renderRadial(w, h, pad, isFull, item, b) {
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const cx = w / 2, cy = pad.t + ph / 2;
+    const R = Math.min(pw, ph) * 0.42;
+
+    if (item.kind === 'radar') {
+      const cols = (b.cols && b.cols.length >= 3 ? b.cols : [b.xCol, b.yCol, b.sizeCol]).slice(0, 6);
+      const samples = globalThis.IAYB.samples;
+      const rows = samples[b.sampleKey]?.rows || [];
+      const grpList = [...new Set(rows.map(r => String(r[b.gCol] ?? 'Tümü')))].slice(0, 4);
+      const exts = cols.map(c => extent(rows.map(r => Number(String(r[c] ?? '').replace(',', '.'))).filter(Number.isFinite), 0));
+      let inner = '';
+      [0.25, 0.5, 0.75, 1].forEach(t => {
+        inner += `<circle cx="${cx}" cy="${cy}" r="${(R * t).toFixed(1)}" fill="none" stroke="var(--d3-grid, #242B35)" stroke-dasharray="2,3"/>`;
+      });
+      cols.forEach((c, ci) => {
+        const ang = (ci / cols.length) * Math.PI * 2 - Math.PI / 2;
+        inner += `<line x1="${cx}" y1="${cy}" x2="${(cx + R * Math.cos(ang)).toFixed(1)}" y2="${(cy + R * Math.sin(ang)).toFixed(1)}" stroke="var(--d3-border, #2C333D)"/>`;
+        if (isFull) inner += `<text x="${(cx + (R + 16) * Math.cos(ang)).toFixed(1)}" y="${(cy + (R + 16) * Math.sin(ang)).toFixed(1)}" text-anchor="middle" fill="var(--d3-muted, #8B929B)" font-size="10.5">${esc(c)}</text>`;
+      });
+      grpList.forEach((g, gi) => {
+        const sub = rows.filter(r => String(r[b.gCol] ?? '') === g);
+        const polyPts = cols.map((c, ci) => {
+          const arr = sub.map(r => Number(String(r[c] ?? '').replace(',', '.'))).filter(Number.isFinite);
+          const m = arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : exts[ci][0];
+          const t = (m - exts[ci][0]) / Math.max(1e-6, exts[ci][1] - exts[ci][0]);
+          const ang = (ci / cols.length) * Math.PI * 2 - Math.PI / 2;
+          return { x: cx + R * Math.max(0.12, t) * Math.cos(ang), y: cy + R * Math.max(0.12, t) * Math.sin(ang), val: m };
+        });
+        const col = OBS_PAL[gi % OBS_PAL.length];
+        inner += `<polygon class="d3-mark" points="${polyPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="2" data-tip="${b.gCol}: ${g} (n=${sub.length})"/>`;
+      });
+      return { inner, leg: grpList.map((g, i) => ({ label: g, color: OBS_PAL[i % OBS_PAL.length] })) };
+    }
+
+    // Pie, Donut, Radial Bar
+    const bars = b.bars.slice(0, 7);
+    const tot = Math.max(1, bars.reduce((s, r) => s + r.count, 0));
+    const rIn = item.kind === 'pie' ? 0 : R * 0.54;
+    let inner = '';
+    let a = -Math.PI / 2;
+    bars.forEach((r, i) => {
+      const span = (r.count / tot) * Math.PI * 2;
+      const col = OBS_PAL[i % OBS_PAL.length];
+      const x0 = cx + rIn * Math.cos(a), y0 = cy + rIn * Math.sin(a);
+      const x1 = cx + R * Math.cos(a), y1 = cy + R * Math.sin(a);
+      const x2 = cx + R * Math.cos(a + span - 0.02), y2 = cy + R * Math.sin(a + span - 0.02);
+      const x3 = cx + rIn * Math.cos(a + span - 0.02), y3 = cy + rIn * Math.sin(a + span - 0.02);
+      const lg = span > Math.PI ? 1 : 0;
+      const d = `M${x0.toFixed(1)},${y0.toFixed(1)} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${rIn},${rIn} 0 ${lg} 0 ${x0.toFixed(1)},${y0.toFixed(1)} Z`;
+      inner += `<path class="d3-mark" d="${d}" fill="${col}" data-tip="${r.label}: ${r.count} (%${((r.count / tot) * 100).toFixed(1)})"/>`;
+      a += span;
+    });
+    if (item.kind !== 'pie') {
+      inner += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--d3-ink, #F2F2EE)" font-size="${isFull ? 16 : 11}" font-weight="700">n=${b.n}</text>`;
+    }
+    return { inner, leg: bars.map((r, i) => ({ label: `${r.label} (${r.count})`, color: OBS_PAL[i % OBS_PAL.length] })) };
+  }
+
+  function renderMaps(w, h, pad, isFull, item, b) {
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    if (item.kind === 'geo-projection') {
+      const cx = w / 2, cy = pad.t + ph / 2;
+      const R = Math.min(pw, ph) * 0.45;
+      const lon0 = 15, lat0 = 22;
+      const proj = (lon, lat) => {
+        const la = (lat * Math.PI) / 180, lo = (lon * Math.PI) / 180;
+        const la0 = (lat0 * Math.PI) / 180, lo0 = (lon0 * Math.PI) / 180;
+        const cosc = Math.sin(la0) * Math.sin(la) + Math.cos(la0) * Math.cos(la) * Math.cos(lo - lo0);
+        if (cosc < 0) return null;
+        return {
+          x: cx + R * Math.cos(la) * Math.sin(lo - lo0),
+          y: cy - R * (Math.cos(la0) * Math.sin(la) - Math.sin(la0) * Math.cos(la) * Math.cos(lo - lo0))
+        };
+      };
+      let inner = `<circle cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" fill="#0D1821" stroke="#4A8B8C" stroke-width="1.2"/>`;
+      b.worldPolys.forEach(ring => {
+        const pts = ring.map(([lo, la]) => proj(lo, la)).filter(Boolean);
+        if (pts.length >= 3) {
+          inner += `<polygon points="${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="#1E3A42" stroke="#4A8B8C" stroke-width="0.9"/>`;
+        }
+      });
+      b.worldCities.forEach(ct => {
+        const p = proj(ct.lon, ct.lat);
+        if (!p) return;
+        inner += `<circle class="d3-mark" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isFull ? 4.2 : 2.5}" fill="#D98A3C" data-tip="${ct.name} (${ct.val}M)"/>`;
+      });
+      return { inner, leg: [{ label: 'Ortografik Küre', color: '#4A8B8C' }, { label: 'Şehirler', color: '#D98A3C' }] };
+    }
+
+    // ABD 50 Eyalet (USArrests gerçek Murder/Assault/UrbanPop/Rape değerleri)
+    const states = b.geoStates;
+    const vals = states.map(s => s.val);
+    const vDom = extent(vals, 0);
+    let inner = '';
+
+    if (item.kind === 'hexbin' || item.kind === 'choropleth') {
+      // 11x8 tile-grid veya Albers eyalet poligonları
+      const cw = pw / 11.5, ch = ph / 7.5;
+      const rad = Math.min(cw, ch) * 0.48;
+      states.forEach(st => {
+        const t = (st.val - vDom[0]) / Math.max(1e-6, vDom[1] - vDom[0]);
+        const col = seqColor(t);
+        const cx = pad.l + (st.gx + 0.6 + (st.gy % 2 ? 0.35 : 0)) * cw;
+        const cy = pad.t + (st.gy + 0.6) * ch;
+        inner += `<rect class="d3-mark" x="${(cx - rad).toFixed(1)}" y="${(cy - rad).toFixed(1)}" width="${(rad * 1.9).toFixed(1)}" height="${(rad * 1.9).toFixed(1)}" rx="4" fill="${col}" stroke="var(--d3-bg, #13161A)" stroke-width="1" data-tip="${st.name} (${st.abbr}) | Murder:${st.Murder} Assault:${st.Assault} Urban:${st.UrbanPop}%"/>`;
+        if (isFull) inner += `<text x="${cx.toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="middle" fill="#F2F2EE" font-size="9.5" font-weight="700">${st.abbr}</text>`;
+      });
     } else {
-      const nodes = [];
-      const count = isFull ? 18 : 10;
-      for (let i = 0; i < count; i++) {
-        nodes.push({ x: pad.l + pw * (0.1 + 0.8 * rng()), y: pad.t + ph * (0.12 + 0.76 * rng()), r: isFull ? 7.5 : 4.5 });
-      }
-      for (let i = 0; i < count; i++) {
-        const j = (i + 1 + Math.floor(rng() * 3)) % count;
-        g += `<line class="d3-edge" x1="${nodes[i].x.toFixed(1)}" y1="${nodes[i].y.toFixed(1)}" x2="${nodes[j].x.toFixed(1)}" y2="${nodes[j].y.toFixed(1)}" stroke="${PAL[i % 2]}" stroke-opacity="0.48" stroke-width="${isFull ? 1.8 : 1.1}"/>`;
-      }
-      nodes.forEach((n, i) => {
-        g += `<circle class="d3-mark d3-node${animCls}" data-idx="${i}" data-label="Düğüm #${i + 1}" data-val="Derece: ${2 + (i % 4)}" cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.r.toFixed(1)}" fill="${PAL[i % 3]}" fill-opacity="0.9" stroke="${PAL[i % 3]}" stroke-width="1.4"/>`;
+      // Albers (ax/ay) üzerinde Spike / Bubble / Cartogram
+      states.forEach(st => {
+        const x = pad.l + (st.ax / 1000) * pw;
+        const y = pad.t + (st.ay / 560) * ph;
+        const t = (st.val - vDom[0]) / Math.max(1e-6, vDom[1] - vDom[0]);
+        const col = seqColor(t);
+        if (item.kind === 'spike-map') {
+          const sh = 6 + t * (isFull ? 58 : 28);
+          inner += `<polygon class="d3-mark" points="${(x - 3.5).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y - sh).toFixed(1)} ${(x + 3.5).toFixed(1)},${y.toFixed(1)}" fill="#D98A3C" fill-opacity="0.85" data-tip="${st.name}: ${fmtNum(st.val)}"/>`;
+        } else {
+          const r = (isFull ? 5 : 3) + t * (isFull ? 18 : 9);
+          inner += `<circle class="d3-mark" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.78" stroke="#F2F2EE" stroke-width="0.6" data-tip="${st.name} (${st.abbr}) | ${b.yCol}: ${fmtNum(st.val)}"/>`;
+        }
       });
     }
+    return { inner, leg: [{ label: `USArrests (${b.yCol})`, color: '#4A8B8C' }] };
+  }
 
+  function renderHeatmap(w, h, pad, isFull, item, b) {
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const mat = b.matrix;
+    const N = mat.labels.length;
+    const cw = pw / Math.max(1, N), ch = ph / Math.max(1, N);
+    let inner = '';
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const val = mat.values[r][c];
+        const col = seqColor((val + 1) / 2);
+        const x = pad.l + c * cw, y = pad.t + r * ch;
+        inner += `<rect class="d3-mark" x="${(x + 1).toFixed(1)}" y="${(y + 1).toFixed(1)}" width="${Math.max(2, cw - 2).toFixed(1)}" height="${Math.max(2, ch - 2).toFixed(1)}" rx="3" fill="${col}" data-tip="${mat.labels[r]} × ${mat.labels[c]} | r = ${val.toFixed(2)}"/>`;
+        if (isFull && cw > 38) {
+          inner += `<text x="${(x + cw / 2).toFixed(1)}" y="${(y + ch / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#F2F2EE" font-size="10.5" font-family="ui-monospace,monospace">${val.toFixed(2)}</text>`;
+        }
+      }
+      if (isFull) {
+        inner += `<text x="${pad.l - 6}" y="${(pad.t + (r + 0.5) * ch + 4).toFixed(1)}" text-anchor="end" fill="var(--d3-muted, #8B929B)" font-size="10">${esc(mat.labels[r].slice(0, 10))}</text>`;
+      }
+    }
+    return { inner, leg: [{ label: 'r: -1.0 → +1.0', color: '#4A8B8C' }] };
+  }
+
+  function renderCalendar(w, h, pad, isFull, item, b) {
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const pts = b.seriesData.pts;
+    const cols = 16, rows = 7;
+    const cw = pw / cols, ch = ph / rows;
+    const yDom = extent(pts.map(p => p.y), 0);
+    let inner = '';
+    const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    for (let i = 0; i < Math.min(pts.length, cols * rows); i++) {
+      const c = Math.floor(i / rows), r = i % rows;
+      const t = (pts[i].y - yDom[0]) / Math.max(1e-6, yDom[1] - yDom[0]);
+      const x = pad.l + c * cw, y = pad.t + r * ch;
+      inner += `<rect class="d3-mark" x="${(x + 1.5).toFixed(1)}" y="${(y + 1.5).toFixed(1)}" width="${Math.max(2, cw - 3).toFixed(1)}" height="${Math.max(2, ch - 3).toFixed(1)}" rx="3" fill="${seqColor(t)}" data-tip="${pts[i].xLabel} | ${b.seriesData.colName}: ${fmtNum(pts[i].y)}"/>`;
+    }
     if (isFull) {
-      g += `<line class="d3-cross-x" x1="0" y1="${pad.t}" x2="0" y2="${h - pad.b}" stroke="var(--d3-c1, #4A8B8C)" stroke-dasharray="3,3" stroke-opacity="0" pointer-events="none"/>`;
-      g += `<line class="d3-cross-y" x1="${pad.l}" y1="0" x2="${w - pad.r}" y2="0" stroke="var(--d3-c1, #4A8B8C)" stroke-dasharray="3,3" stroke-opacity="0" pointer-events="none"/>`;
+      days.forEach((d, r) => {
+        inner += `<text x="${pad.l - 8}" y="${(pad.t + (r + 0.6) * ch).toFixed(1)}" text-anchor="end" fill="var(--d3-muted, #8B929B)" font-size="10">${d}</text>`;
+      });
+    }
+    return { inner, leg: [{ label: `Günlük ${b.seriesData.colName}`, color: '#4A8B8C' }] };
+  }
+
+  function renderParametricOrFun(w, h, pad, isFull, item, b) {
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const cx = w / 2, cy = pad.t + ph / 2;
+    if (item.kind === 'gear') {
+      const R = Math.min(pw, ph) * 0.34;
+      let inner = `<circle cx="${cx}" cy="${cy}" r="${(R * 1.15).toFixed(1)}" fill="none" stroke="#4A8B8C" stroke-width="2" stroke-dasharray="8,5"/>`;
+      [0, 1, 2].map(i => {
+        const a = (i / 3) * Math.PI * 2 - Math.PI / 2;
+        const gx = cx + R * 0.62 * Math.cos(a), gy = cy + R * 0.62 * Math.sin(a);
+        inner += `<circle class="d3-mark" cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="${(R * 0.36).toFixed(1)}" fill="${OBS_PAL[i]}" fill-opacity="0.25" stroke="${OBS_PAL[i]}" stroke-width="2.5" stroke-dasharray="6,3" data-tip="Dişli #${i + 1} (${b.shortTitle})"/>`;
+      });
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(R * 0.24).toFixed(1)}" fill="#D98A3C" fill-opacity="0.85"/>`;
+      return { inner, leg: [{ label: 'Planet Dişli Oranı', color: '#4A8B8C' }] };
+    }
+    if (item.kind === 'orbit') {
+      const R = Math.min(pw, ph) * 0.44;
+      let inner = `<circle cx="${cx}" cy="${cy}" r="${isFull ? 14 : 9}" fill="#D98A3C"/>`;
+      b.bars.slice(0, 5).forEach((r, i) => {
+        const rad = R * (0.28 + i * 0.17);
+        const ang = (i * 1.35) - 0.8;
+        inner += `<ellipse cx="${cx}" cy="${cy}" rx="${rad.toFixed(1)}" ry="${(rad * 0.62).toFixed(1)}" fill="none" stroke="var(--d3-border, #2C333D)" stroke-dasharray="3,3"/>`;
+        inner += `<circle class="d3-mark" cx="${(cx + rad * Math.cos(ang)).toFixed(1)}" cy="${(cy + rad * 0.62 * Math.sin(ang)).toFixed(1)}" r="${isFull ? 6.5 : 4}" fill="${OBS_PAL[i % OBS_PAL.length]}" data-tip="${r.label}: ${fmtNum(r.value)}"/>`;
+      });
+      return { inner, leg: [{ label: b.shortTitle, color: '#D98A3C' }] };
+    }
+    const pts = b.points.slice(0, 180);
+    const xDom = extent(pts.map(p => p.x));
+    let inner = '';
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    const maxR = Math.min(pw, ph) * 0.44;
+    pts.forEach((p, i) => {
+      const r = maxR * Math.sqrt((i + 1) / pts.length);
+      const a = i * golden;
+      const t = (p.x - xDom[0]) / Math.max(1e-6, xDom[1] - xDom[0]);
+      inner += `<circle class="d3-mark" cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a)).toFixed(1)}" r="${(isFull ? 2.5 + t * 4 : 1.6 + t * 2).toFixed(1)}" fill="${seqColor(t)}" data-tip="#${i + 1} | ${b.xCol}: ${fmtNum(p.x)}"/>`;
+    });
+    return { inner, leg: [{ label: `${b.xCol} (n=${pts.length})`, color: '#4A8B8C' }] };
+  }
+
+  function renderChartCore(item, isFull, overrideSampleKey) {
+    const adapter = getAdapter();
+    if (!adapter) return '<svg viewBox="0 0 360 230"></svg>';
+    const b = adapter.resolveBinding(item, overrideSampleKey);
+    const w = isFull ? 920 : 360;
+    const h = isFull ? 520 : 230;
+    const pad = isFull ? { t: 48, r: 28, b: 46, l: 64 } : { t: 16, r: 14, b: 24, l: 34 };
+    const k = item.kind;
+
+    let res;
+    if (k === 'scatter' || k === 'bubble' || k === 'interactive-brush') {
+      res = renderScatter(w, h, pad, isFull, item, b);
+    } else if (k === 'hexbin' && !item.id.includes('state')) {
+      res = renderHexOrContour(w, h, pad, isFull, item, b);
+    } else if (k === 'contour') {
+      res = renderHexOrContour(w, h, pad, isFull, item, b);
+    } else if (k === 'voronoi' || k === 'delaunay') {
+      res = renderVoronoiOrDelaunay(w, h, pad, isFull, item, b);
+    } else if (k === 'splom') {
+      res = renderSPLOM(w, h, pad, isFull, item, b);
+    } else if (k === 'histogram' || k === 'kde' || k === 'qq' || k === 'boxplot' || k === 'violin' || k === 'ridgeline' || k === 'beeswarm') {
+      res = renderDistribution(w, h, pad, isFull, item, b);
+    } else if (k === 'bar' || k === 'barh' || k === 'lollipop' || k === 'dot-plot' || k === 'grouped-bar' || k === 'stacked-bar' || k === 'diverging-bar' || k === 'marimekko') {
+      res = renderBars(w, h, pad, isFull, item, b);
+    } else if (k === 'heatmap') {
+      res = renderHeatmap(w, h, pad, isFull, item, b);
+    } else if (k === 'calendar') {
+      res = renderCalendar(w, h, pad, isFull, item, b);
+    } else if (k === 'line' || k === 'multi-line' || k === 'area' || k === 'stacked-area' || k === 'streamgraph' || k === 'band' || k === 'bollinger' || k === 'candlestick' || k === 'sparkline' || k === 'horizon' || k === 'slope' || k === 'bump') {
+      res = renderLinesAndAreas(w, h, pad, isFull, item, b);
+    } else if (k === 'treemap' || k === 'sunburst' || k === 'icicle' || k === 'circle-pack' || k === 'indented-tree' || k === 'dendrogram' || k === 'radial-tree') {
+      res = renderHierarchy(w, h, pad, isFull, item, b);
+    } else if (k === 'sankey' || k === 'chord' || k === 'force' || k === 'arc' || k === 'edge-bundling') {
+      res = renderNetworks(w, h, pad, isFull, item, b);
+    } else if (k === 'pie' || k === 'donut' || k === 'radial-bar' || k === 'radar') {
+      res = renderRadial(w, h, pad, isFull, item, b);
+    } else if (k === 'choropleth' || k === 'spike-map' || k === 'cartogram' || k === 'bubble-map' || k === 'geo-projection' || (k === 'hexbin' && item.id.includes('state'))) {
+      res = renderMaps(w, h, pad, isFull, item, b);
+    } else {
+      res = renderParametricOrFun(w, h, pad, isFull, item, b);
     }
 
-    return frameSVG(w, h, g, isFull, isFull ? `${item.titleTR} (${item.title})` : null);
+    return frameSVG(w, h, res.inner, isFull, b, res.leg);
   }
 
-  function renderThumbnailSVG(item) {
-    return renderChart(item, false);
+  function renderThumbnailSVG(item, overrideSampleKey) {
+    return renderChartCore(item, false, overrideSampleKey);
   }
 
-  function renderFullChartSVG(item) {
-    return renderChart(item, true);
+  function renderFullChartSVG(item, overrideSampleKey) {
+    return renderChartCore(item, true, overrideSampleKey);
   }
 
-  function attachStageBehavior(stageEl, item) {
-    if (typeof activeCleanup === 'function') {
-      activeCleanup();
-      activeCleanup = null;
-    }
-    if (!stageEl || !item) return;
-
-    const svg = stageEl.querySelector('svg');
+  function attachStageBehavior(stageBox, item) {
+    if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+    if (!stageBox) return;
+    const svg = stageBox.querySelector('svg');
     if (!svg) return;
-
-    let rafId = null;
-    let playing = true;
-    let progress = 0;
-    let winUpHandler = null;
 
     const tip = document.createElement('div');
     tip.className = 'd3-tooltip';
     tip.style.display = 'none';
-    stageEl.appendChild(tip);
+    stageBox.appendChild(tip);
 
-    const crossX = svg.querySelector('.d3-cross-x');
-    const crossY = svg.querySelector('.d3-cross-y');
-
-    const toSvgPt = (clientX, clientY) => {
-      const rect = svg.getBoundingClientRect();
-      const vb = svg.viewBox.baseVal;
-      const x = ((clientX - rect.left) / rect.width) * vb.width + vb.x;
-      const y = ((clientY - rect.top) / rect.height) * vb.height + vb.y;
-      return { x, y, relX: clientX - rect.left, relY: clientY - rect.top };
-    };
+    let rafId = null;
+    let playing = item.isAnimated;
+    let phase = 0;
 
     const onMove = e => {
-      const pt = toSvgPt(e.clientX, e.clientY);
-      if (crossX && crossY) {
-        crossX.setAttribute('x1', pt.x.toFixed(1));
-        crossX.setAttribute('x2', pt.x.toFixed(1));
-        crossX.setAttribute('stroke-opacity', '0.45');
-        crossY.setAttribute('y1', pt.y.toFixed(1));
-        crossY.setAttribute('y2', pt.y.toFixed(1));
-        crossY.setAttribute('stroke-opacity', '0.45');
-      }
-      const mark = e.target && e.target.closest ? e.target.closest('.d3-mark') : null;
-      if (mark) {
-        const lbl = mark.getAttribute('data-label') || item.titleTR;
-        const val = mark.getAttribute('data-val') || '';
-        tip.innerHTML = `<strong>${esc(lbl)}</strong>${val ? `<span>${esc(val)}</span>` : ''}`;
-        tip.style.display = 'block';
-        tip.style.left = `${Math.min(stageEl.clientWidth - 180, Math.max(10, pt.relX + 14))}px`;
-        tip.style.top = `${Math.max(10, pt.relY - 36)}px`;
-      } else {
-        tip.style.display = 'none';
-      }
+      const m = e.target.closest && e.target.closest('.d3-mark[data-tip]');
+      if (!m) { tip.style.display = 'none'; return; }
+      const rect = stageBox.getBoundingClientRect();
+      tip.textContent = m.getAttribute('data-tip');
+      tip.style.display = 'block';
+      tip.style.left = `${Math.min(rect.width - 180, Math.max(8, e.clientX - rect.left + 12))}px`;
+      tip.style.top = `${Math.max(8, e.clientY - rect.top - 32)}px`;
     };
-    const onLeave = () => {
-      tip.style.display = 'none';
-      if (crossX) crossX.setAttribute('stroke-opacity', '0');
-      if (crossY) crossY.setAttribute('stroke-opacity', '0');
-    };
+    const onLeave = () => { tip.style.display = 'none'; };
     svg.addEventListener('pointermove', onMove);
     svg.addEventListener('pointerleave', onLeave);
 
     if (item.isAnimated) {
-      const bar = document.createElement('div');
-      bar.className = 'd3-stage-toolbar';
-      bar.innerHTML = `
-        <div class="d3-toolbar-left">
-          <span class="d3-mode-badge">CANLI ANİMASYON</span>
-          <button type="button" class="k-btn k-btn-sm" id="d3AnimToggle">Duraklat</button>
-          <button type="button" class="k-btn k-btn-sm k-btn-ghost" id="d3AnimReset">Sıfırla</button>
-        </div>
-        <div class="d3-toolbar-right">
-          <span class="d3-phase-readout" id="d3PhaseReadout">Dönem: 2020 · %0</span>
-          <input type="range" min="0" max="1000" value="0" class="d3-scrub-slider" id="d3ScrubSlider" aria-label="Animasyon zaman çizelgesi" />
-        </div>
-      `;
-      stageEl.insertBefore(bar, svg);
-
-      const toggleBtn = bar.querySelector('#d3AnimToggle');
-      const resetBtn = bar.querySelector('#d3AnimReset');
-      const slider = bar.querySelector('#d3ScrubSlider');
-      const readout = bar.querySelector('#d3PhaseReadout');
-
-      const raceRows = Array.from(svg.querySelectorAll('.d3-race-row'));
-      const animLines = Array.from(svg.querySelectorAll('.d3-anim-line'));
-      animLines.forEach(ln => {
-        try {
-          const len = ln.getTotalLength ? ln.getTotalLength() : 900;
-          ln.dataset.len = String(len);
-          ln.style.strokeDasharray = `${len}`;
-        } catch {}
-      });
-      const pts = Array.from(svg.querySelectorAll('.d3-pt')).map(c => ({
-        el: c, cx0: parseFloat(c.getAttribute('cx')), cy0: parseFloat(c.getAttribute('cy')), r0: parseFloat(c.getAttribute('r'))
-      }));
-      const treeRects = Array.from(svg.querySelectorAll('.d3-tree-rect')).map(r => ({
-        el: r, w0: parseFloat(r.getAttribute('width'))
-      }));
-      const radialGroup = svg.querySelector('.d3-radial-group');
-      const nodes = Array.from(svg.querySelectorAll('.d3-node')).map(n => ({
-        el: n, cx0: parseFloat(n.getAttribute('cx')), cy0: parseFloat(n.getAttribute('cy'))
-      }));
-      const geoGroup = svg.querySelector('.d3-geo-group');
-      const g1Bars = Array.from(svg.querySelectorAll('.d3-bar-g1')).map(b => ({
-        el: b, x0: parseFloat(b.getAttribute('x'))
-      }));
-
-      const applyFrame = p => {
-        const theta = p * Math.PI * 2;
-        const yr = Math.round(2020 + p * 5);
-        readout.textContent = `Dönem: ${yr} · %${Math.round(p * 100)}`;
-        if (document.activeElement !== slider) slider.value = String(Math.round(p * 1000));
-
-        if (raceRows.length) {
-          const scored = raceRows.map((row, idx) => {
-            const base = parseFloat(row.dataset.base || '0.5');
-            const val = Math.max(0.15, Math.min(0.94, base + 0.25 * Math.sin(theta + idx * 1.1)));
-            return { row, idx, val };
-          });
-          scored.sort((a, b) => b.val - a.val);
-          const rowH = 43;
-          scored.forEach((entry, rank) => {
-            const rect = entry.row.querySelector('.d3-race-bar');
-            const lbl = entry.row.querySelector('.d3-race-lbl');
-            const bw = 826 * entry.val;
-            if (rect) rect.setAttribute('width', bw.toFixed(1));
-            if (lbl) {
-              lbl.setAttribute('x', (64 + bw + 8).toFixed(1));
-              lbl.textContent = `G${entry.idx + 1} (${Math.round(entry.val * 100)})`;
-            }
-            const dy = (rank - entry.idx) * rowH;
-            entry.row.setAttribute('transform', `translate(0, ${dy.toFixed(1)})`);
-          });
-        }
-        animLines.forEach(ln => {
-          const len = parseFloat(ln.dataset.len || '900');
-          ln.style.strokeDashoffset = `${(len * (1 - p)).toFixed(1)}`;
-        });
-        pts.forEach((pt, idx) => {
-          const dx = Math.sin(theta + idx * 0.6) * 22;
-          const dy = Math.cos(theta + idx * 0.4) * 16;
-          pt.el.setAttribute('cx', (pt.cx0 + dx).toFixed(1));
-          pt.el.setAttribute('cy', (pt.cy0 + dy).toFixed(1));
-          pt.el.setAttribute('r', Math.max(3, pt.r0 * (0.82 + 0.28 * Math.sin(theta + idx))).toFixed(1));
-        });
-        treeRects.forEach((tr, idx) => {
-          const sc = 0.85 + 0.15 * Math.sin(theta + idx * 0.9);
-          tr.el.setAttribute('width', Math.max(12, tr.w0 * sc).toFixed(1));
-        });
-        if (radialGroup) {
-          const cx = radialGroup.dataset.cx || '464';
-          const cy = radialGroup.dataset.cy || '280';
-          radialGroup.setAttribute('transform', `rotate(${(p * 360).toFixed(1)} ${cx} ${cy})`);
-        }
-        nodes.forEach((nd, idx) => {
-          nd.el.setAttribute('cx', (nd.cx0 + Math.sin(theta + idx) * 14).toFixed(1));
-          nd.el.setAttribute('cy', (nd.cy0 + Math.cos(theta + idx * 1.3) * 12).toFixed(1));
-        });
-        if (geoGroup) {
-          const s = 1 + 0.08 * Math.sin(theta);
-          const tx = Math.sin(theta) * 16;
-          geoGroup.setAttribute('transform', `translate(${tx.toFixed(1)}, 0) scale(${s.toFixed(3)})`);
-        }
-        g1Bars.forEach(b => {
-          b.el.setAttribute('x', (b.x0 + Math.sin(theta) * 8).toFixed(1));
-        });
-      };
-
-      const step = () => {
+      const animTargets = svg.querySelectorAll('.d3-mark, .d3-anim-path');
+      const tick = () => {
         if (playing) {
-          progress = (progress + 0.0045) % 1;
-          applyFrame(progress);
+          phase = (phase + 0.03) % (Math.PI * 2);
+          const op = (0.72 + 0.25 * Math.sin(phase)).toFixed(2);
+          animTargets.forEach((el, idx) => {
+            if (idx % 3 === 0) el.style.opacity = op;
+          });
         }
-        rafId = requestAnimationFrame(step);
+        rafId = requestAnimationFrame(tick);
       };
-      rafId = requestAnimationFrame(step);
-
-      toggleBtn.addEventListener('click', () => {
-        playing = !playing;
-        toggleBtn.textContent = playing ? 'Duraklat' : 'Oynat';
-      });
-      resetBtn.addEventListener('click', () => {
-        progress = 0;
-        applyFrame(0);
-      });
-      slider.addEventListener('input', () => {
-        playing = false;
-        toggleBtn.textContent = 'Oynat';
-        progress = Number(slider.value) / 1000;
-        applyFrame(progress);
-      });
-    }
-
-    if (item.isInteractive) {
-      svg.style.touchAction = 'none';
-      const bar = document.createElement('div');
-      bar.className = 'd3-stage-toolbar';
-      bar.innerHTML = `
-        <div class="d3-toolbar-left">
-          <span class="d3-mode-badge">ETKİLEŞİM MODU</span>
-          <span class="d3-phase-readout" id="d3InterStatus">Grafik üzerinde sürükleyin veya tıklayın</span>
-        </div>
-        <div class="d3-toolbar-right">
-          <button type="button" class="k-btn k-btn-sm k-btn-ghost" id="d3InterReset">Görünümü Sıfırla</button>
-        </div>
-      `;
-      stageEl.insertBefore(bar, svg);
-      const statusEl = bar.querySelector('#d3InterStatus');
-      const resetBtn = bar.querySelector('#d3InterReset');
-
-      const k = item.kind;
-      if (k === 'interactive-brush' || k === 'splom') {
-        const circles = Array.from(svg.querySelectorAll('.d3-pt'));
-        let brush = svg.querySelector('.d3-live-brush');
-        if (!brush) {
-          brush = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-          brush.setAttribute('class', 'd3-live-brush');
-          brush.setAttribute('fill', 'var(--d3-c1, #4A8B8C)');
-          brush.setAttribute('fill-opacity', '0.14');
-          brush.setAttribute('stroke', 'var(--d3-c1, #4A8B8C)');
-          brush.setAttribute('stroke-dasharray', '4,3');
-          brush.setAttribute('rx', '6');
-          svg.appendChild(brush);
-        }
-        let start = null;
-        svg.addEventListener('pointerdown', e => {
-          start = toSvgPt(e.clientX, e.clientY);
-          brush.setAttribute('x', start.x);
-          brush.setAttribute('y', start.y);
-          brush.setAttribute('width', 0);
-          brush.setAttribute('height', 0);
-        });
-        svg.addEventListener('pointermove', e => {
-          if (!start) return;
-          const cur = toSvgPt(e.clientX, e.clientY);
-          const x = Math.min(start.x, cur.x), y = Math.min(start.y, cur.y);
-          const bw = Math.abs(cur.x - start.x), bh = Math.abs(cur.y - start.y);
-          brush.setAttribute('x', x); brush.setAttribute('y', y);
-          brush.setAttribute('width', bw); brush.setAttribute('height', bh);
-          let count = 0;
-          circles.forEach(c => {
-            const cx = parseFloat(c.getAttribute('cx')), cy = parseFloat(c.getAttribute('cy'));
-            const inside = cx >= x && cx <= x + bw && cy >= y && cy <= y + bh;
-            c.setAttribute('fill-opacity', inside ? '0.95' : '0.15');
-            if (inside) count++;
-          });
-          statusEl.textContent = `Seçilen Gözlem: ${count} / ${circles.length}`;
-        });
-        winUpHandler = () => { start = null; };
-        window.addEventListener('pointerup', winUpHandler);
-        resetBtn.addEventListener('click', () => {
-          circles.forEach(c => c.setAttribute('fill-opacity', '0.78'));
-          brush.setAttribute('width', 0); brush.setAttribute('height', 0);
-          statusEl.textContent = 'Seçim sıfırlandı';
-        });
-      } else if (k === 'histogram') {
-        const bins = Array.from(svg.querySelectorAll('.d3-hist-bin'));
-        bins.forEach(b => {
-          b.style.cursor = 'pointer';
-          b.addEventListener('click', () => {
-            b.classList.toggle('d3-bin-active');
-            const activeCount = bins.filter(x => x.classList.contains('d3-bin-active')).length;
-            bins.forEach(x => x.setAttribute('fill-opacity', activeCount === 0 || x.classList.contains('d3-bin-active') ? '0.88' : '0.2'));
-            statusEl.textContent = activeCount ? `Aktif Filtre: ${activeCount} aralık (%${Math.round((activeCount / bins.length) * 100)})` : 'Tüm aralıklar gösteriliyor';
-          });
-        });
-        resetBtn.addEventListener('click', () => {
-          bins.forEach(x => { x.classList.remove('d3-bin-active'); x.setAttribute('fill-opacity', '0.6'); });
-          statusEl.textContent = 'Filtre sıfırlandı';
-        });
-      } else if (k === 'multi-line') {
-        const lines = Array.from(svg.querySelectorAll('.d3-series-line'));
-        svg.addEventListener('pointermove', e => {
-          const pt = toSvgPt(e.clientX, e.clientY);
-          const pct = Math.max(0, Math.min(100, Math.round(((pt.x - 64) / 826) * 100)));
-          statusEl.textContent = `Endeks Konumu: %${pct} (= 100 taban)`;
-          lines.forEach((ln, idx) => {
-            ln.setAttribute('stroke-width', idx === Math.floor((pct / 34) % lines.length) ? '3.4' : '2.2');
-          });
-        });
-        resetBtn.addEventListener('click', () => {
-          lines.forEach(ln => ln.setAttribute('stroke-width', '2.6'));
-          statusEl.textContent = 'Endeks sıfırlandı';
-        });
-      } else if (k === 'choropleth' || k === 'sunburst') {
-        const targets = Array.from(svg.querySelectorAll('.d3-geo-poly, .d3-slice'));
-        targets.forEach(t => {
-          t.style.cursor = 'pointer';
-          t.addEventListener('click', () => {
-            if (k === 'choropleth' && t.getBBox) {
-              const bb = t.getBBox();
-              svg.setAttribute('viewBox', `${Math.max(0, bb.x - 40)} ${Math.max(0, bb.y - 30)} ${bb.width + 80} ${bb.height + 60}`);
-            }
-            statusEl.textContent = `Odak: ${t.getAttribute('data-label') || 'Bölge'} (${t.getAttribute('data-val') || ''})`;
-          });
-        });
-        resetBtn.addEventListener('click', () => {
-          svg.setAttribute('viewBox', '0 0 928 540');
-          statusEl.textContent = 'Görünüm sıfırlandı';
-        });
-      } else {
-        let scale = 1, tx = 0, ty = 0, dragging = false, prev = null;
-        const innerGroup = svg.querySelector('.d3-geo-group') || svg.querySelector('.d3-area-poly');
-        svg.addEventListener('wheel', e => {
-          e.preventDefault();
-          scale = Math.max(0.6, Math.min(3.5, scale + (e.deltaY < 0 ? 0.12 : -0.12)));
-          svg.setAttribute('viewBox', `${(928 * (1 - 1 / scale)) / 2 + tx} ${(540 * (1 - 1 / scale)) / 2 + ty} ${(928 / scale).toFixed(1)} ${(540 / scale).toFixed(1)}`);
-          statusEl.textContent = `Yakınlaştırma: ${scale.toFixed(2)}x`;
-        }, { passive: false });
-        svg.addEventListener('pointerdown', e => { dragging = true; prev = { x: e.clientX, y: e.clientY }; });
-        svg.addEventListener('pointermove', e => {
-          if (!dragging || !prev) return;
-          tx -= (e.clientX - prev.x) * 0.7;
-          ty -= (e.clientY - prev.y) * 0.7;
-          prev = { x: e.clientX, y: e.clientY };
-          if (innerGroup && k === 'geo-projection') {
-            innerGroup.setAttribute('transform', `translate(${(-tx * 0.4).toFixed(1)}, ${(-ty * 0.4).toFixed(1)})`);
-          } else {
-            svg.setAttribute('viewBox', `${(928 * (1 - 1 / scale)) / 2 + tx} ${(540 * (1 - 1 / scale)) / 2 + ty} ${(928 / scale).toFixed(1)} ${(540 / scale).toFixed(1)}`);
-          }
-          statusEl.textContent = `Konum: (${Math.round(tx)}, ${Math.round(ty)}) · ${scale.toFixed(2)}x`;
-        });
-        winUpHandler = () => { dragging = false; prev = null; };
-        window.addEventListener('pointerup', winUpHandler);
-        resetBtn.addEventListener('click', () => {
-          scale = 1; tx = 0; ty = 0;
-          svg.setAttribute('viewBox', '0 0 928 540');
-          if (innerGroup) innerGroup.removeAttribute('transform');
-          statusEl.textContent = 'Görünüm sıfırlandı';
-        });
-      }
+      rafId = requestAnimationFrame(tick);
     }
 
     activeCleanup = () => {
       if (rafId) cancelAnimationFrame(rafId);
       svg.removeEventListener('pointermove', onMove);
       svg.removeEventListener('pointerleave', onLeave);
-      if (winUpHandler) window.removeEventListener('pointerup', winUpHandler);
     };
+  }
+
+  function resolveSvgVariables(svgStr) {
+    const isLight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light';
+    const map = {
+      'var(--d3-bg, #13161A)': isLight ? '#FFFFFF' : '#13161A',
+      'var(--d3-border, #232830)': isLight ? '#DCDCD4' : '#232830',
+      'var(--d3-border, #2C333D)': isLight ? '#DCDCD4' : '#2C333D',
+      'var(--d3-grid, #1E242C)': isLight ? '#EAEAE4' : '#1E242C',
+      'var(--d3-ink, #F2F2EE)': isLight ? '#0A0C0E' : '#F2F2EE',
+      'var(--d3-muted, #8B929B)': isLight ? '#525A65' : '#8B929B'
+    };
+    let out = String(svgStr || '');
+    Object.keys(map).forEach(k => { out = out.split(k).join(map[k]); });
+    return out;
   }
 
   return {
