@@ -1,0 +1,78 @@
+{
+  "id": "./index.html",
+  "name": "Kamgouz",
+  "short_name": "Kamgouz",
+  "description": "İstatistiksel karar şeması, eğitim modülleri, 174 D3 grafik galerisi, 50 görsel prompt, R & Python kod üretimi ve akademik raporlama platformu.",
+  "lang": "tr",
+  "scope": "./",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0A0C0E",
+  "theme_color": "#0A0C0E",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "İstatistiksel Analiz",
+      "short_name": "Analiz",
+      "description": "Veri yükle, varsayımları denetle ve test hesapla",
+      "url": "./index.html?page=analysis",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "174 D3 Grafik",
+      "short_name": "Grafikler",
+      "description": "Canlı D3 grafik galerisi ve R/Python kodları",
+      "url": "./index.html?page=charts",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Eğitim Modülleri",
+      "short_name": "Eğitim",
+      "description": "8 Hacettepe istatistik ders modülü",
+      "url": "./index.html?page=education",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Rapor ve Sunum",
+      "short_name": "Araçlar",
+      "description": "PDF, Word ve 16:9 PowerPoint sunumu üret",
+      "url": "./index.html?page=report",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "50 Görsel Prompt",
+      "short_name": "Promptlar",
+      "description": "Prismind /kod görsel prompt kütüphanesi",
+      "url": "./index.html?page=prompts",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

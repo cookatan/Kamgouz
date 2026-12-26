@@ -1,0 +1,12 @@
+{
+  "appId": "com.kamgouz.app",
+  "appName": "Kamgouz",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}

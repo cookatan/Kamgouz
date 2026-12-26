@@ -1,0 +1,293 @@
+/* ============================================================================
+ * Kamgouz — Observable @d3/gallery Grafik Galerisi & Detay Görünümü (v4.0)
+ * ----------------------------------------------------------------------------
+ * - Örnekler -> Grafikler altında yer alır; üstte Grafikler / Promptlar geçişi sunar.
+ * - Observable @d3/gallery mimarisiyle 14 kategori bölümü ve 174 grafik kartı.
+ * - Kart tıklanınca üstte büyük canlı grafik, aşağı kaydırınca R / Python kodu.
+ * ============================================================================ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.IAYB = root.IAYB || {};
+  root.IAYB.chartsGallery = api;
+  root.Kamgouz = root.IAYB;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  let activeCat = 'ALL';
+  let searchQuery = '';
+  let activeChartId = null;
+  let activeCodeLang = 'r';
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function getRefs() {
+    return {
+      data: globalThis.IAYB.d3GalleryData,
+      rend: globalThis.IAYB.d3GalleryRenderers,
+      mount: document.getElementById('d3-gallery-mount')
+    };
+  }
+
+  function renderSubSwitcher() {
+    return `
+      <div class="subworkspace-bar" role="navigation" aria-label="Araçlar alt bölümleri">
+        <button type="button" class="subws-btn" data-goto-page="report">Raporlama</button>
+        <button type="button" class="subws-btn active" data-goto-page="charts">Grafikler (174 D3)</button>
+        <button type="button" class="subws-btn" data-goto-page="prompts">Promptlar (50 /kod)</button>
+        <button type="button" class="subws-btn" data-goto-page="analysis">Veri &amp; Test Analizi</button>
+      </div>
+    `;
+  }
+
+  function bindSubSwitcher(mount) {
+    mount.querySelectorAll('[data-goto-page]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (globalThis.IAYB && typeof globalThis.IAYB.navigate === 'function') {
+          globalThis.IAYB.navigate(btn.dataset.gotoPage);
+        }
+      });
+    });
+  }
+
+  function renderCard(item, rend) {
+    const modeBadge = item.isAnimated
+      ? '<span class="d3-mode-badge">ANİMASYON</span>'
+      : item.isInteractive
+        ? '<span class="d3-mode-badge">ETKİLEŞİM</span>'
+        : '';
+    return `
+      <button type="button" class="d3-card" data-d3-id="${esc(item.id)}" title="${esc(item.desc)}">
+        <div class="d3-card-thumb">${rend.renderThumbnailSVG(item)}</div>
+        <div class="d3-card-meta">
+          <div class="d3-card-toprow">
+            <span class="d3-card-cat">${esc(item.category)}</span>
+            ${modeBadge}
+          </div>
+          <span class="d3-card-title">${esc(item.titleTR)}</span>
+          <span class="d3-card-sub">${esc(item.title)}</span>
+          <div class="d3-card-data"><strong>Veri:</strong> ${esc(item.recommendedData || 'Tablosal')}</div>
+        </div>
+      </button>`;
+  }
+
+  function render() {
+    const { data, rend, mount } = getRefs();
+    if (!mount || !data || !rend) return;
+
+    if (activeChartId) {
+      const item = data.getById(activeChartId);
+      if (item) {
+        renderDetail(mount, data, rend, item);
+        return;
+      }
+      activeChartId = null;
+    }
+    renderGrid(mount, data, rend);
+  }
+
+  function renderGrid(mount, data, rend) {
+    const q = searchQuery.trim().toLowerCase();
+    const list = data.getByCategory(activeCat).filter(item => {
+      if (!q) return true;
+      return item.title.toLowerCase().includes(q) ||
+        item.titleTR.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.desc.toLowerCase().includes(q) ||
+        (item.recommendedData || '').toLowerCase().includes(q);
+    });
+
+    const catPills = [
+      `<button type="button" class="k-pill ${activeCat === 'ALL' ? 'active' : ''}" data-d3-cat="ALL">Tümü (${data.CHARTS.length})</button>`,
+      ...data.CATEGORIES.map(cat =>
+        `<button type="button" class="k-pill ${activeCat === cat.id ? 'active' : ''}" data-d3-cat="${esc(cat.id)}">${esc(cat.label)} (${cat.count})</button>`
+      )
+    ].join('');
+
+    let bodyHtml = '';
+    if (activeCat === 'ALL' && !q) {
+      bodyHtml = data.CATEGORIES.map(cat => {
+        const items = data.getByCategory(cat.id);
+        return `
+          <section class="d3-cat-section" id="d3-cat-${esc(cat.id.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}">
+            <div class="d3-cat-sec-head">
+              <h3>${esc(cat.label)} <span>${esc(cat.id)}</span></h3>
+              <span class="badge badge-primary">${items.length} Grafik</span>
+            </div>
+            <div class="d3-grid">${items.map(it => renderCard(it, rend)).join('')}</div>
+          </section>
+        `;
+      }).join('');
+    } else {
+      bodyHtml = `<div class="d3-grid">${list.map(it => renderCard(it, rend)).join('') || '<p class="k-muted">Aramanızla eşleşen grafik bulunamadı.</p>'}</div>`;
+    }
+
+    mount.innerHTML = `
+      ${renderSubSwitcher()}
+      <div class="d3-gallery-head">
+        <div>
+          <div class="k-eyebrow">ARAÇLAR / D3 GRAFİK KATALOĞU</div>
+          <h2 class="k-h2">D3 &amp; İstatistiksel Grafik Şeması (${data.CHARTS.length})</h2>
+          <p class="k-muted">Observable @d3/gallery düzeninde ${data.CATEGORIES.length} kategoriye ayrılmış ${data.CHARTS.length} grafik. Bir karta tıkladığınızda üstte canlı grafik, aşağı kaydırdığınızda R ve Python kodu açılır.</p>
+        </div>
+        <div class="d3-search-wrap">
+          <input id="d3-search-input" type="search" class="k-input" placeholder="Grafik veya veri türü ara (ör. sankey, treemap, qq)..." value="${esc(searchQuery)}" />
+        </div>
+      </div>
+      <div class="d3-cat-bar">${catPills}</div>
+      <div class="d3-count-line">Gösterilen: <strong>${list.length}</strong> / ${data.CHARTS.length} grafik</div>
+      ${bodyHtml}
+    `;
+
+    bindSubSwitcher(mount);
+
+    const searchEl = mount.querySelector('#d3-search-input');
+    if (searchEl) {
+      searchEl.addEventListener('input', e => {
+        searchQuery = e.target.value;
+        renderGrid(mount, data, rend);
+        const again = mount.querySelector('#d3-search-input');
+        if (again) {
+          again.focus();
+          again.setSelectionRange(again.value.length, again.value.length);
+        }
+      });
+    }
+
+    mount.querySelectorAll('[data-d3-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.d3Cat;
+        render();
+      });
+    });
+
+    mount.querySelectorAll('[data-d3-id]').forEach(card => {
+      card.addEventListener('click', () => {
+        activeChartId = card.dataset.d3Id;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function renderDetail(mount, data, rend, item) {
+    const codeObj = data.getChartCode(item);
+    const activeCode = activeCodeLang === 'py' ? codeObj.pyCode : codeObj.rCode;
+
+    mount.innerHTML = `
+      ${renderSubSwitcher()}
+      <div class="d3-detail-wrap">
+        <div class="d3-detail-top">
+          <button type="button" class="k-btn k-btn-ghost" id="d3-back-btn">← Galeriye Dön</button>
+          <div class="d3-detail-actions">
+            <a href="#d3-code-section" class="k-btn k-btn-ghost" id="d3-scroll-code">↓ Koda İn (R / Python)</a>
+            <button type="button" class="k-btn k-btn-primary" id="d3-dl-svg-btn">SVG İndir</button>
+          </div>
+        </div>
+
+        <div class="d3-detail-header">
+          <span class="d3-badge">${esc(item.category)} · ${esc(item.slug)}</span>
+          <h2 class="k-h2">${esc(item.titleTR)} <span class="d3-en-title">/ ${esc(item.title)}</span></h2>
+        </div>
+
+        <div class="d3-info-grid">
+          <div class="d3-info-card">
+            <span class="d3-info-label">GRAFİK AÇIKLAMASI</span>
+            <p>${esc(item.desc)}</p>
+          </div>
+          <div class="d3-info-card">
+            <span class="d3-info-label">ÖNERİLEN VERİ TÜRÜ</span>
+            <p><strong>${esc(item.recommendedData || 'Tablosal / Sayısal Veri')}</strong></p>
+          </div>
+        </div>
+
+        <div class="d3-stage" id="d3-detail-svg-box">
+          ${rend.renderFullChartSVG(item)}
+        </div>
+
+        <section id="d3-code-section" class="d3-code-section">
+          <div class="d3-code-bar">
+            <div>
+              <div class="k-eyebrow">UYGULAMA KODU</div>
+              <h3 class="k-h3">${esc(item.titleTR)} — R &amp; Python Kodu</h3>
+            </div>
+            <div class="d3-lang-switch" role="tablist">
+              <button type="button" class="k-pill ${activeCodeLang === 'r' ? 'active' : ''}" data-d3-lang="r">R Kodu</button>
+              <button type="button" class="k-pill ${activeCodeLang === 'py' ? 'active' : ''}" data-d3-lang="py">Python Kodu</button>
+              <button type="button" class="k-btn k-btn-ghost" id="d3-copy-code-btn">Kodu Kopyala</button>
+            </div>
+          </div>
+          <pre class="k-code-block"><code id="d3-code-content">${esc(activeCode)}</code></pre>
+        </section>
+      </div>
+    `;
+
+    bindSubSwitcher(mount);
+
+    const stageBox = mount.querySelector('#d3-detail-svg-box');
+    if (stageBox && typeof rend.attachStageBehavior === 'function') {
+      rend.attachStageBehavior(stageBox, item);
+    }
+
+    const scrollCodeBtn = mount.querySelector('#d3-scroll-code');
+    if (scrollCodeBtn) {
+      scrollCodeBtn.addEventListener('click', e => {
+        e.preventDefault();
+        const sec = mount.querySelector('#d3-code-section');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    mount.querySelector('#d3-back-btn').addEventListener('click', () => {
+      activeChartId = null;
+      render();
+    });
+
+    mount.querySelectorAll('[data-d3-lang]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCodeLang = btn.dataset.d3Lang;
+        renderDetail(mount, data, rend, item);
+      });
+    });
+
+    mount.querySelector('#d3-copy-code-btn').addEventListener('click', () => {
+      const code = activeCodeLang === 'py' ? codeObj.pyCode : codeObj.rCode;
+      if (navigator.clipboard) navigator.clipboard.writeText(code);
+      const b = mount.querySelector('#d3-copy-code-btn');
+      b.textContent = 'Kopyalandı';
+      setTimeout(() => { b.textContent = 'Kodu Kopyala'; }, 1400);
+    });
+
+    mount.querySelector('#d3-dl-svg-btn').addEventListener('click', () => {
+      const svg = mount.querySelector('#d3-detail-svg-box svg');
+      if (!svg) return;
+      const raw = typeof rend.resolveSvgVariables === 'function' ? rend.resolveSvgVariables(svg.outerHTML) : svg.outerHTML;
+      const blob = new Blob([raw], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${item.id}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  function openChart(id) {
+    activeChartId = id;
+    render();
+  }
+
+  function init() {
+    render();
+  }
+
+  return {
+    init,
+    render,
+    openChart
+  };
+});
