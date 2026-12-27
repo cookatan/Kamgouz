@@ -87,6 +87,21 @@
       ]
     });
 
+    // 2B. Özel APA Tablo 1 Özetleri (varsa)
+    (uModel.customTables || []).forEach((ct, ti) => {
+      slides.push({
+        kind: 'content',
+        section: '2 · APA TABLO 1 ÖZETİ',
+        title: ct.title || `APA Tablo 1 (${ti + 1})`,
+        table: {
+          title: ct.title,
+          headers: ct.headers,
+          rows: (ct.rows || []).slice(0, 12).map(r => ({ cells: r.cells, highlight: r.highlight }))
+        },
+        bullets: ct.footnote ? [ct.footnote] : []
+      });
+    });
+
     // 3. Veri İnceleme Grafikleri (varsa 2'şerli slaytlar)
     chunk(uModel.edaCharts, 2).forEach((pair, gi) => {
       slides.push({

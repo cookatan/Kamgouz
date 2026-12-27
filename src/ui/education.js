@@ -600,17 +600,40 @@
         navEl.innerHTML = `<div style="font-size:12px;color:var(--text-soft);padding:12px;">Aramanızla eşleşen modül bulunamadı.</div>`;
         return;
       }
-      navEl.innerHTML = filtered.map(m => `
-        <button type="button" class="edu-nav-item ${m.id === eduState.moduleId ? 'active' : ''}" data-mod-id="${m.id}">
+      const st = globalThis.IAYB && globalThis.IAYB.storage;
+      navEl.innerHTML = filtered.map(m => {
+        const isFav = Boolean(st && st.isFavorite('education', m.id));
+        return `
+        <div class="edu-nav-item ${m.id === eduState.moduleId ? 'active' : ''}" role="button" tabindex="0" data-mod-id="${m.id}">
           <span class="edu-nav-num">${m.order}</span>
           <span class="edu-nav-meta">
             <strong>${esc(m.shortTitle)}</strong>
             <small>${esc(m.sources.join(' · '))}</small>
           </span>
-        </button>
-      `).join('');
+          <button type="button" class="fav-star-btn ${isFav ? 'is-fav' : ''}" data-fav-edu="${esc(m.id)}" aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${esc(m.shortTitle)} favorilere ${isFav ? 'çıkar' : 'ekle'}" title="${isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}" style="margin-left:auto;flex-shrink:0;">${isFav ? '★' : '☆'}</button>
+        </div>
+      `;
+      }).join('');
+      navEl.querySelectorAll('[data-fav-edu]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const mid = btn.dataset.favEdu;
+          const m = MODULES.find(x => x.id === mid);
+          if (!st || !m) return;
+          const added = st.toggleFavorite('education', mid, { title: m.shortTitle, subtitle: m.sources.join(' · ') });
+          if (typeof globalThis.IAYB.showToast === 'function') {
+            globalThis.IAYB.showToast(added ? `"${m.shortTitle}" favorilere eklendi` : `"${m.shortTitle}" favorilerden çıkarıldı`);
+          }
+          renderNav();
+          renderModule();
+        });
+      });
       navEl.querySelectorAll('.edu-nav-item').forEach(btn => {
         btn.addEventListener('click', () => openModule(btn.dataset.modId));
+        btn.addEventListener('keydown', e => {
+          if (e.target.closest('.fav-star-btn')) return;
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModule(btn.dataset.modId); }
+        });
       });
     }
 
@@ -738,11 +761,15 @@
         ? `<div class="charts-grid">${run.figs.slice(0, 4).map(f => `<div class="chart-card">${f.svg}<div class="edu-fig-cap">${esc(f.caption)}</div><div class="chart-meta-box"><div><strong>Açıklama:</strong> ${esc(f.desc || f.caption)}</div><div><strong>Önerilen Veri Türü:</strong> ${esc(f.recommendedData || 'Tablosal Veri')}</div></div></div>`).join('')}</div>`
         : `<div class="callout"><p>Bu örnek için üretilecek grafik bulunamadı.</p></div>`;
 
+      const stEdu = globalThis.IAYB && globalThis.IAYB.storage;
+      const modIsFav = Boolean(stEdu && stEdu.isFavorite('education', mod.id));
+
       contentEl.innerHTML = `
         <div class="edu-hero">
-          <div class="edu-source-row">
+          <div class="edu-source-row" style="align-items:center;">
             <span class="badge badge-primary">Modül ${mod.order} / ${MODULES.length}</span>
             ${mod.sources.map(src => `<span class="badge badge-info">${esc(src)}</span>`).join('')}
+            <button type="button" class="btn btn-sm fav-edu-head-btn ${modIsFav ? 'is-fav' : ''}" id="btnEduFavModule" aria-pressed="${modIsFav ? 'true' : 'false'}" style="margin-left:auto;">${modIsFav ? '★ Favorilerde' : '☆ Modülü Favorile'}</button>
           </div>
           <h2>${esc(mod.title)}</h2>
           <p>${esc(mod.summary)}</p>
@@ -828,6 +855,17 @@
       `;
 
       // Olay bağlama
+      const eduFavHead = document.getElementById('btnEduFavModule');
+      if (eduFavHead && stEdu) {
+        eduFavHead.addEventListener('click', () => {
+          const added = stEdu.toggleFavorite('education', mod.id, { title: mod.shortTitle, subtitle: mod.sources.join(' · ') });
+          if (typeof globalThis.IAYB.showToast === 'function') {
+            globalThis.IAYB.showToast(added ? `"${mod.shortTitle}" favorilere eklendi` : `"${mod.shortTitle}" favorilerden çıkarıldı`);
+          }
+          renderNav();
+          renderModule();
+        });
+      }
       contentEl.querySelectorAll('.edu-case-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           eduState.caseIdx = Number(btn.dataset.cidx);
@@ -898,6 +936,170 @@
         }
       });
 
+      const CROSS_LINKS = {
+        'mod-descriptive': {
+          charts: [
+            { id: 'analysis-histogram', label: 'Histogram' },
+            { id: 'analysis-box-plot', label: 'Kutu Grafiği' },
+            { id: 'analysis-kernel-density-estimation', label: 'Yoğunluk (KDE)' },
+            { id: 'areas-ridge-line-plot', label: 'Sırt Çizgisi (Ridgeline)' }
+          ],
+          tools: [
+            { kind: 'prep', label: 'Veri Hazırlama Çekmecesi' },
+            { kind: 'test', id: 'one-sample-t', label: 'Tek Örneklem t-Testi' },
+            { kind: 'report', label: 'APA Tablo 1 Kurucu' }
+          ]
+        },
+        'mod-gva': {
+          charts: [
+            { id: 'dots-scatterplot', label: 'Serpilme Grafiği' },
+            { id: 'analysis-scatterplot-matrix', label: 'Serpilme Matrisi (SPLOM)' },
+            { id: 'bars-marimekko-chart', label: 'Marimekko' },
+            { id: 'networks-sankey', label: 'Sankey Akış Diyagramı' }
+          ],
+          tools: [
+            { kind: 'charts', label: '174 D3 Grafik Galerisi' },
+            { kind: 'prompts', label: '50 /kod Prompt Kütüphanesi' },
+            { kind: 'test', id: 'pearson-cor', label: 'Korelasyon Analizi' }
+          ]
+        },
+        'mod-assumptions': {
+          charts: [
+            { id: 'analysis-q-q-plot', label: 'Q-Q Grafiği' },
+            { id: 'analysis-normal-quantile-plot', label: 'Normal Kantil Grafiği' },
+            { id: 'analysis-histogram', label: 'Histogram' },
+            { id: 'analysis-box-plot', label: 'Kutu Grafiği' }
+          ],
+          tools: [
+            { kind: 'prep', label: 'Dönüşümler (log₁₀ / √ / Z)' },
+            { kind: 'test', id: 'welch-t', label: 'Welch t-Testi' },
+            { kind: 'test', id: 'mann-whitney-u', label: 'Mann–Whitney U' }
+          ]
+        },
+        'mod-two-sample': {
+          charts: [
+            { id: 'analysis-box-plot', label: 'Kutu Grafiği' },
+            { id: 'dots-beeswarm', label: 'Arı Sürüsü (Beeswarm)' },
+            { id: 'lines-slope-chart', label: 'Eğim Grafiği (Slope)' },
+            { id: 'analysis-kernel-density-estimation', label: 'Yoğunluk (KDE)' }
+          ],
+          tools: [
+            { kind: 'test', id: 'student-t', label: 'Student t-Testi' },
+            { kind: 'test', id: 'welch-t', label: 'Welch t-Testi' },
+            { kind: 'test', id: 'paired-t', label: 'Eşleştirilmiş t-Testi' },
+            { kind: 'test', id: 'paired-wilcoxon', label: 'Wilcoxon İşaretli Sıra' }
+          ]
+        },
+        'mod-anova': {
+          charts: [
+            { id: 'analysis-box-plot', label: 'Kutu Grafiği' },
+            { id: 'dots-beeswarm', label: 'Arı Sürüsü (Beeswarm)' },
+            { id: 'areas-ridge-line-plot', label: 'Sırt Çizgisi (Ridgeline)' },
+            { id: 'analysis-normal-quantile-plot', label: 'Normal Kantil' }
+          ],
+          tools: [
+            { kind: 'test', id: 'one-way-anova', label: 'Tek Yönlü ANOVA' },
+            { kind: 'test', id: 'welch-anova', label: 'Welch ANOVA' },
+            { kind: 'test', id: 'kruskal-wallis', label: 'Kruskal–Wallis' },
+            { kind: 'test', id: 'two-way-anova', label: 'İki Yönlü ANOVA' }
+          ]
+        },
+        'mod-categorical': {
+          charts: [
+            { id: 'bars-grouped-bar-chart', label: 'Gruplu Çubuk' },
+            { id: 'bars-stacked-bar-chart', label: 'Yığılmış Çubuk' },
+            { id: 'bars-marimekko-chart', label: 'Marimekko' },
+            { id: 'networks-sankey', label: 'Sankey Akışı' }
+          ],
+          tools: [
+            { kind: 'test', id: 'chi-square-indep', label: 'Ki-Kare Bağımsızlık' },
+            { kind: 'test', id: 'fisher-exact', label: 'Fisher Kesin Testi' },
+            { kind: 'test', id: 'mcnemar', label: 'McNemar Testi' }
+          ]
+        },
+        'mod-regression': {
+          charts: [
+            { id: 'dots-scatterplot', label: 'Serpilme Grafiği' },
+            { id: 'interaction-brushable-scatterplot', label: 'Fırçalanabilir Serpilme' },
+            { id: 'analysis-density-contours', label: 'Yoğunluk Konturu' },
+            { id: 'analysis-hexbin', label: 'Hexbin' }
+          ],
+          tools: [
+            { kind: 'test', id: 'pearson-cor', label: 'Pearson Korelasyon' },
+            { kind: 'test', id: 'simple-regression', label: 'Basit Doğrusal Regresyon' },
+            { kind: 'test', id: 'multiple-regression', label: 'Çoklu Regresyon' },
+            { kind: 'test', id: 'logistic-regression', label: 'Lojistik Regresyon' }
+          ]
+        },
+        'mod-multivariate': {
+          charts: [
+            { id: 'analysis-parallel-coordinates', label: 'Paralel Koordinatlar' },
+            { id: 'radial-radar-spider-chart', label: 'Radar Grafiği' },
+            { id: 'hierarchies-cluster', label: 'Hiyerarşik Küme' },
+            { id: 'networks-chord-diagram', label: 'Chord Diyagramı' }
+          ],
+          tools: [
+            { kind: 'test', id: 'pca', label: 'Temel Bileşenler (PCA)' },
+            { kind: 'test', id: 'manova', label: 'Hotelling T² / MANOVA' },
+            { kind: 'test', id: 'clustering', label: 'Kümeleme Analizi' }
+          ]
+        }
+      };
+      const xl = CROSS_LINKS[mod.id] || { charts: [], tools: [] };
+      const crossLinksHtml = `
+        <div class="card" id="edu-cross-links" style="margin-top:14px;">
+          <div class="card-header">
+            <h3 class="card-title">İlgili D3 Grafikleri ve Platform Araçları</h3>
+            <span class="badge badge-info">Çapraz Bağlantılar</span>
+          </div>
+          <div class="edu-cross-grid">
+            <div class="edu-cross-col">
+              <h4>Önerilen D3 Grafikleri</h4>
+              <div class="edu-cross-list">
+                ${xl.charts.map(c => `<button type="button" class="edu-cross-chip" data-edu-chart="${esc(c.id)}">${esc(c.label)} →</button>`).join('')}
+              </div>
+            </div>
+            <div class="edu-cross-col">
+              <h4>İlgili Testler &amp; Araçlar</h4>
+              <div class="edu-cross-list">
+                ${xl.tools.map(t => `<button type="button" class="edu-cross-chip tool" data-edu-tool-kind="${esc(t.kind)}" data-edu-tool-id="${esc(t.id || '')}">${esc(t.label)} →</button>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const pagerAnchor = contentEl.querySelector('.edu-pager');
+      if (pagerAnchor) {
+        pagerAnchor.insertAdjacentHTML('beforebegin', crossLinksHtml);
+      } else {
+        contentEl.insertAdjacentHTML('beforeend', crossLinksHtml);
+      }
+
+      contentEl.querySelectorAll('[data-edu-chart]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const I = globalThis.IAYB || {};
+          if (typeof I.navigate === 'function') I.navigate('charts');
+          if (I.chartsGallery && typeof I.chartsGallery.openChart === 'function') {
+            I.chartsGallery.openChart(btn.dataset.eduChart);
+          }
+        });
+      });
+      contentEl.querySelectorAll('[data-edu-tool-kind]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const I = globalThis.IAYB || {};
+          const k = btn.dataset.eduToolKind;
+          const id = btn.dataset.eduToolId;
+          if (k === 'test' && typeof I.openTestInAnalysis === 'function') I.openTestInAnalysis(id);
+          else if (k === 'prep') {
+            if (typeof I.navigate === 'function') I.navigate('analysis');
+            if (typeof I.openDataPrepDrawer === 'function') I.openDataPrepDrawer();
+          } else if (k === 'report' && typeof I.navigate === 'function') I.navigate('report');
+          else if (k === 'charts' && typeof I.navigate === 'function') I.navigate('charts');
+          else if (k === 'prompts' && typeof I.navigate === 'function') I.navigate('prompts');
+        });
+      });
+
       const pBtn = document.getElementById('btnEduPrev');
       if (pBtn && prevMod) pBtn.addEventListener('click', () => openModule(prevMod.id));
       const nBtn = document.getElementById('btnEduNext');
@@ -916,6 +1118,7 @@
       sections.push({ id: 'edu-live-demo', label: 'Canlı Örnek Uygulaması' });
       sections.push({ id: 'edu-demo-charts', label: 'Örnek Grafikler' });
       sections.push({ id: 'edu-demo-rcode', label: 'R & Python Kodu' });
+      sections.push({ id: 'edu-cross-links', label: 'İlgili D3 Grafikleri ve Araçlar' });
       return {
         moduleId: mod.id,
         moduleTitle: mod.shortTitle,
@@ -937,6 +1140,7 @@
     }
 
     function rerender() {
+      renderNav();
       renderModule();
     }
 

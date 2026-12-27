@@ -21,6 +21,7 @@
   let activeChartId = null;
   let activeCodeLang = 'r';
   let activeSampleOverride = null;
+  let activeColOverrides = { x: '', y: '', g: '' };
 
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -56,29 +57,38 @@
     });
   }
 
+  function storageApi() {
+    return globalThis.IAYB && globalThis.IAYB.storage;
+  }
+
   function renderCard(item, rend, adapter) {
     const modeBadge = item.isAnimated
       ? '<span class="d3-mode-badge">ANİMASYON</span>'
       : item.isInteractive
         ? '<span class="d3-mode-badge">ETKİLEŞİM</span>'
         : '';
+    const st = storageApi();
+    const isFav = Boolean(st && st.isFavorite('chart', item.id));
     const b = adapter ? adapter.resolveBinding(item) : null;
     const dataBadge = b
       ? `<strong>${esc(b.shortTitle)}</strong> · n=${b.n} · ${esc(b.colsSummary)}`
       : `<strong>Veri:</strong> ${esc(item.recommendedData || 'Tablosal')}`;
     return `
-      <button type="button" class="d3-card" data-d3-id="${esc(item.id)}" title="${esc(item.desc)}">
+      <div class="d3-card" role="button" tabindex="0" data-d3-id="${esc(item.id)}" title="${esc(item.desc)}">
         <div class="d3-card-thumb">${rend.renderThumbnailSVG(item)}</div>
         <div class="d3-card-meta">
           <div class="d3-card-toprow">
             <span class="d3-card-cat">${esc(item.category)}</span>
-            ${modeBadge}
+            <div class="d3-card-top-right">
+              ${modeBadge}
+              <button type="button" class="fav-star-btn ${isFav ? 'is-fav' : ''}" data-fav-chart="${esc(item.id)}" aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${esc(item.titleTR)} favorilere ${isFav ? 'çıkar' : 'ekle'}" title="${isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}">${isFav ? '★' : '☆'}</button>
+            </div>
           </div>
           <span class="d3-card-title">${esc(item.titleTR)}</span>
           <span class="d3-card-sub">${esc(item.title)}</span>
           <div class="d3-card-data">${dataBadge}</div>
         </div>
-      </button>`;
+      </div>`;
   }
 
   function render() {
@@ -98,7 +108,12 @@
 
   function renderGrid(mount, data, adapter, rend) {
     const q = searchQuery.trim().toLowerCase();
-    const list = data.getByCategory(activeCat).filter(item => {
+    const st = storageApi();
+    const favIds = new Set((st ? st.listFavorites('chart') : []).map(f => f.id));
+    const baseList = activeCat === 'FAV'
+      ? data.CHARTS.filter(item => favIds.has(item.id))
+      : data.getByCategory(activeCat);
+    const list = baseList.filter(item => {
       if (!q) return true;
       return item.title.toLowerCase().includes(q) ||
         item.titleTR.toLowerCase().includes(q) ||
@@ -109,6 +124,7 @@
 
     const catPills = [
       `<button type="button" class="k-pill ${activeCat === 'ALL' ? 'active' : ''}" data-d3-cat="ALL">Tümü (${data.CHARTS.length})</button>`,
+      `<button type="button" class="k-pill fav-filter-pill ${activeCat === 'FAV' ? 'active' : ''}" data-d3-cat="FAV">★ Favorilerim (${favIds.size})</button>`,
       ...data.CATEGORIES.map(cat =>
         `<button type="button" class="k-pill ${activeCat === cat.id ? 'active' : ''}" data-d3-cat="${esc(cat.id)}">${esc(cat.label)} (${cat.count})</button>`
       )
@@ -129,7 +145,10 @@
         `;
       }).join('');
     } else {
-      bodyHtml = `<div class="d3-grid">${list.map(it => renderCard(it, rend, adapter)).join('') || '<p class="k-muted">Aramanızla eşleşen grafik bulunamadı.</p>'}</div>`;
+      const emptyMsg = activeCat === 'FAV'
+        ? '<p class="k-muted">Henüz favori grafik eklenmedi. Kartların sağ üstündeki ☆ yıldızına tıklayarak kaydedebilirsiniz.</p>'
+        : '<p class="k-muted">Aramanızla eşleşen grafik bulunamadı.</p>';
+      bodyHtml = `<div class="d3-grid">${list.map(it => renderCard(it, rend, adapter)).join('') || emptyMsg}</div>`;
     }
 
     mount.innerHTML = `
@@ -171,18 +190,46 @@
       });
     });
 
+    mount.querySelectorAll('[data-fav-chart]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const cid = btn.dataset.favChart;
+        const item = data.getById(cid);
+        if (!st || !item) return;
+        const added = st.toggleFavorite('chart', cid, { title: item.titleTR, subtitle: `${item.title} · ${item.category}` });
+        if (typeof globalThis.IAYB.showToast === 'function') {
+          globalThis.IAYB.showToast(added ? `"${item.titleTR}" favorilere eklendi` : `"${item.titleTR}" favorilerden çıkarıldı`);
+        }
+        renderGrid(mount, data, adapter, rend);
+      });
+    });
+
     mount.querySelectorAll('[data-d3-id]').forEach(card => {
-      card.addEventListener('click', () => {
+      const openIt = () => {
         activeChartId = card.dataset.d3Id;
         activeSampleOverride = null;
+        activeColOverrides = { x: '', y: '', g: '' };
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      card.addEventListener('click', openIt);
+      card.addEventListener('keydown', e => {
+        if (e.target.closest('.fav-star-btn')) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt(); }
       });
     });
   }
 
   function renderDetail(mount, data, adapter, rend, item) {
-    const b = adapter ? adapter.resolveBinding(item, activeSampleOverride) : null;
+    const activeDs = (globalThis.IAYB && typeof globalThis.IAYB.getActiveDataset === 'function')
+      ? globalThis.IAYB.getActiveDataset()
+      : null;
+    if (activeSampleOverride === null && activeDs && activeDs.isCustom) {
+      activeSampleOverride = '__ACTIVE__';
+    }
+
+    const colOv = activeSampleOverride === '__ACTIVE__' ? activeColOverrides : null;
+    const b = adapter ? adapter.resolveBinding(item, activeSampleOverride, colOv) : null;
     const compat = adapter ? adapter.getCompatibleDatasets(item) : [];
     const codeObj = (adapter && b)
       ? adapter.generateRealChartCode(item, b)
@@ -193,10 +240,26 @@
       `<option value="${esc(ds.key)}" ${b && ds.key === b.sampleKey ? 'selected' : ''}>${esc(ds.title)} (n=${ds.n})</option>`
     ).join('');
 
+    const colSelectorsHtml = (b && b.sampleKey === '__ACTIVE__' && Array.isArray(b.headers) && b.headers.length) ? `
+      <div class="d3-col-map-bar">
+        <div class="d3-col-field">
+          <label for="d3-col-x">X Ekseni</label>
+          <select id="d3-col-x" class="k-input">${b.headers.map(h => `<option value="${esc(h)}" ${h === b.xCol ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
+        </div>
+        <div class="d3-col-field">
+          <label for="d3-col-y">Y / Değer</label>
+          <select id="d3-col-y" class="k-input">${b.headers.map(h => `<option value="${esc(h)}" ${h === b.yCol ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
+        </div>
+        <div class="d3-col-field">
+          <label for="d3-col-g">Grup / Kategori</label>
+          <select id="d3-col-g" class="k-input">${b.headers.map(h => `<option value="${esc(h)}" ${h === b.gCol ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
+        </div>
+      </div>` : '';
+
     const previewTable = (b && b.previewRows && b.previewRows.length) ? `
       <div class="d3-sample-preview">
         <div class="d3-preview-head">
-          <span>KULLANILAN ÖRNEK VERİ ÖNİZLEMESİ (İLK ${b.previewRows.length} / ${b.n} SATIR)</span>
+          <span>${b.sampleKey === '__ACTIVE__' ? 'AKTİF YÜKLENEN VERİ ÖNİZLEMESİ' : 'KULLANILAN ÖRNEK VERİ ÖNİZLEMESİ'} (İLK ${b.previewRows.length} / ${b.n} SATIR)</span>
           <span>${esc(b.colsSummary)}</span>
         </div>
         <div class="table-wrap">
@@ -207,13 +270,18 @@
         </div>
       </div>` : '';
 
+    const st = storageApi();
+    const isFav = Boolean(st && st.isFavorite('chart', item.id));
+
     mount.innerHTML = `
       ${renderSubSwitcher()}
       <div class="d3-detail-wrap">
         <div class="d3-detail-top">
           <button type="button" class="k-btn k-btn-ghost" id="d3-back-btn">← Galeriye Dön</button>
           <div class="d3-detail-actions">
+            <button type="button" class="k-btn k-btn-ghost fav-detail-btn ${isFav ? 'is-fav' : ''}" id="d3-fav-detail-btn" aria-pressed="${isFav ? 'true' : 'false'}">${isFav ? '★ Favoride' : '☆ Favori'}</button>
             <a href="#d3-code-section" class="k-btn k-btn-ghost" id="d3-scroll-code">↓ Koda İn (R / Python)</a>
+            <button type="button" class="k-btn k-btn-teal" id="d3-add-to-report-btn">Rapora Görsel Olarak Ekle</button>
             <button type="button" class="k-btn k-btn-primary" id="d3-dl-svg-btn">SVG İndir</button>
           </div>
         </div>
@@ -241,10 +309,11 @@
             <select id="d3-dataset-select" class="k-input">${dsOptions}</select>
           </div>
           <button type="button" class="k-btn k-btn-ghost k-btn-sm" id="d3-open-analysis-btn">Analiz Aracında Aç →</button>
-        </div>` : ''}
+        </div>
+        ${colSelectorsHtml}` : ''}
 
         <div class="d3-stage" id="d3-detail-svg-box">
-          ${rend.renderFullChartSVG(item, activeSampleOverride)}
+          ${rend.renderFullChartSVG(item, activeSampleOverride, colOv)}
         </div>
 
         ${previewTable}
@@ -272,14 +341,66 @@
     if (dsSelect) {
       dsSelect.addEventListener('change', e => {
         activeSampleOverride = e.target.value;
+        activeColOverrides = { x: '', y: '', g: '' };
         renderDetail(mount, data, adapter, rend, item);
+      });
+    }
+
+    ['x', 'y', 'g'].forEach(axis => {
+      const sel = mount.querySelector(`#d3-col-${axis}`);
+      if (sel) {
+        sel.addEventListener('change', e => {
+          activeColOverrides[axis] = e.target.value;
+          renderDetail(mount, data, adapter, rend, item);
+        });
+      }
+    });
+
+    const favDetailBtn = mount.querySelector('#d3-fav-detail-btn');
+    if (favDetailBtn) {
+      favDetailBtn.addEventListener('click', () => {
+        if (!st) return;
+        const added = st.toggleFavorite('chart', item.id, { title: item.titleTR, subtitle: `${item.title} · ${item.category}` });
+        if (typeof globalThis.IAYB.showToast === 'function') {
+          globalThis.IAYB.showToast(added ? `"${item.titleTR}" favorilere eklendi` : `"${item.titleTR}" favorilerden çıkarıldı`);
+        }
+        renderDetail(mount, data, adapter, rend, item);
+      });
+    }
+
+    const addReportBtn = mount.querySelector('#d3-add-to-report-btn');
+    if (addReportBtn) {
+      addReportBtn.addEventListener('click', () => {
+        const svg = mount.querySelector('#d3-detail-svg-box svg');
+        if (!svg) return;
+        const resolvedSvg = typeof rend.resolveSvgVariables === 'function'
+          ? rend.resolveSvgVariables(svg.outerHTML, true)
+          : svg.outerHTML;
+        const dsLabel = b ? `${b.shortTitle} (n=${b.n})` : 'D3';
+        if (globalThis.IAYB && typeof globalThis.IAYB.addD3ChartToReport === 'function') {
+          globalThis.IAYB.addD3ChartToReport({
+            chartId: item.id,
+            title: `${item.titleTR} — ${dsLabel}`,
+            caption: `${item.titleTR} (${item.title}) · ${dsLabel}`,
+            svg: resolvedSvg,
+            rCode: codeObj.rCode || '',
+            pyCode: codeObj.pyCode || '',
+            target: 'eda'
+          });
+          addReportBtn.textContent = 'Rapora Eklendi';
+          setTimeout(() => { addReportBtn.textContent = 'Rapora Görsel Olarak Ekle'; }, 1600);
+        }
       });
     }
 
     const openAnalysisBtn = mount.querySelector('#d3-open-analysis-btn');
     if (openAnalysisBtn && b) {
       openAnalysisBtn.addEventListener('click', () => {
-        if (globalThis.IAYB && typeof globalThis.IAYB.openSampleInAnalysis === 'function') {
+        if (b.sampleKey === '__ACTIVE__') {
+          if (globalThis.IAYB && typeof globalThis.IAYB.navigate === 'function') {
+            globalThis.IAYB.navigate('analysis');
+          }
+        } else if (globalThis.IAYB && typeof globalThis.IAYB.openSampleInAnalysis === 'function') {
           globalThis.IAYB.openSampleInAnalysis(b.sampleKey);
         }
       });
@@ -302,6 +423,7 @@
     mount.querySelector('#d3-back-btn').addEventListener('click', () => {
       activeChartId = null;
       activeSampleOverride = null;
+      activeColOverrides = { x: '', y: '', g: '' };
       render();
     });
 
@@ -315,9 +437,9 @@
     mount.querySelector('#d3-copy-code-btn').addEventListener('click', () => {
       const code = activeCodeLang === 'py' ? codeObj.pyCode : codeObj.rCode;
       if (navigator.clipboard) navigator.clipboard.writeText(code);
-      const b = mount.querySelector('#d3-copy-code-btn');
-      b.textContent = 'Kopyalandı';
-      setTimeout(() => { b.textContent = 'Kodu Kopyala'; }, 1400);
+      const btn = mount.querySelector('#d3-copy-code-btn');
+      btn.textContent = 'Kopyalandı';
+      setTimeout(() => { btn.textContent = 'Kodu Kopyala'; }, 1400);
     });
 
     mount.querySelector('#d3-dl-svg-btn').addEventListener('click', () => {
@@ -336,6 +458,7 @@
 
   function openChart(id) {
     activeChartId = id;
+    activeColOverrides = { x: '', y: '', g: '' };
     render();
   }
 

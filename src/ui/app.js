@@ -18,6 +18,8 @@
   const samples = I.samples;
   const report = I.report;
   const slides = I.slides;
+  const dataPrep = I.dataPrep;
+  const tableBuilder = I.tableBuilder;
 
   const state = {
     page: 'home',
@@ -27,7 +29,11 @@
     sampleKey: 'birthwt',
     headers: [],
     rows: [],
+    rawHeaders: [],
+    rawRows: [],
     profiles: [],
+    typeOverrides: {},
+    dataPrepOps: [],
     goal: 'compare_k_indep',
     vars: {},
     alpha: 0.05,
@@ -42,11 +48,13 @@
     anCodeLang: 'r',
     rptCodeLang: 'r',
     cgCodeLang: 'r',
-    // v2 Çoklu Problem & Özel Grafik Kuyruğu
+    // v2 Çoklu Problem & Özel Grafik Kuyruğu + v6 Özel APA Tablo 1
     reportQueue: [],
     customCharts: [],
+    customTables: [],
     probSeq: 1,
     chartSeq: 1,
+    tableSeq: 1,
     reportModel: null,
     slideDeck: null,
     slideIdx: 0
@@ -66,6 +74,7 @@
     clearTimeout(showToast._timer);
     showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
   }
+  I.showToast = showToast;
 
   function showError(msg) {
     const el = $('errorBanner');
@@ -415,6 +424,8 @@
       updateQueueBadge();
       refreshCustomChartTargetSelect();
       renderCustomChartControls();
+      renderTable1Controls();
+      renderCustomTablesList();
       renderQueuePanel();
       renderReportViews();
       activateTab(state.reportTab, $('reportTabs'));
@@ -463,6 +474,220 @@
     }
     setPage('analysis');
   };
+  I.getActiveDataset = function () {
+    return {
+      key: '__ACTIVE__',
+      sampleKey: state.sampleKey,
+      isCustom: !state.sampleKey || (state.dataPrepOps && state.dataPrepOps.length > 0),
+      title: state.datasetName || 'Aktif Veri',
+      headers: state.headers,
+      rows: state.rows,
+      profiles: state.profiles
+    };
+  };
+  I.addD3ChartToReport = function (payload) {
+    if (!payload || !payload.svg) return;
+    state.customCharts.push({
+      id: `d3chart_${state.chartSeq++}`,
+      target: payload.target || 'eda',
+      chartType: payload.chartId || 'd3-gallery',
+      isD3Gallery: true,
+      spec: null,
+      title: payload.title || 'D3 Grafik',
+      caption: payload.caption || payload.title || 'D3 Grafik',
+      svg: payload.svg,
+      rCode: payload.rCode || '',
+      pyCode: payload.pyCode || ''
+    });
+    updateQueueBadge();
+    renderQueuePanel();
+    renderReportViews();
+    showToast(`"${payload.title || 'D3 Grafik'}" rapor kuyruğuna eklendi`);
+  };
+  I.saveCurrentReportToArchive = function () {
+    if (!I.storage) {
+      showError('Yerel kayıt motoru kullanılamıyor.');
+      return null;
+    }
+    if (!state.reportModel) renderReportViews();
+    if (!state.reportModel) {
+      showError('Kaydedilecek rapor henüz hazır değil.');
+      return null;
+    }
+    const rec = I.storage.saveReport({
+      title: state.reportModel.meta.title,
+      datasetName: state.datasetName || 'Veri Seti',
+      problemCount: state.reportModel.problemCount,
+      figureCount: state.reportModel.figureCount,
+      tableCount: (state.customTables || []).length,
+      payload: {
+        sampleKey: state.sampleKey,
+        datasetName: state.datasetName,
+        headers: state.headers,
+        rows: state.rows,
+        rawHeaders: state.rawHeaders,
+        rawRows: state.rawRows,
+        typeOverrides: state.typeOverrides,
+        dataPrepOps: state.dataPrepOps,
+        meta: getMeta(),
+        reportQueue: state.reportQueue,
+        customCharts: state.customCharts,
+        customTables: state.customTables,
+        goal: state.goal,
+        vars: state.vars,
+        alpha: state.alpha,
+        alternative: state.alternative,
+        reportModelSnapshot: state.reportModel
+      }
+    });
+    showToast(`"${rec.title}" arşive kaydedildi`);
+    return rec;
+  };
+  I.reopenSavedReport = function (rec) {
+    if (!rec || !rec.payload) {
+      showError('Kayıtlı rapor verisi eksik.');
+      return;
+    }
+    const p = rec.payload;
+    if (p.meta) {
+      if ($('metaTitle')) $('metaTitle').value = p.meta.title || '';
+      if ($('metaAuthor')) $('metaAuthor').value = p.meta.author || '';
+      if ($('metaInst')) $('metaInst').value = p.meta.institution || '';
+      if ($('metaIntro')) $('metaIntro').value = p.meta.intro || '';
+      if ($('metaNotes')) $('metaNotes').value = p.meta.notes || '';
+    }
+    state.sampleKey = p.sampleKey || null;
+    state.datasetName = p.datasetName || rec.datasetName || 'Kayıtlı Veri';
+    state.headers = Array.isArray(p.headers) ? p.headers.slice() : state.headers;
+    state.rows = Array.isArray(p.rows) ? (dataPrep ? dataPrep.cloneRows(p.rows) : p.rows) : state.rows;
+    state.rawHeaders = Array.isArray(p.rawHeaders) ? p.rawHeaders.slice() : state.headers.slice();
+    state.rawRows = Array.isArray(p.rawRows) ? (dataPrep ? dataPrep.cloneRows(p.rawRows) : p.rawRows) : state.rows.slice();
+    state.typeOverrides = p.typeOverrides ? Object.assign({}, p.typeOverrides) : {};
+    state.dataPrepOps = Array.isArray(p.dataPrepOps) ? p.dataPrepOps.slice() : [];
+    state.reportQueue = Array.isArray(p.reportQueue) ? p.reportQueue.slice() : [];
+    state.customCharts = Array.isArray(p.customCharts) ? p.customCharts.slice() : [];
+    state.customTables = Array.isArray(p.customTables) ? p.customTables.slice() : [];
+    state.profiles = profiler.profileDataset(state.headers, state.rows);
+    if (dataPrep) dataPrep.applyAllTypeOverrides(state.profiles, state.rows, state.typeOverrides);
+    if (p.goal) { state.goal = p.goal; if ($('goalSelect')) $('goalSelect').value = p.goal; }
+    if (p.vars) state.vars = JSON.parse(JSON.stringify(p.vars));
+    if (p.alpha) { state.alpha = p.alpha; if ($('alphaSelect')) $('alphaSelect').value = String(p.alpha); }
+    if (p.alternative) { state.alternative = p.alternative; if ($('altSelect')) $('altSelect').value = p.alternative; }
+    if ($('dataChip')) $('dataChip').textContent = `${state.rows.length} satır × ${state.headers.length} sütun`;
+    renderVarTypes();
+    renderDataPrepDrawer();
+    renderDynamicVars();
+    runAndRender();
+    state.reportTab = 'tab-rpt-doc';
+    setPage('report');
+    activateTab('tab-rpt-doc', $('reportTabs'));
+    showToast(`"${rec.title}" yeniden açıldı`);
+  };
+  I.exportSavedReportHTML = function (rec) {
+    const uModel = rec && rec.payload && rec.payload.reportModelSnapshot;
+    if (!uModel) { showError('Rapor HTML önbelleği bulunamadı; önce Raporu Aç ile yükleyin.'); return; }
+    downloadBlob(new Blob([report.buildStandaloneReportHTML(uModel)], { type: 'text/html;charset=utf-8' }), `${safeFilename(uModel.meta.title)}_rapor.html`);
+  };
+  I.exportSavedReportWord = async function (rec) {
+    const uModel = rec && rec.payload && rec.payload.reportModelSnapshot;
+    if (!uModel) { showError('Rapor Word önbelleği bulunamadı; önce Raporu Aç ile yükleyin.'); return; }
+    downloadBlob(await report.buildWordDocBlob(uModel), `${safeFilename(uModel.meta.title)}_rapor.doc`);
+  };
+
+  const TEST_PRESETS = {
+    'one-sample-t': { goal: 'one_sample', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', mu0: 3000 }, overrideTest: 'one-sample-t' },
+    'one-sample-z': { goal: 'one_sample', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', mu0: 3000 }, overrideTest: 'one-sample-z' },
+    'wilcoxon-signed-rank': { goal: 'one_sample', sampleKey: 'penguins', vars: { y: 'body_mass_g', mu0: 4000 }, overrideTest: 'wilcoxon-signed-rank' },
+    'sign-test': { goal: 'one_sample', sampleKey: 'penguins', vars: { y: 'body_mass_g', mu0: 4000 }, overrideTest: 'sign-test' },
+    'one-proportion': { goal: 'one_sample', sampleKey: 'titanic', vars: { y: 'survived', p0: 0.5, mu0: 0.5 }, overrideTest: null },
+    'student-t': { goal: 'compare_2_indep', sampleKey: 'cats', vars: { y: 'Hwt', group: 'Sex' }, overrideTest: 'student-t' },
+    'welch-t': { goal: 'compare_2_indep', sampleKey: 'cats', vars: { y: 'Hwt', group: 'Sex' }, overrideTest: 'welch-t' },
+    'mann-whitney-u': { goal: 'compare_2_indep', sampleKey: 'cats', vars: { y: 'Hwt', group: 'Sex' }, overrideTest: 'mann-whitney-u' },
+    'two-proportions': { goal: 'compare_2_indep', sampleKey: 'titanic', vars: { y: 'survived', group: 'sex' }, overrideTest: null },
+    'paired-t': { goal: 'compare_2_paired', sampleKey: 'sleep', vars: { col1: 'Ilac_2', col2: 'Ilac_1' }, overrideTest: 'paired-t' },
+    'paired-wilcoxon': { goal: 'compare_2_paired', sampleKey: 'sleep', vars: { col1: 'Ilac_2', col2: 'Ilac_1' }, overrideTest: 'paired-wilcoxon' },
+    'mcnemar': { goal: 'compare_2_paired', sampleKey: 'birthwt', vars: { col1: 'Sigara', col2: 'Dusuk_Agirlik' }, overrideTest: null },
+    'one-way-anova': { goal: 'compare_k_indep', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', group: 'Irk' }, overrideTest: 'one-way-anova' },
+    'welch-anova': { goal: 'compare_k_indep', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', group: 'Irk' }, overrideTest: 'welch-anova' },
+    'kruskal-wallis': { goal: 'compare_k_indep', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', group: 'Irk' }, overrideTest: 'kruskal-wallis' },
+    'rm-anova': { goal: 'compare_k_paired', sampleKey: 'repeated', vars: { cols: ['On_Test', 'Ara_Test', 'Son_Test'] }, overrideTest: 'rm-anova' },
+    'friedman': { goal: 'compare_k_paired', sampleKey: 'repeated', vars: { cols: ['On_Test', 'Ara_Test', 'Son_Test'] }, overrideTest: 'friedman' },
+    'cochran-q': { goal: 'compare_k_paired', sampleKey: 'repeated', vars: { cols: ['On_Test', 'Ara_Test', 'Son_Test'] }, overrideTest: null, modalOnly: true },
+    'two-way-anova': { goal: 'two_way_anova', sampleKey: 'toothgrowth', vars: { y: 'Dis_Uzunlugu', factorA: 'Takviye', factorB: 'Doz' }, overrideTest: null },
+    'chi-square-gof': { goal: 'categorical', sampleKey: 'titanic', vars: { rowVar: 'passengerClass', colVar: '(Tek Değişken — Uyum İyiliği)' }, overrideTest: null },
+    'chi-square-indep': { goal: 'categorical', sampleKey: 'titanic', vars: { rowVar: 'passengerClass', colVar: 'survived' }, overrideTest: 'chi-square-indep' },
+    'fisher-exact': { goal: 'categorical', sampleKey: 'titanic', vars: { rowVar: 'passengerClass', colVar: 'survived' }, overrideTest: 'fisher-exact' },
+    'pearson-cor': { goal: 'correlation', sampleKey: 'wine', vars: { x: 'Alkol', y: 'Kalite_Puani' }, overrideTest: 'pearson-cor' },
+    'spearman-cor': { goal: 'correlation', sampleKey: 'wine', vars: { x: 'Alkol', y: 'Kalite_Puani' }, overrideTest: 'spearman-cor' },
+    'kendall-cor': { goal: 'correlation', sampleKey: 'wine', vars: { x: 'Alkol', y: 'Kalite_Puani' }, overrideTest: 'kendall-cor' },
+    'simple-regression': { goal: 'simple_regression', sampleKey: 'worms', vars: { x: 'Toprak_pH', y: 'Solucan_Yogunlugu', xNew: '' }, overrideTest: null },
+    'multiple-regression': { goal: 'multiple_regression', sampleKey: 'mtcars', vars: { y: 'mpg', cols: ['wt', 'hp', 'cyl'] }, overrideTest: null },
+    'logistic-regression': { goal: 'multiple_regression', sampleKey: 'pima', vars: { y: 'type', cols: ['glu', 'bmi', 'age', 'ped'] }, overrideTest: null },
+    'pca': { goal: 'multivariate', sampleKey: 'usarrests', vars: { cols: ['Murder', 'Assault', 'UrbanPop', 'Rape'], group: '(Yok)', mvMode: 'pca', kClusters: 3 }, overrideTest: null },
+    'manova': { goal: 'multivariate', sampleKey: 'crabs', vars: { cols: ['FL', 'RW', 'CL', 'CW', 'BD'], group: 'sp', mvMode: 'manova', kClusters: 2 }, overrideTest: null },
+    'clustering': { goal: 'multivariate', sampleKey: 'usarrests', vars: { cols: ['Murder', 'Assault', 'UrbanPop', 'Rape'], group: '(Yok)', mvMode: 'clustering', kClusters: 3 }, overrideTest: null }
+  };
+
+  I.openTestInAnalysis = function (testId) {
+    const preset = TEST_PRESETS[testId];
+    const info = decision.TEST_INFO[testId];
+    if (!preset) {
+      setPage('analysis');
+      if (info) openTestModal(testId);
+      return;
+    }
+    const s = samples[preset.sampleKey];
+    if (s) {
+      state.sampleKey = preset.sampleKey;
+      if ($('sampleSelect')) $('sampleSelect').value = preset.sampleKey;
+      if ($('sampleMeta')) $('sampleMeta').innerHTML = `<strong>${esc(s.source)}</strong><br/>${esc(s.description)}`;
+      state.goal = preset.goal;
+      if ($('goalSelect')) $('goalSelect').value = preset.goal;
+      state.datasetName = s.title;
+      state.headers = s.headers.slice();
+      state.rows = dataPrep ? dataPrep.cloneRows(s.rows) : s.rows;
+      state.rawHeaders = s.headers.slice();
+      state.rawRows = dataPrep ? dataPrep.cloneRows(s.rows) : s.rows;
+      state.typeOverrides = {};
+      state.dataPrepOps = [];
+      state.profiles = profiler.profileDataset(state.headers, state.rows);
+      state.reportQueue = [];
+      state.customCharts = [];
+      state.customTables = [];
+      state.probSeq = 1;
+      state.chartSeq = 1;
+      state.tableSeq = 1;
+      state.slideIdx = 0;
+      if ($('dataChip')) $('dataChip').textContent = `${state.rows.length} satır × ${state.headers.length} sütun`;
+      renderVarTypes();
+      state.vars = JSON.parse(JSON.stringify(preset.vars));
+      state.overrideTest = preset.overrideTest || null;
+      renderDynamicVars();
+      runAndRender();
+      refreshCustomChartTargetSelect();
+      renderCustomChartControls();
+      renderTable1Controls();
+      renderCustomTablesList();
+      renderQueuePanel();
+      updateQueueBadge();
+    } else {
+      state.goal = preset.goal;
+      if ($('goalSelect')) $('goalSelect').value = preset.goal;
+      state.overrideTest = preset.overrideTest || null;
+      autoSelectVars();
+      renderDynamicVars();
+      runAndRender();
+    }
+    setPage('analysis');
+    if (preset.modalOnly) {
+      activateTab('tab-schema', $('teachTabs'));
+      openTestModal(testId);
+    } else {
+      activateTab('tab-result', $('teachTabs'));
+    }
+    if (info) showToast(`${info.title} açıldı`);
+  };
+  I.TEST_PRESETS = TEST_PRESETS;
 
   function activateTab(tabId, navContainer) {
     const scopeNav = navContainer || (state.page === 'report' ? $('reportTabs') : $('teachTabs'));
@@ -869,10 +1094,16 @@
     document.querySelectorAll('#drawerGlobalNav [data-drawer-page]').forEach(btn => {
       btn.addEventListener('click', () => { closeDrawer(); setPage(btn.dataset.drawerPage); });
     });
+    if ($('btnAccountTop')) $('btnAccountTop').addEventListener('click', () => { closeDrawer(); if (I.accountPanel) I.accountPanel.open(); });
+    if ($('btnDrawerAccount')) $('btnDrawerAccount').addEventListener('click', () => { closeDrawer(); if (I.accountPanel) I.accountPanel.open(); });
+    if ($('btnDrawerSearch')) $('btnDrawerSearch').addEventListener('click', () => { closeDrawer(); if (I.commandPalette && typeof I.commandPalette.open === 'function') I.commandPalette.open(); });
+    if ($('btnDrawerDataPrep')) $('btnDrawerDataPrep').addEventListener('click', () => { closeDrawer(); openDataPrepDrawer(); });
+    if ($('btnOpenDataPrep')) $('btnOpenDataPrep').addEventListener('click', openDataPrepDrawer);
+    if ($('btnOpenDataPrepTop')) $('btnOpenDataPrepTop').addEventListener('click', openDataPrepDrawer);
     if ($('btnDrawerPaste')) $('btnDrawerPaste').addEventListener('click', () => { closeDrawer(); $('pasteModal').classList.add('open'); });
     if ($('btnDrawerAtlas')) $('btnDrawerAtlas').addEventListener('click', () => { closeDrawer(); $('atlasModal').classList.add('open'); renderAtlas(); });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { closeDrawer(); closeAllMegaMenus(); }
+      if (e.key === 'Escape') { closeDrawer(); closeDataPrepDrawer(); closeAllMegaMenus(); if (I.accountPanel) I.accountPanel.close(); }
     });
 
     // Sayfa navigasyonu & hover mega-menüler (Eğitim, Araçlar)
@@ -912,10 +1143,10 @@
       };
 
       navDrop.addEventListener('mouseenter', () => {
-        if (window.innerWidth > 900) openMega();
+        if (window.innerWidth > 680) openMega();
       });
       navDrop.addEventListener('mouseleave', () => {
-        if (window.innerWidth > 900) scheduleCloseMega();
+        if (window.innerWidth > 680) scheduleCloseMega();
       });
       navDropBtn.addEventListener('click', e => {
         e.stopPropagation();
@@ -937,11 +1168,11 @@
     const topSearchBtn = $('btnTopSearch');
     if (topSearchBtn) {
       topSearchBtn.addEventListener('click', () => {
-        setPage('charts');
-        setTimeout(() => {
-          const inp = document.getElementById('d3-search-input');
-          if (inp) inp.focus();
-        }, 80);
+        if (I.commandPalette && typeof I.commandPalette.open === 'function') {
+          I.commandPalette.open();
+        } else {
+          setPage('charts');
+        }
       });
     }
     document.querySelectorAll('[data-an-lang]').forEach(btn => {
@@ -998,6 +1229,7 @@
     if ($('btnQueueAddCurrentTop')) $('btnQueueAddCurrentTop').addEventListener('click', () => addCurrentAnalysisToQueue());
     $('btnAutoBundle').addEventListener('click', fillAutoMultiBundle);
     if ($('btnAutoBundleTop')) $('btnAutoBundleTop').addEventListener('click', fillAutoMultiBundle);
+    if ($('btnSaveReportTop')) $('btnSaveReportTop').addEventListener('click', () => I.saveCurrentReportToArchive());
     if ($('btnTopPrint')) $('btnTopPrint').addEventListener('click', () => { setPage('report', { noScroll: true }); activateTab('tab-rpt-doc', $('reportTabs')); window.print(); });
     if ($('btnTopWord')) $('btnTopWord').addEventListener('click', async () => {
       if (!state.reportModel) renderReportViews();
@@ -1025,7 +1257,7 @@
     $('btnRun').addEventListener('click', () => {
       readDynamicVars();
       runAndRender();
-      if (window.innerWidth <= 900) scrollToTarget('recBanner');
+      if (window.innerWidth <= 960) scrollToTarget('recBanner');
     });
     $('btnResetOverride').addEventListener('click', () => { state.overrideTest = null; runAndRender(); });
     $('btnRefreshMeta').addEventListener('click', () => { renderReportViews(); showToast('Rapor ve sunum güncellendi'); });
@@ -1036,7 +1268,10 @@
     const applyTheme = theme => {
       const t = theme === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', t);
-      try { localStorage.setItem('kamgouz_theme', t); } catch {}
+      try {
+        localStorage.setItem('kamgouz-theme', t);
+        localStorage.removeItem('kamgouz_theme');
+      } catch {}
       if ($('btnTheme')) {
         $('btnTheme').textContent = t === 'dark' ? '↳ Açık Temaya (Kırık Beyaz) Geç' : '↳ Koyu Temaya (Koyu) Geç';
       }
@@ -1047,7 +1282,7 @@
       if (metaTheme) metaTheme.setAttribute('content', t === 'light' ? '#F4F4F0' : '#0A0C0E');
     };
     let savedTheme = 'dark';
-    try { savedTheme = localStorage.getItem('kamgouz_theme') || 'dark'; } catch {}
+    try { savedTheme = localStorage.getItem('kamgouz-theme') || localStorage.getItem('kamgouz_theme') || 'dark'; } catch {}
     applyTheme(savedTheme);
     const toggleTheme = () => {
       const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -1181,12 +1416,30 @@
     initOutputPalettes();
     initPalantirHome();
     initMobilePWA();
+    if (I.storage && typeof I.storage.init === 'function') {
+      I.storage.init();
+      window.addEventListener('kamgouz:storage-changed', ev => {
+        if (ev && ev.detail && ev.detail.reason === 'hydrate') {
+          if (I.chartsGallery && typeof I.chartsGallery.render === 'function' && state.page === 'charts') I.chartsGallery.render();
+          if (I.promptsGallery && typeof I.promptsGallery.render === 'function' && state.page === 'prompts') I.promptsGallery.render();
+          if (state.eduApi && typeof state.eduApi.rerender === 'function' && state.page === 'education') state.eduApi.rerender();
+        }
+      });
+    }
     if (I.chartsGallery && typeof I.chartsGallery.init === 'function') {
       I.chartsGallery.init();
     }
     if (I.promptsGallery && typeof I.promptsGallery.init === 'function') {
       I.promptsGallery.init();
     }
+    if (I.commandPalette && typeof I.commandPalette.init === 'function') {
+      I.commandPalette.init();
+    }
+    if (I.accountPanel && typeof I.accountPanel.init === 'function') {
+      I.accountPanel.init();
+    }
+    initDataPrepDrawer();
+    initTable1Builder();
     window.addEventListener('popstate', () => {
       try {
         const p = new URLSearchParams(window.location.search).get('page') || 'home';
@@ -1414,30 +1667,66 @@
     setDataset(s.title, s.headers, s.rows, s.suggestedVars);
   }
 
-  function setDataset(name, headers, rows, suggestedVars) {
+  function setDataset(name, headers, rows, suggestedVars, opts) {
+    opts = opts || {};
     state.datasetName = name;
-    state.headers = headers;
-    state.rows = rows;
-    state.profiles = profiler.profileDataset(headers, rows);
+    state.headers = headers.slice();
+    state.rows = dataPrep ? dataPrep.cloneRows(rows) : rows;
+    if (!opts.keepRaw) {
+      state.rawHeaders = headers.slice();
+      state.rawRows = dataPrep ? dataPrep.cloneRows(rows) : rows;
+      state.typeOverrides = {};
+      state.dataPrepOps = [];
+      state.customTables = [];
+      state.tableSeq = 1;
+    }
+    state.profiles = profiler.profileDataset(state.headers, state.rows);
+    if (dataPrep && state.typeOverrides) {
+      dataPrep.applyAllTypeOverrides(state.profiles, state.rows, state.typeOverrides);
+    }
     state.overrideTest = null;
-    state.reportQueue = [];
-    state.customCharts = [];
-    state.probSeq = 1;
-    state.chartSeq = 1;
-    state.slideIdx = 0;
-    $('dataChip').textContent = `${rows.length} satır × ${headers.length} sütun`;
+    if (!opts.keepQueue) {
+      state.reportQueue = [];
+      state.customCharts = [];
+      state.probSeq = 1;
+      state.chartSeq = 1;
+      state.slideIdx = 0;
+    }
+    $('dataChip').textContent = `${state.rows.length} satır × ${state.headers.length} sütun`;
     renderVarTypes();
+    renderDataPrepDrawer();
     state.vars = suggestedVars ? JSON.parse(JSON.stringify(suggestedVars)) : getAutoVars();
     renderDynamicVars();
     runAndRender();
     refreshCustomChartTargetSelect();
     renderCustomChartControls();
+    renderTable1Controls();
+    renderCustomTablesList();
     renderQueuePanel();
+    updateQueueBadge();
+  }
+
+  function refreshAfterDataPrep() {
+    state.profiles = profiler.profileDataset(state.headers, state.rows);
+    if (dataPrep) {
+      dataPrep.applyAllTypeOverrides(state.profiles, state.rows, state.typeOverrides);
+    }
+    state.overrideTest = null;
+    if ($('dataChip')) $('dataChip').textContent = `${state.rows.length} satır × ${state.headers.length} sütun`;
+    renderVarTypes();
+    renderDataPrepDrawer();
+    renderDynamicVars();
+    runAndRender();
+    refreshCustomChartTargetSelect();
+    renderCustomChartControls();
+    renderTable1Controls();
+    renderCustomTablesList();
     updateQueueBadge();
   }
 
   function renderVarTypes() {
     const el = $('varTypesList');
+    if (!el) return;
     el.innerHTML = state.profiles.map((p, idx) => `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);">
         <div style="min-width:0;"><div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(p.name)}">${esc(p.name)}</div>
@@ -1446,7 +1735,310 @@
           ${Object.entries(profiler.SCALE_LABELS).map(([k, lbl]) => `<option value="${k}" ${p.type === k ? 'selected' : ''}>${lbl}</option>`).join('')}
         </select>
       </div>`).join('');
-    el.querySelectorAll('.ptype-select').forEach(sel => sel.addEventListener('change', () => { state.profiles[Number(sel.dataset.pidx)].type = sel.value; state.overrideTest = null; runAndRender(); }));
+    el.querySelectorAll('.ptype-select').forEach(sel => sel.addEventListener('change', () => {
+      const p = state.profiles[Number(sel.dataset.pidx)];
+      if (!p) return;
+      state.typeOverrides[p.name] = sel.value;
+      if (dataPrep) {
+        dataPrep.applyTypeOverride(state.profiles, state.rows, p.name, sel.value);
+      } else {
+        p.type = sel.value;
+      }
+      state.overrideTest = null;
+      renderDataPrepDrawer();
+      renderDynamicVars();
+      runAndRender();
+      renderCustomChartControls();
+      renderTable1Controls();
+      showToast(`"${p.name}" türü güncellendi: ${profiler.SCALE_LABELS[sel.value] || sel.value}`);
+    }));
+  }
+
+  /* --------------------------------------------------------------------------
+   * Veri Hazırlama & Dönüşüm Çekmecesi (v6.0 Faz 2)
+   * ------------------------------------------------------------------------ */
+  function openDataPrepDrawer() {
+    closeDrawer();
+    closeAllMegaMenus();
+    renderDataPrepDrawer();
+    const dr = $('dataPrepDrawer'), bd = $('dataPrepBackdrop');
+    if (dr) { dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); }
+    if (bd) { bd.classList.add('open'); bd.setAttribute('aria-hidden', 'false'); }
+    if (I.customSelect && typeof I.customSelect.syncAll === 'function') I.customSelect.syncAll();
+  }
+  I.openDataPrepDrawer = openDataPrepDrawer;
+
+  function closeDataPrepDrawer() {
+    const dr = $('dataPrepDrawer'), bd = $('dataPrepBackdrop');
+    if (dr) { dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); }
+    if (bd) { bd.classList.remove('open'); bd.setAttribute('aria-hidden', 'true'); }
+  }
+  I.closeDataPrepDrawer = closeDataPrepDrawer;
+
+  function renderDataPrepDrawer() {
+    const status = $('prepDatasetStatus');
+    if (status) {
+      status.textContent = `${state.datasetName || '—'} · ${state.rows.length} satır × ${state.headers.length} sütun`;
+    }
+    const typesEl = $('prepTypesList');
+    if (typesEl) {
+      typesEl.innerHTML = state.profiles.map((p, idx) => {
+        const isNum = Boolean(p.isNumeric);
+        return `
+          <div class="prep-type-row">
+            <div class="prep-type-info">
+              <strong title="${esc(p.name)}">${esc(p.name)}</strong>
+              <span>n=${p.n}${p.missing ? ` · eksik=${p.missing}` : ''} · ${p.nUnique} tekil</span>
+            </div>
+            <div class="prep-type-controls">
+              <button type="button" class="prep-quick-toggle ${isNum ? 'is-num' : 'is-cat'}" data-prep-flip="${idx}" title="Sayısal / Kategorik geçişi">
+                ${isNum ? 'Sayısal' : 'Kategorik'}
+              </button>
+              <select class="ptype-select prep-type-sel" data-prep-pidx="${idx}" style="width:128px;padding:4px 6px;font-size:11px;">
+                ${Object.entries(profiler.SCALE_LABELS).map(([k, lbl]) => `<option value="${k}" ${p.type === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+              </select>
+            </div>
+          </div>`;
+      }).join('');
+
+      typesEl.querySelectorAll('[data-prep-flip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = state.profiles[Number(btn.dataset.prepFlip)];
+          if (!p) return;
+          const nextType = p.isNumeric ? 'nominal' : 'continuous';
+          state.typeOverrides[p.name] = nextType;
+          if (dataPrep) dataPrep.applyTypeOverride(state.profiles, state.rows, p.name, nextType);
+          else p.type = nextType;
+          state.dataPrepOps.push({ kind: 'type', summaryTR: `"${p.name}" → ${profiler.SCALE_LABELS[nextType] || nextType}` });
+          refreshAfterDataPrep();
+          showToast(`"${p.name}" → ${profiler.SCALE_LABELS[nextType] || nextType}`);
+        });
+      });
+      typesEl.querySelectorAll('.prep-type-sel').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const p = state.profiles[Number(sel.dataset.prepPidx)];
+          if (!p) return;
+          state.typeOverrides[p.name] = sel.value;
+          if (dataPrep) dataPrep.applyTypeOverride(state.profiles, state.rows, p.name, sel.value);
+          else p.type = sel.value;
+          state.dataPrepOps.push({ kind: 'type', summaryTR: `"${p.name}" → ${profiler.SCALE_LABELS[sel.value] || sel.value}` });
+          refreshAfterDataPrep();
+          showToast(`"${p.name}" → ${profiler.SCALE_LABELS[sel.value] || sel.value}`);
+        });
+      });
+    }
+
+    const missScope = $('prepMissingScope');
+    if (missScope) {
+      const prev = missScope.value;
+      missScope.innerHTML = `<option value="__ALL__">Tüm Değişkenler</option>` +
+        state.headers.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+      if (prev && Array.from(missScope.options).some(o => o.value === prev)) missScope.value = prev;
+    }
+    const fCol = $('prepFilterCol');
+    if (fCol) {
+      const prev = fCol.value;
+      fCol.innerHTML = state.headers.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+      if (prev && Array.from(fCol.options).some(o => o.value === prev)) fCol.value = prev;
+    }
+    const tCol = $('prepTransCol');
+    if (tCol) {
+      const prev = tCol.value;
+      const nums = getNumCols();
+      const pool = nums.length ? nums : state.headers;
+      tCol.innerHTML = pool.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+      if (prev && Array.from(tCol.options).some(o => o.value === prev)) tCol.value = prev;
+    }
+    const hist = $('prepHistoryList');
+    if (hist) {
+      hist.innerHTML = state.dataPrepOps.length
+        ? state.dataPrepOps.slice().reverse().map(op => `<li>${esc(op.summaryTR)}</li>`).join('')
+        : '<li>Henüz ön-işleme adımı uygulanmadı.</li>';
+    }
+    if (I.customSelect && typeof I.customSelect.syncAll === 'function') I.customSelect.syncAll();
+  }
+
+  function initDataPrepDrawer() {
+    if ($('btnCloseDataPrep')) $('btnCloseDataPrep').addEventListener('click', closeDataPrepDrawer);
+    if ($('dataPrepBackdrop')) $('dataPrepBackdrop').addEventListener('click', closeDataPrepDrawer);
+    if ($('btnPrepReset')) {
+      $('btnPrepReset').addEventListener('click', () => {
+        if (!state.rawRows.length) return;
+        state.headers = state.rawHeaders.slice();
+        state.rows = dataPrep ? dataPrep.cloneRows(state.rawRows) : state.rawRows.slice();
+        state.typeOverrides = {};
+        state.dataPrepOps = [];
+        refreshAfterDataPrep();
+        showToast('Orijinal veriye sıfırlandı');
+      });
+    }
+    if ($('btnPrepApplyMissing')) {
+      $('btnPrepApplyMissing').addEventListener('click', () => {
+        if (!dataPrep || !state.rows.length) return;
+        try {
+          const res = dataPrep.handleMissing(state.headers, state.rows, {
+            scope: $('prepMissingScope').value,
+            strategy: $('prepMissingStrategy').value
+          });
+          state.headers = res.headers;
+          state.rows = res.rows;
+          state.dataPrepOps.push({ kind: 'missing', summaryTR: res.summaryTR });
+          refreshAfterDataPrep();
+          showToast(res.summaryTR);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+    if ($('btnPrepApplyFilter')) {
+      $('btnPrepApplyFilter').addEventListener('click', () => {
+        if (!dataPrep || !state.rows.length) return;
+        try {
+          const res = dataPrep.filterRows(state.headers, state.rows, {
+            col: $('prepFilterCol').value,
+            op: $('prepFilterOp').value,
+            value: $('prepFilterVal').value
+          });
+          state.headers = res.headers;
+          state.rows = res.rows;
+          state.dataPrepOps.push({ kind: 'filter', summaryTR: res.summaryTR });
+          refreshAfterDataPrep();
+          showToast(res.summaryTR);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+    if ($('btnPrepApplyTrans')) {
+      $('btnPrepApplyTrans').addEventListener('click', () => {
+        if (!dataPrep || !state.rows.length) return;
+        try {
+          const res = dataPrep.transformColumn(state.headers, state.rows, {
+            col: $('prepTransCol').value,
+            fn: $('prepTransFn').value,
+            mode: $('prepTransMode').value
+          });
+          state.headers = res.headers;
+          state.rows = res.rows;
+          state.dataPrepOps.push({ kind: 'transform', summaryTR: res.summaryTR });
+          refreshAfterDataPrep();
+          showToast(res.summaryTR);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+   * Özel Akademik Özet Tablo Kurucu — APA Tablo 1 (v6.0 Faz 2)
+   * ------------------------------------------------------------------------ */
+  function readTable1Options() {
+    const grp = $('t1GroupCol') ? $('t1GroupCol').value : '';
+    const cols = Array.from(document.querySelectorAll('.var-check[data-prefix="t1col"]:checked')).map(c => c.value);
+    return {
+      rows: state.rows,
+      profiles: state.profiles,
+      headers: state.headers,
+      groupCol: grp,
+      selectedCols: cols,
+      numericFormat: $('t1NumFormat') ? $('t1NumFormat').value : 'auto',
+      includeP: $('t1IncludeP') ? $('t1IncludeP').checked : true,
+      alpha: state.alpha,
+      title: $('t1Title') ? $('t1Title').value : ''
+    };
+  }
+
+  function renderTable1Controls() {
+    const gSel = $('t1GroupCol');
+    const vBox = $('t1VarsBox');
+    if (!gSel || !vBox || !state.profiles.length) return;
+    const prevGrp = gSel.value;
+    const cats = getCatCols();
+    const grpOpts = ['(Grupsuz — Genel Özet)'].concat(cats);
+    gSel.innerHTML = grpOpts.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if (prevGrp && Array.from(gSel.options).some(o => o.value === prevGrp)) gSel.value = prevGrp;
+    else if (cats[0]) gSel.value = cats[0];
+
+    const prevChecked = new Set(Array.from(document.querySelectorAll('.var-check[data-prefix="t1col"]:checked')).map(c => c.value));
+    const usable = state.profiles.filter(p => !p.isIdLike).map(p => p.name);
+    const defaultSel = prevChecked.size
+      ? usable.filter(n => prevChecked.has(n))
+      : usable.filter(n => n !== gSel.value).slice(0, 6);
+    vBox.innerHTML = checkList(usable, defaultSel, 't1col');
+    vBox.querySelectorAll('input').forEach(inp => inp.addEventListener('change', previewTable1));
+    if (I.customSelect && typeof I.customSelect.syncAll === 'function') I.customSelect.syncAll();
+    previewTable1();
+  }
+
+  function previewTable1() {
+    const box = $('t1Preview');
+    if (!box || !tableBuilder || !state.rows.length) return;
+    try {
+      const tbl = tableBuilder.buildApaTable1(readTable1Options());
+      state._lastTable1 = tbl;
+      box.innerHTML = tableBuilder.renderApaTableHTML(tbl);
+    } catch (err) {
+      state._lastTable1 = null;
+      box.innerHTML = `<div style="padding:18px;color:var(--danger);font-size:12.5px;">${esc(err.message)}</div>`;
+    }
+  }
+
+  function renderCustomTablesList() {
+    const list = $('customTablesList');
+    if (!list) return;
+    if (!state.customTables.length) {
+      list.innerHTML = `<div style="font-size:12px;color:var(--text-soft);">Henüz rapora APA Tablo 1 eklenmedi. Yukarıdaki ayarlarla önizleyip ekleyebilirsiniz.</div>`;
+      return;
+    }
+    list.innerHTML = state.customTables.map((t, idx) => `
+      <div class="queue-item" style="border-left-color:var(--accent-amber);padding:8px 11px;">
+        <div class="queue-item-head">
+          <span class="badge badge-primary">APA TABLO 1</span>
+          <strong style="flex:1;font-size:12.5px;">${esc(t.title)}</strong>
+          <button type="button" class="btn btn-sm btn-ct-del" data-tidx="${idx}">Sil</button>
+        </div>
+      </div>`).join('');
+    list.querySelectorAll('.btn-ct-del').forEach(b => {
+      b.addEventListener('click', () => {
+        state.customTables.splice(Number(b.dataset.tidx), 1);
+        renderCustomTablesList();
+        renderReportViews();
+      });
+    });
+  }
+
+  function initTable1Builder() {
+    if ($('t1GroupCol')) $('t1GroupCol').addEventListener('change', previewTable1);
+    if ($('t1NumFormat')) $('t1NumFormat').addEventListener('change', previewTable1);
+    if ($('t1IncludeP')) $('t1IncludeP').addEventListener('change', previewTable1);
+    if ($('t1Title')) $('t1Title').addEventListener('input', previewTable1);
+    if ($('btnAddTable1ToReport')) {
+      $('btnAddTable1ToReport').addEventListener('click', () => {
+        if (!tableBuilder || !state.rows.length) return;
+        try {
+          const tbl = tableBuilder.buildApaTable1(readTable1Options());
+          tbl.id = `tbl1_${state.tableSeq++}`;
+          state.customTables.push(tbl);
+          renderCustomTablesList();
+          renderReportViews();
+          showToast('APA Tablo 1 rapora eklendi');
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+    if ($('btnCopyTable1Tsv')) {
+      $('btnCopyTable1Tsv').addEventListener('click', () => {
+        if (!tableBuilder) return;
+        try {
+          const tbl = state._lastTable1 || tableBuilder.buildApaTable1(readTable1Options());
+          copyText(tableBuilder.tableToTSV(tbl), $('btnCopyTable1Tsv'), 'TSV Kopyala');
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
   }
 
   function getNumCols() { return state.profiles.filter(p => p.isNumeric && !p.isIdLike).map(p => p.name); }
@@ -1571,7 +2163,9 @@
       rows: state.rows,
       profiles: state.profiles,
       problems,
-      customCharts: state.customCharts
+      customCharts: state.customCharts,
+      customTables: state.customTables,
+      dataPrepOps: state.dataPrepOps
     }, getMeta());
 
     state.reportModel = uModel;
@@ -1618,7 +2212,11 @@
 
   function renderOfficialTables(uModel) {
     const tbl = t => t ? `<div style="margin-bottom:13px;"><div style="font-size:12.5px;font-weight:700;margin-bottom:4px;color:var(--primary-ink);">${esc(t.title)}</div><div class="table-wrap"><table><thead><tr>${t.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr class="${r.highlight ? 'sig-row' : ''}">${r.cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>` : '';
-    let h = tbl(uModel.dictTable) + tbl(uModel.numSummaryTable) + tbl(uModel.planTable);
+    let h = tbl(uModel.dictTable) + tbl(uModel.numSummaryTable);
+    (uModel.customTables || []).forEach(ct => {
+      h += tableBuilder ? tableBuilder.renderApaTableHTML(ct) : tbl(ct);
+    });
+    h += tbl(uModel.planTable);
     uModel.problems.forEach(p => {
       h += `<h4 style="margin:14px 0 6px 0;color:var(--primary-ink);">4.${p.number}. ${esc(p.title)}</h4>`;
       p.assumptionTables.forEach(t => { h += tbl(t); });

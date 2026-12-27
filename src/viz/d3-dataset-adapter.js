@@ -540,11 +540,86 @@
     return { labels: useCols, values };
   }
 
-  function resolveBinding(item, overrideSampleKey) {
-    const sampleKey = pickDefaultSampleKey(item, overrideSampleKey);
-    const prof = profileSample(sampleKey) || profileSample('penguins');
-    const preset = PRESETS[item.id];
-    const { xCol, yCol, gCol, sizeCol, cols, c1, c2, c3 } = resolveCols(prof, item, preset);
+  function getActiveDataset() {
+    if (typeof globalThis !== 'undefined' && globalThis.IAYB && typeof globalThis.IAYB.getActiveDataset === 'function') {
+      const a = globalThis.IAYB.getActiveDataset();
+      if (a && Array.isArray(a.rows) && a.rows.length > 0) return a;
+    }
+    return null;
+  }
+
+  function profileActiveDataset() {
+    const active = getActiveDataset();
+    if (!active) return null;
+    const headers = Array.isArray(active.headers) && active.headers.length
+      ? active.headers
+      : Object.keys(active.rows[0] || {});
+    const numericCols = [];
+    const catCols = [];
+    const profMap = new Map();
+    if (Array.isArray(active.profiles)) {
+      active.profiles.forEach(p => profMap.set(p.name, p));
+    }
+    headers.forEach(h => {
+      const mp = profMap.get(h);
+      if (mp && typeof mp.isNumeric === 'boolean') {
+        if (mp.isNumeric) numericCols.push(h);
+        else catCols.push(h);
+        return;
+      }
+      let numOk = 0, nonEmpty = 0;
+      const uniq = new Set();
+      for (let i = 0; i < active.rows.length; i++) {
+        const raw = active.rows[i][h];
+        if (raw === null || raw === undefined || raw === '') continue;
+        nonEmpty++;
+        uniq.add(String(raw));
+        if (Number.isFinite(toNum(raw))) numOk++;
+      }
+      if (nonEmpty > 0 && numOk / nonEmpty >= 0.85 && uniq.size > 4) {
+        numericCols.push(h);
+      } else {
+        catCols.push(h);
+      }
+    });
+    return {
+      key: '__ACTIVE__',
+      isActive: true,
+      title: active.title || 'Aktif Yüklenen Verim',
+      shortTitle: String(active.title || 'Aktif Veri').replace(/\s*\([^)]*\)\s*$/, ''),
+      n: active.rows.length,
+      headers,
+      rows: active.rows,
+      numericCols,
+      catCols
+    };
+  }
+
+  function resolveBinding(item, overrideSampleKey, colOverrides) {
+    let prof = null;
+    let sampleKey = null;
+    if (overrideSampleKey === '__ACTIVE__') {
+      prof = profileActiveDataset();
+      sampleKey = '__ACTIVE__';
+    }
+    if (!prof) {
+      sampleKey = pickDefaultSampleKey(item, overrideSampleKey === '__ACTIVE__' ? null : overrideSampleKey);
+      prof = profileSample(sampleKey) || profileSample('penguins');
+    }
+    const preset = sampleKey === '__ACTIVE__' ? null : PRESETS[item.id];
+    const resolved = resolveCols(prof, item, preset);
+    let { xCol, yCol, gCol, sizeCol, cols, c1, c2, c3 } = resolved;
+    if (colOverrides && typeof colOverrides === 'object') {
+      if (colOverrides.x && prof.headers.includes(colOverrides.x)) xCol = colOverrides.x;
+      if (colOverrides.y && prof.headers.includes(colOverrides.y)) yCol = colOverrides.y;
+      if (colOverrides.g && prof.headers.includes(colOverrides.g)) {
+        gCol = colOverrides.g;
+        c1 = colOverrides.g;
+      }
+      if (colOverrides.x && prof.headers.includes(colOverrides.x) && prof.catCols.includes(colOverrides.x)) {
+        c2 = colOverrides.x;
+      }
+    }
 
     // Nokta verisi (Scatter / Bubble / SPLOM / Beeswarm)
     const points = [];
@@ -615,9 +690,13 @@
 
     return {
       sampleKey: prof.key,
+      isActive: Boolean(prof.isActive),
       sampleTitle: prof.title,
       shortTitle: prof.shortTitle,
       n: prof.n,
+      headers: prof.headers,
+      numericCols: prof.numericCols,
+      catCols: prof.catCols,
       subtitle: `${prof.title} (n = ${prof.n}) — ${colsSummary}`,
       colsSummary,
       xCol,
@@ -647,16 +726,26 @@
     const samples = getSamples();
     const keys = Object.keys(samples);
     const k = item.kind;
+    let list;
     if (k === 'choropleth' || k === 'spike-map' || k === 'cartogram') {
-      return ['usarrests', 'penguins', 'titanic', 'salaries'].filter(x => samples[x]).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+      list = ['usarrests', 'penguins', 'titanic', 'salaries'].filter(x => samples[x]).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+    } else if (k === 'splom' || k === 'radar' || k === 'chord' || k === 'force' || k === 'edge-bundling' || k === 'arc') {
+      list = keys.filter(x => (profileSample(x)?.numericCols.length || 0) >= 3).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+    } else if (k === 'treemap' || k === 'sunburst' || k === 'icicle' || k === 'circle-pack' || k === 'indented-tree' || k === 'sankey' || k === 'marimekko') {
+      list = keys.filter(x => (profileSample(x)?.catCols.length || 0) >= 2).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+    } else {
+      list = keys.map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
     }
-    if (k === 'splom' || k === 'radar' || k === 'chord' || k === 'force' || k === 'edge-bundling' || k === 'arc') {
-      return keys.filter(x => (profileSample(x)?.numericCols.length || 0) >= 3).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+    const active = getActiveDataset();
+    if (active) {
+      list.unshift({
+        key: '__ACTIVE__',
+        title: `Aktif Yüklenen Verim (${active.title})`,
+        n: active.rows.length,
+        isActive: true
+      });
     }
-    if (k === 'treemap' || k === 'sunburst' || k === 'icicle' || k === 'circle-pack' || k === 'indented-tree' || k === 'sankey' || k === 'marimekko') {
-      return keys.filter(x => (profileSample(x)?.catCols.length || 0) >= 2).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
-    }
-    return keys.map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+    return list;
   }
 
   function generateRealChartCode(item, b) {

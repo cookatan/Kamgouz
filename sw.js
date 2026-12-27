@@ -5,7 +5,7 @@
  * önbelleğe alarak çevrimdışı çalışma sağlar. Network-first stratejisiyle
  * çevrimiçi iken güncel dosyaları alır, çevrimdışı iken önbellekten sunar.
  * ============================================================================ */
-const CACHE_NAME = 'kamgouz-pwa-v5.0';
+const CACHE_NAME = 'kamgouz-pwa-v6.4';
 
 const CORE_ASSETS = [
   './',
@@ -33,8 +33,10 @@ const CORE_ASSETS = [
   './src/core/multivariate.js',
   './src/io/parser.js',
   './src/io/sample-datasets.js',
+  './src/io/storage-manager.js',
   './src/viz/d3-dataset-adapter.js',
   './src/engine/profiler.js',
+  './src/engine/data-prep.js',
   './src/engine/decision-tree.js',
   './src/engine/interpreter.js',
   './src/engine/r-codegen.js',
@@ -45,12 +47,15 @@ const CORE_ASSETS = [
   './src/viz/d3-gallery-renderers.js',
   './src/viz/prismind-prompts-data.js',
   './src/report/pptx-exporter.js',
+  './src/report/table-builder.js',
   './src/report/report-builder.js',
   './src/report/slides-builder.js',
   './src/ui/custom-select.js',
   './src/ui/education.js',
   './src/ui/charts-gallery.js',
   './src/ui/prompts-gallery.js',
+  './src/ui/command-palette.js',
+  './src/ui/account-panel.js',
   './src/ui/app.js'
 ];
 

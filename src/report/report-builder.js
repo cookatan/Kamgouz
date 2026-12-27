@@ -614,6 +614,8 @@
       dictTable,
       numSummaryTable,
       catSummaryTable,
+      customTables: Array.isArray(bundle.customTables) ? bundle.customTables : [],
+      dataPrepOps: Array.isArray(bundle.dataPrepOps) ? bundle.dataPrepOps : [],
       edaCharts,
       planTable,
       problems,
@@ -652,6 +654,27 @@
         <thead><tr>${tbl.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
         <tbody>${tbl.rows.map(r => `<tr class="${r.highlight ? 'rpt-hi' : ''}">${r.cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
       </table>
+    </div>`;
+  }
+
+  function renderApaTableInline(tbl) {
+    if (!tbl) return '';
+    const head = (tbl.headers || []).map((h, i) => `<th class="${i === 0 ? 'apa-left' : 'apa-num'}">${esc(h)}</th>`).join('');
+    const body = (tbl.rows || []).map(r => {
+      const cls = [
+        r.isCategoryHeader ? 'apa-cat-head' : '',
+        r.isSubRow ? 'apa-subrow' : '',
+        r.highlight ? 'apa-sig' : ''
+      ].filter(Boolean).join(' ');
+      return `<tr class="${cls}">${(r.cells || []).map((c, i) => `<td class="${i === 0 ? 'apa-left' : 'apa-num'}">${esc(c)}</td>`).join('')}</tr>`;
+    }).join('');
+    return `<div class="apa-table-block">
+      <div class="apa-table-title">${esc(tbl.title)}</div>
+      <table class="apa-table rpt-table">
+        <thead><tr>${head}</tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+      ${tbl.footnote ? `<div class="apa-table-note"><em>Not.</em> ${esc(tbl.footnote)}</div>` : ''}
     </div>`;
   }
 
@@ -726,9 +749,11 @@
       <section class="rpt-sec" id="sec-2">
         <h2>2. Veri İnceleme</h2>
         <p class="rpt-justify">İncelenen <strong>${esc(uModel.datasetName)}</strong> veri setinde toplam <strong>${uModel.rowCount}</strong> gözlem ve <strong>${uModel.colCount}</strong> değişken yer almaktadır. Değişkenlerin ölçme düzeyleri, eksik değer durumları ve genel dağılım istatistikleri aşağıda sunulmuştur.</p>
+        ${(uModel.dataPrepOps && uModel.dataPrepOps.length) ? `<p class="rpt-justify"><strong>Veri Ön-İşleme Adımları:</strong> ${uModel.dataPrepOps.map(op => esc(op.summaryTR || op)).join(' · ')}</p>` : ''}
         ${renderHtmlTable(uModel.dictTable)}
         ${uModel.numSummaryTable ? renderHtmlTable(uModel.numSummaryTable) : ''}
         ${uModel.catSummaryTable ? renderHtmlTable(uModel.catSummaryTable) : ''}
+        ${(uModel.customTables || []).map(ct => renderApaTableInline(ct)).join('')}
         ${uModel.edaCharts.length ? `<div class="rpt-subhead">Veri İnceleme Grafikleri</div>${renderFigGrid(uModel.edaCharts, imgMap)}` : ''}
       </section>
 
@@ -784,6 +809,17 @@
     .rpt-table th,.rpt-table td{border:1px solid ${p.border};padding:5px 7px;text-align:left;}
     .rpt-table th{background:${p.primary};font-weight:700;color:#fff;}
     .rpt-table tr.rpt-hi td{background:${p.hiBg};color:${p.hiText};font-weight:600;}
+    .apa-table-block{margin:14px 0;}
+    .apa-table-title{font-family:-apple-system,Arial,sans-serif;font-size:12px;font-weight:700;color:${p.dark};margin-bottom:5px;}
+    table.apa-table{width:100%;border-collapse:collapse;border-top:2px solid ${p.dark};border-bottom:2px solid ${p.dark};font-family:-apple-system,Arial,sans-serif;font-size:11.5px;}
+    table.apa-table th,table.apa-table td{border:none;padding:5px 8px;background:transparent;color:${p.dark};}
+    table.apa-table thead th{border-bottom:1px solid ${p.dark};background:transparent;color:${p.dark};font-weight:700;}
+    table.apa-table .apa-left{text-align:left;}
+    table.apa-table .apa-num{text-align:right;white-space:nowrap;}
+    table.apa-table tr.apa-cat-head td{font-weight:700;padding-top:8px;}
+    table.apa-table tr.apa-subrow td.apa-left{padding-left:20px;color:#334155;}
+    table.apa-table tr.apa-sig td:last-child{font-weight:700;color:${p.primary};}
+    .apa-table-note{font-family:-apple-system,Arial,sans-serif;font-size:10.5px;color:#475569;margin-top:4px;line-height:1.4;}
     .rpt-fig-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0;}
     .rpt-fig-grid.rpt-fig-single{grid-template-columns:1fr;max-width:560px;margin:8px auto;}
     .rpt-fig{margin:0;border:1px solid ${p.border};padding:8px;border-radius:4px;background:#fff;page-break-inside:avoid;}
@@ -830,6 +866,13 @@
   table.rpt-table{width:100%;border-collapse:collapse;font-size:9pt;margin:5pt 0;}
   table.rpt-table th, table.rpt-table td{border:0.75pt solid ${pal.border};padding:3.5pt 5pt;}
   table.rpt-table th{background:${pal.primary};color:#fff;font-weight:bold;}
+  table.apa-table{border-top:1.5pt solid ${pal.dark};border-bottom:1.5pt solid ${pal.dark};border-left:none;border-right:none;}
+  table.apa-table th, table.apa-table td{border:none;background:transparent;color:${pal.dark};}
+  table.apa-table thead th{border-bottom:0.75pt solid ${pal.dark};font-weight:bold;color:${pal.dark};background:transparent;}
+  table.apa-table .apa-num{text-align:right;}
+  table.apa-table tr.apa-cat-head td{font-weight:bold;}
+  table.apa-table tr.apa-subrow td.apa-left{padding-left:14pt;}
+  .apa-table-note{font-size:8.5pt;color:#475569;margin-top:3pt;}
   tr.rpt-hi td{background:${pal.hiBg};color:${pal.hiText};font-weight:bold;}
   .rpt-finding,.rpt-conclusion{background:${pal.softBg};border-left:4pt solid ${pal.primary};padding:6pt 9pt;margin:6pt 0;}
   .rpt-badge{font-weight:bold;color:${pal.primary};font-size:9pt;}
@@ -851,6 +894,11 @@
       'summary(veri)',
       ''
     ];
+    if ((uModel.customTables || []).length) {
+      parts.push('# --- Özel APA Tablo 1 ---');
+      uModel.customTables.forEach(ct => { if (ct.rCode) parts.push(ct.rCode); });
+      parts.push('');
+    }
     if (uModel.edaCharts.length) {
       parts.push('# --- Veri İnceleme Grafikleri ---');
       uModel.edaCharts.forEach(f => { if (f.rCode) parts.push(`# Şekil ${f.figNumber}: ${f.title}\n${f.rCode}`); });
@@ -877,6 +925,11 @@
       'print(veri.describe(include="all"))',
       ''
     ];
+    if ((uModel.customTables || []).length) {
+      parts.push('# --- Özel APA Tablo 1 ---');
+      uModel.customTables.forEach(ct => { if (ct.pyCode) parts.push(ct.pyCode); });
+      parts.push('');
+    }
     if (uModel.edaCharts.length) {
       parts.push('# --- Veri İnceleme Grafikleri ---');
       uModel.edaCharts.forEach(f => { if (f.pyCode) parts.push(`# Şekil ${f.figNumber}: ${f.title}\n${f.pyCode}`); });
@@ -935,6 +988,7 @@ Veri seti: **${uModel.datasetName}** ($N = ${uModel.rowCount}$ gözlem, ${uModel
 \`\`\`{r}
 # veri <- read.csv("veri.csv")
 summary(veri)
+${(uModel.customTables || []).filter(ct => ct.rCode).map(ct => ct.rCode).join('\n')}
 ${uModel.edaCharts.filter(f => f.rCode).map(f => f.rCode).join('\n')}
 \`\`\`
 
@@ -961,10 +1015,12 @@ ${uModel.meta.notes ? `\n> **Ek Değerlendirme:** ${uModel.meta.notes}\n` : ''}
       blocks.push(t.title);
       blocks.push(t.headers.join('\t'));
       t.rows.forEach(r => blocks.push(r.cells.join('\t')));
+      if (t.footnote) blocks.push(`Not. ${t.footnote}`);
       blocks.push('');
     };
     dump(uModel.dictTable);
     dump(uModel.numSummaryTable);
+    (uModel.customTables || []).forEach(dump);
     dump(uModel.planTable);
     uModel.problems.forEach(p => {
       blocks.push(`=== PROBLEM ${p.number}: ${p.title} ===`);
