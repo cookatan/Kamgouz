@@ -8,7 +8,7 @@
 ## 1. Ajan Devam Protokolü
 - **Kullanıcı *"çalışmamız nerede kaldı?"* dediğinde:**
   1. Aşağıdaki `[x]` / `[ ]` durum listesini okuyarak tamamlananları ve sıradaki ilk `[ ]` fazını özetle.
-  2. Faz 4'teki bekleyen **34 görsel üretim** durumunu da hatırlat ve bunları üretip üretmeyeceğini sor (görsel kotası müsaitse).
+  2. Faz 4'teki bekleyen **21 görsel üretim** durumunu da hatırlat ve bunları üretip üretmeyeceğini sor (görsel kotası müsaitse).
 - **Kullanıcı *"şuradan / Faz X'ten devam et"* dediğinde:**
   1. İlgili fazın tüm maddelerini uygula.
   2. `python3 build_portable_html.py` ile `dist/Kamgouz-Mobil-TekDosya.html` dosyasını yeniden derle; `sw.js` (`CACHE_NAME`) ve `index.html` (`?v=...`) sürümünü artır.
