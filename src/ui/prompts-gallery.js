@@ -19,6 +19,7 @@
   let activeCat = 'ALL';
   let searchQuery = '';
   let lightboxId = null;
+  let pendingLightboxId = null;
 
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -48,7 +49,7 @@
     const cardsHtml = list.map(item => `
       <article class="pm-card">
         <div class="pm-thumb" data-pm-zoom="${esc(item.id)}" role="button" tabindex="0" aria-label="${esc(item.code)} görselini büyüt">
-          <img src="${esc(item.image)}?v=5.0" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
+          <img src="${esc(item.image)}?v=6.0" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
           <span class="pm-thumb-code">${esc(item.code)}</span>
           <span class="pm-thumb-fmt">${esc(item.format)}</span>
         </div>
@@ -210,7 +211,7 @@
       lb.querySelector('#pm-lb-code').textContent = `${item.code} (${item.format})`;
       lb.querySelector('#pm-lb-cat').textContent = item.catLabel;
       const img = lb.querySelector('#pm-lb-img');
-      img.src = `${item.image}?v=5.0`;
+      img.src = `${item.image}?v=6.0`;
       img.alt = `${item.code} — ${item.desc}`;
       lb.querySelector('#pm-lb-desc').textContent = item.desc;
       lb.querySelector('#pm-lb-prompt').textContent = item.prompt;
@@ -252,11 +253,24 @@
         setTimeout(() => { btn.classList.remove('pm-done'); btn.textContent = "Prompt'u Kopyala"; }, 1400);
       });
     }
+
+    if (pendingLightboxId) {
+      const targetId = pendingLightboxId;
+      pendingLightboxId = null;
+      openLightbox(targetId);
+    }
+  }
+
+  function openPrompt(id) {
+    activeCat = 'ALL';
+    searchQuery = '';
+    pendingLightboxId = id;
+    render();
   }
 
   function init() {
     render();
   }
 
-  return { init, render };
+  return { init, render, openPrompt };
 });

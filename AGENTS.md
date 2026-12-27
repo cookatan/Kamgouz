@@ -42,10 +42,10 @@
 ## 4. Sıradaki Çalışma Planı (`v6.0` Yol Haritası)
 
 ### Faz 1 — Arayüz Bütünlüğü, Akıcılık ve Genel Arama (`Cmd/Ctrl + K`)
-- [ ] **Tema anahtarı tutarlılığı:** `index.html` (`kamgouz-theme`) ve `src/ui/app.js` (`kamgouz_theme`) `localStorage` anahtarını eşitle (sayfa yenilemede tema kırpışmasını sıfırla).
-- [ ] **Mobil alt çubuk eşiği:** `styles/main.css` içindeki mobil alt sekme barı (`#mobileTabbar`) geçiş sınırını `900px`/`960px` yerine `680px` yap (yarım ekran masaüstü pencerelerinde üst menü korunsun).
-- [ ] **Analiz & Raporlama iç ekran cilası:** `Analiz` ve `Raporlama` sekme/form/kart stillerini `Ana Sayfa` ve `Grafikler` editoryal diliyle birleştir + sayfalara `140ms` yumuşak geçiş animasyonu ekle.
-- [ ] **Genel Komut & Arama Paleti (`#btnTopSearch` + `Ctrl/Cmd + K`):** 8 Eğitim Modülü, 31 İstatistik Testi, 174 D3 Grafiği ve 50 Görsel Promptu tek pencereden arayıp doğrudan açan hızlı arama modalı kur.
+- [x] **Tema anahtarı tutarlılığı:** `index.html` (`kamgouz-theme`) ve `src/ui/app.js` (`kamgouz_theme`) `localStorage` anahtarını eşitle (sayfa yenilemede tema kırpışmasını sıfırla).
+- [x] **Mobil alt çubuk eşiği:** `styles/main.css` içindeki mobil alt sekme barı (`#mobileTabbar`) geçiş sınırını `900px`/`960px` yerine `680px` yap (yarım ekran masaüstü pencerelerinde üst menü korunsun).
+- [x] **Analiz & Raporlama iç ekran cilası:** `Analiz` ve `Raporlama` sekme/form/kart stillerini `Ana Sayfa` ve `Grafikler` editoryal diliyle birleştir + sayfalara `140ms` yumuşak geçiş animasyonu ekle.
+- [x] **Genel Komut & Arama Paleti (`#btnTopSearch` + `Ctrl/Cmd + K`):** 8 Eğitim Modülü, 31 İstatistik Testi, 174 D3 Grafiği ve 50 Görsel Promptu tek pencereden arayıp doğrudan açan hızlı arama modalı kur.
 
 ### Faz 2 — Veri Ön-İşleme, APA Tablo 1 ve Kullanıcı Verisiyle 174 D3 Grafiği
 - [ ] **Veri Hazırlama Çekmecesi (`src/engine/data-prep.js`):** Değişken tipini elle değiştirme (`Sayısal ↔ Kategorik`), eksik veri (`NA`) satır silme veya medyan/ortalama ile doldurma, satır filtreleme ve `log10` / `ln` / `sqrt` / `Z-skoru` dönüşümleri.

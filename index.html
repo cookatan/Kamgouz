@@ -13,7 +13,9 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('kamgouz-theme') || 'dark';
+        var t = localStorage.getItem('kamgouz-theme') || localStorage.getItem('kamgouz_theme') || 'dark';
+        if (t !== 'light' && t !== 'dark') t = 'dark';
+        localStorage.setItem('kamgouz-theme', t);
         document.documentElement.setAttribute('data-theme', t);
         var m = document.getElementById('metaThemeColor');
         if (m) m.setAttribute('content', t === 'light' ? '#F4F4F0' : '#0A0C0E');
@@ -29,7 +31,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles/main.css?v=5.0" />
+  <link rel="stylesheet" href="styles/main.css?v=6.0" />
 </head>
 <body>
   <!-- Yapışkan Siyah Üst Bar (En Üstte Sıfır) -->
@@ -123,7 +125,7 @@
             <line x1="15.7" y1="4.3" x2="14.3" y2="5.7" /><line x1="5.7" y1="14.3" x2="4.3" y2="15.7" />
           </svg>
         </button>
-        <button type="button" class="joined-btn" id="btnTopSearch" aria-label="Grafik veya modül ara" title="Hızlı Arama">
+        <button type="button" class="joined-btn" id="btnTopSearch" aria-label="Hızlı arama ve komut paletini aç (Ctrl+K)" title="Hızlı Arama (Ctrl+K / ⌘K)">
           <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <circle cx="9" cy="9" r="5.5" />
             <line x1="13.2" y1="13.2" x2="17" y2="17" />
@@ -164,6 +166,7 @@
         </div>
         <div class="drawer-section-title" style="margin-top:28px;">HIZLI ARAÇLAR</div>
         <div class="drawer-list">
+          <button type="button" class="drawer-item" id="btnDrawerSearch">↳ Hızlı Arama Paleti (Ctrl+K)</button>
           <button type="button" class="drawer-item" id="btnDrawerPaste">↳ Tablo / Metin Verisi Yapıştır</button>
           <button type="button" class="drawer-item" id="btnDrawerAtlas">↳ Karar Şeması Atlası</button>
           <button type="button" class="drawer-item" id="btnDrawerInstall">↳ Telefona Uygulama Olarak Kur</button>
@@ -435,7 +438,7 @@
       </div>
       <div class="p-container p-footer-bottom">
         <span>© Kamgouz · Çevrimdışı İstatistik Analiz Platformu</span>
-        <span>v4.0 · 60-30-10 Koyu Lacivert &amp; Kırık Beyaz Mimari</span>
+        <span>v6.0 · 60-30-10 Koyu &amp; Kırık Beyaz Editoryal Mimari</span>
       </div>
     </footer>
   </section>
@@ -468,12 +471,19 @@
        SAYFA 3: ANALİZ SAYFASI
        ======================================================================== -->
   <section class="page-view" id="page-analysis">
-    <div class="p-container" style="padding-top:16px;">
+    <div class="p-container ws-top">
       <div class="subworkspace-bar" role="tablist" aria-label="Araçlar Alt Çalışma Alanı">
         <button type="button" class="subws-btn" data-goto-page="report">Raporlama</button>
         <button type="button" class="subws-btn" data-goto-page="charts">Grafikler (174 D3)</button>
         <button type="button" class="subws-btn" data-goto-page="prompts">Promptlar (50 /kod)</button>
         <button type="button" class="subws-btn active" data-goto-page="analysis">Veri &amp; Test Analizi</button>
+      </div>
+      <div class="ws-head">
+        <div>
+          <div class="k-eyebrow">ARAÇLAR / İSTATİSTİKSEL ANALİZ</div>
+          <h2 class="k-h2">Veri &amp; Varsayım Motoru (31 Test)</h2>
+          <p class="k-muted">Verinizi yükleyin veya 21 hazır setten birini seçin; normallik, varyans homojenliği ve karar şeması anında hesaplansın.</p>
+        </div>
       </div>
     </div>
     <main class="app-shell">
@@ -654,12 +664,19 @@
        SAYFA 4: ARAÇLAR -> RAPORLAMA VE SUNUM ARACI
        ======================================================================== -->
   <section class="page-view" id="page-report">
-    <div class="p-container" style="padding-top:16px;">
+    <div class="p-container ws-top">
       <div class="subworkspace-bar" role="tablist" aria-label="Araçlar Alt Çalışma Alanı">
         <button type="button" class="subws-btn active" data-goto-page="report">Raporlama</button>
         <button type="button" class="subws-btn" data-goto-page="charts">Grafikler (174 D3)</button>
         <button type="button" class="subws-btn" data-goto-page="prompts">Promptlar (50 /kod)</button>
         <button type="button" class="subws-btn" data-goto-page="analysis">Veri &amp; Test Analizi</button>
+      </div>
+      <div class="ws-head">
+        <div>
+          <div class="k-eyebrow">ARAÇLAR / AKADEMİK RAPOR &amp; SUNUM</div>
+          <h2 class="k-h2">Birleşik Raporlama, Sunum &amp; Kod Çıktısı</h2>
+          <p class="k-muted">Çoklu test kuyruğunuzu ve özel grafiklerinizi tek A4 akademik rapor, 16:9 PowerPoint sunumu ve R / Python betiğinde birleştirin.</p>
+        </div>
       </div>
     </div>
     <div class="report-shell">
@@ -910,31 +927,56 @@
     </div>
   </div>
 
-  <script src="src/core/distributions.js?v=5.0"></script>
-  <script src="src/core/descriptive.js?v=5.0"></script>
-  <script src="src/core/assumptions.js?v=5.0"></script>
-  <script src="src/core/tests.js?v=5.0"></script>
-  <script src="src/core/multivariate.js?v=5.0"></script>
-  <script src="src/io/parser.js?v=5.0"></script>
-  <script src="src/io/sample-datasets.js?v=5.0"></script>
-  <script src="src/viz/d3-dataset-adapter.js?v=5.0"></script>
-  <script src="src/engine/profiler.js?v=5.0"></script>
-  <script src="src/engine/decision-tree.js?v=5.0"></script>
-  <script src="src/engine/interpreter.js?v=5.0"></script>
-  <script src="src/engine/r-codegen.js?v=5.0"></script>
-  <script src="src/viz/flowchart.js?v=5.0"></script>
-  <script src="src/viz/output-palettes.js?v=5.0"></script>
-  <script src="src/viz/charts.js?v=5.0"></script>
-  <script src="src/viz/d3-gallery-data.js?v=5.0"></script>
-  <script src="src/viz/d3-gallery-renderers.js?v=5.0"></script>
-  <script src="src/viz/prismind-prompts-data.js?v=5.0"></script>
-  <script src="src/report/pptx-exporter.js?v=5.0"></script>
-  <script src="src/report/report-builder.js?v=5.0"></script>
-  <script src="src/report/slides-builder.js?v=5.0"></script>
-  <script src="src/ui/custom-select.js?v=5.0"></script>
-  <script src="src/ui/education.js?v=5.0"></script>
-  <script src="src/ui/charts-gallery.js?v=5.0"></script>
-  <script src="src/ui/prompts-gallery.js?v=5.0"></script>
-  <script src="src/ui/app.js?v=5.0"></script>
+  <!-- Genel Komut & Arama Paleti (Ctrl+K / Cmd+K) -->
+  <div class="cmd-backdrop" id="cmdPaletteModal" aria-hidden="true">
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Genel Komut ve Arama Paleti">
+      <div class="cmd-head">
+        <svg class="cmd-search-ico" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5" />
+          <line x1="13.2" y1="13.2" x2="17" y2="17" />
+        </svg>
+        <input type="search" id="cmdPaletteInput" class="cmd-input" placeholder="Eğitim modülü, test, D3 grafik veya /kod prompt ara..." autocomplete="off" spellcheck="false" />
+        <button type="button" class="cmd-close-btn" id="cmdPaletteClose" aria-label="Aramayı kapat">ESC</button>
+      </div>
+      <div class="cmd-scopes" id="cmdPaletteScopes" role="tablist" aria-label="Arama kategorileri"></div>
+      <div class="cmd-list" id="cmdPaletteList" role="listbox" aria-label="Arama sonuçları"></div>
+      <div class="cmd-foot">
+        <span id="cmdPaletteStatus">Toplam 263 kayıt</span>
+        <div class="cmd-hints">
+          <span><kbd>↑</kbd><kbd>↓</kbd> Gezin</span>
+          <span><kbd>Enter</kbd> Aç</span>
+          <span><kbd>Esc</kbd> Kapat</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/core/distributions.js?v=6.0"></script>
+  <script src="src/core/descriptive.js?v=6.0"></script>
+  <script src="src/core/assumptions.js?v=6.0"></script>
+  <script src="src/core/tests.js?v=6.0"></script>
+  <script src="src/core/multivariate.js?v=6.0"></script>
+  <script src="src/io/parser.js?v=6.0"></script>
+  <script src="src/io/sample-datasets.js?v=6.0"></script>
+  <script src="src/viz/d3-dataset-adapter.js?v=6.0"></script>
+  <script src="src/engine/profiler.js?v=6.0"></script>
+  <script src="src/engine/decision-tree.js?v=6.0"></script>
+  <script src="src/engine/interpreter.js?v=6.0"></script>
+  <script src="src/engine/r-codegen.js?v=6.0"></script>
+  <script src="src/viz/flowchart.js?v=6.0"></script>
+  <script src="src/viz/output-palettes.js?v=6.0"></script>
+  <script src="src/viz/charts.js?v=6.0"></script>
+  <script src="src/viz/d3-gallery-data.js?v=6.0"></script>
+  <script src="src/viz/d3-gallery-renderers.js?v=6.0"></script>
+  <script src="src/viz/prismind-prompts-data.js?v=6.0"></script>
+  <script src="src/report/pptx-exporter.js?v=6.0"></script>
+  <script src="src/report/report-builder.js?v=6.0"></script>
+  <script src="src/report/slides-builder.js?v=6.0"></script>
+  <script src="src/ui/custom-select.js?v=6.0"></script>
+  <script src="src/ui/education.js?v=6.0"></script>
+  <script src="src/ui/charts-gallery.js?v=6.0"></script>
+  <script src="src/ui/prompts-gallery.js?v=6.0"></script>
+  <script src="src/ui/command-palette.js?v=6.0"></script>
+  <script src="src/ui/app.js?v=6.0"></script>
 </body>
 </html>

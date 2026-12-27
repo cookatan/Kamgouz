@@ -13,7 +13,9 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('kamgouz-theme') || 'dark';
+        var t = localStorage.getItem('kamgouz-theme') || localStorage.getItem('kamgouz_theme') || 'dark';
+        if (t !== 'light' && t !== 'dark') t = 'dark';
+        localStorage.setItem('kamgouz-theme', t);
         document.documentElement.setAttribute('data-theme', t);
         var m = document.getElementById('metaThemeColor');
         if (m) m.setAttribute('content', t === 'light' ? '#F4F4F0' : '#0A0C0E');
@@ -103,6 +105,10 @@
   --r-md: 14px;
   --r-lg: 18px;
   --r-xl: 24px;
+
+  /* Hareket & Yazı Tipi Belirteçleri */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 [data-theme="dark"] {
@@ -499,10 +505,17 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
 .overlay-stats span { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
 
 /* Sayfa Görünümleri */
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .page-view { display: none; }
-.page-view.active { display: block; }
+.page-view.active { display: block; animation: viewFadeIn 140ms var(--ease-smooth) both; }
 
 .p-container { max-width: 1360px; margin: 0 auto; padding: 0 28px; }
+.ws-top { padding-top: 24px; }
+.ws-head { margin-top: 6px; padding-bottom: 18px; border-bottom: 1px solid var(--border-subtle); }
+.ws-head .k-muted { max-width: 780px; }
 .k-eyebrow {
   font-size: 11px;
   font-weight: 700;
@@ -1077,68 +1090,76 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
  * ANALİZ, EĞİTİM VE RAPORLAMA ÇALIŞMA ALANLARI
  * ============================================================================ */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--r-lg);
   corner-shape: squircle;
-  padding: 18px;
+  padding: 20px;
+  transition: border-color 140ms var(--ease-smooth), background-color 140ms var(--ease-smooth);
 }
-.card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-.card-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-main); }
+.card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); }
+.card-title { margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-primary); }
 
 .badge {
   display: inline-block;
   padding: 3px 9px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
+  letter-spacing: 0.04em;
   border: 1px solid var(--border-strong);
   border-radius: var(--r-xs);
   corner-shape: squircle;
-  background: var(--surface-2);
-  color: var(--text-muted);
+  background: var(--bg-elev);
+  color: var(--text-secondary);
 }
-.badge-primary { border-color: var(--turq-dim); color: var(--turq); }
+.badge-primary { border-color: var(--turq-dim); background: var(--accent-teal-soft); color: var(--turq); }
 .badge-info { border-color: var(--border-strong); color: var(--d3-c2); }
-.badge-ok { border-color: var(--ok); color: var(--ok); }
+.badge-ok { border-color: var(--ok); background: var(--accent-teal-soft); color: var(--ok); }
 .badge-fail { border-color: var(--danger); color: var(--danger); }
-.badge-warn { border-color: var(--warn); color: var(--warn); }
+.badge-warn { border-color: var(--warn); background: var(--accent-amber-soft); color: var(--warn); }
 
 .field { margin-bottom: 12px; }
-.field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+.field label { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: 0.03em; color: var(--text-secondary); margin-bottom: 6px; }
 .field input[type="text"], .field input[type="number"], .field input[type="search"], .field select, .field textarea,
 textarea, select, input[type="text"], input[type="number"] {
   width: 100%;
   background: var(--bg-elev);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--r-md);
   corner-shape: squircle;
-  color: var(--text-main);
-  padding: 8px 11px;
+  color: var(--text-primary);
+  padding: 9px 12px;
   font-size: 13px;
+  transition: border-color 140ms var(--ease-smooth), box-shadow 140ms var(--ease-smooth), background-color 140ms var(--ease-smooth);
 }
-.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--turq); }
+.field input:focus, .field select:focus, .field textarea:focus,
+textarea:focus, select:focus, input[type="text"]:focus, input[type="number"]:focus {
+  outline: none;
+  border-color: var(--accent-teal);
+  box-shadow: 0 0 0 3px var(--accent-teal-soft);
+}
 
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
 .app-shell,
 .workspace {
   display: grid;
-  grid-template-columns: 330px 1fr;
-  gap: 18px;
-  max-width: 1440px;
+  grid-template-columns: 332px minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 20px 24px 48px;
+  padding: 18px 28px 64px;
 }
-.sidebar { display: flex; flex-direction: column; gap: 14px; }
-.main-pane, .main-area { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sidebar { display: flex; flex-direction: column; gap: 16px; }
+.main-pane, .main-area { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
 .edu-shell {
   display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: 18px;
-  max-width: 1440px;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 20px 24px 48px;
+  padding: 24px 28px 64px;
 }
 .edu-sidebar { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 100%; }
 .edu-sidebar .card { min-width: 0; max-width: 100%; overflow: hidden; }
@@ -1189,30 +1210,45 @@ textarea, select, input[type="text"], input[type="number"] {
   border-radius: var(--r-md);
   corner-shape: squircle;
   background: var(--bg-elev);
-  padding: 14px;
+  padding: 16px 14px;
   text-align: center;
   cursor: pointer;
   font-size: 12.5px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 140ms var(--ease-smooth), background-color 140ms var(--ease-smooth), color 140ms var(--ease-smooth);
 }
-.dropzone:hover, .dropzone.drag { border-color: var(--turq); color: var(--text-main); }
+.dropzone strong { color: var(--text-primary); }
+.dropzone:hover, .dropzone.drag, .dropzone.dragover { border-color: var(--accent-teal); background: var(--accent-teal-soft); color: var(--text-primary); }
 
-.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  corner-shape: squircle;
+}
 .tab-btn {
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: var(--r-sm);
   corner-shape: squircle;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   padding: 8px 14px;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 140ms var(--ease-smooth), color 140ms var(--ease-smooth), border-color 140ms var(--ease-smooth);
 }
-.tab-btn:hover { color: var(--text-main); border-color: var(--border-strong); }
-.tab-btn.active { background: var(--turq); color: var(--turq-ink); border-color: var(--turq); }
+.tab-btn:hover { color: var(--text-primary); background: var(--accent-teal-soft); }
+.tab-btn.active { background: var(--accent-teal); color: #FFFFFF; border-color: var(--accent-teal); }
 .tab-panel { display: none; }
-.tab-panel.active { display: block; }
+.tab-panel.active { display: block; animation: viewFadeIn 140ms var(--ease-smooth) both; }
 
 .table-wrap {
   overflow-x: auto;
@@ -1250,19 +1286,36 @@ tr.sig-row { background: var(--surface-2); }
 }
 .chart-meta-box strong { color: var(--turq); }
 
-.palette-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-.palette-bar-label strong { display: block; font-size: 13px; color: var(--text-main); }
-.palette-bar-label span { font-size: 11.5px; color: var(--text-muted); }
+.palette-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+.palette-bar-label strong { display: block; font-size: 13px; color: var(--text-primary); }
+.palette-bar-label span { font-size: 11.5px; color: var(--text-secondary); }
 .palette-bar-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .palette-swatches { display: flex; gap: 4px; }
 .palette-swatch { width: 18px; height: 18px; border: 1px solid var(--border-strong); border-radius: 5px; corner-shape: squircle; display: inline-block; }
 
 /* Rapor Sayfası */
-.report-shell { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; display: flex; flex-direction: column; gap: 14px; }
-.report-context-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.rcb-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.report-shell { max-width: 1360px; margin: 0 auto; padding: 18px 28px 64px; display: flex; flex-direction: column; gap: 16px; }
+.report-context-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent-teal);
+}
+.rcb-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--text-primary); }
 .rcb-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.export-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.export-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); }
 .export-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .meta-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .builder-grid { display: grid; grid-template-columns: 360px 1fr; gap: 16px; }
@@ -1306,11 +1359,11 @@ tr.sig-row { background: var(--surface-2); }
 .cs-trigger {
   width: 100%;
   background: var(--bg-elev);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--r-md);
   corner-shape: squircle;
-  color: var(--text-main);
-  padding: 8px 11px;
+  color: var(--text-primary);
+  padding: 9px 12px;
   text-align: left;
   font-size: 13px;
   cursor: pointer;
@@ -1318,8 +1371,14 @@ tr.sig-row { background: var(--surface-2); }
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  transition: border-color 140ms var(--ease-smooth), box-shadow 140ms var(--ease-smooth);
 }
-.cs-trigger:hover { border-color: var(--turq); }
+.cs-trigger:hover { border-color: var(--accent-teal); }
+.cs-wrap.cs-open .cs-trigger, .cs-trigger:focus {
+  outline: none;
+  border-color: var(--accent-teal);
+  box-shadow: 0 0 0 3px var(--accent-teal-soft);
+}
 .cs-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .cs-chevron { flex-shrink: 0; color: var(--turq); transition: transform 0.15s ease; }
 .cs-wrap.cs-open .cs-chevron { transform: rotate(180deg); }
@@ -1392,20 +1451,20 @@ tr.sig-row { background: var(--surface-2); }
 
 /* Analiz & Eğitim Yardımcı Sınıfları */
 .rec-banner {
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-left: 4px solid var(--turq);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-teal);
   border-radius: var(--r-lg);
   corner-shape: squircle;
-  padding: 16px 20px;
+  padding: 18px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
 }
-.rec-banner h2 { margin: 6px 0 4px; font-size: 20px; color: var(--text-main); }
-.rec-banner p { margin: 0; font-size: 13px; color: var(--text-muted); }
+.rec-banner h2 { margin: 8px 0 4px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
+.rec-banner p { margin: 0; font-size: 13px; color: var(--text-secondary); }
 
 .step-num {
   display: inline-flex;
@@ -1436,11 +1495,11 @@ tr.sig-row { background: var(--surface-2); }
 }
 .sample-pill:hover { border-color: var(--turq); color: var(--turq); }
 
-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
-.kpi-box { background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: var(--r-md); corner-shape: squircle; padding: 12px 14px; }
-.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
-.kpi-val { font-size: 22px; font-weight: 700; color: var(--text-main); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
-.kpi-sub { font-size: 11.5px; color: var(--text-soft); }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.kpi-box { background: var(--bg-elev); border: 1px solid var(--border-subtle); border-radius: var(--r-md); corner-shape: squircle; padding: 14px 16px; }
+.kpi-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); }
+.kpi-val { font-size: 22px; font-weight: 700; color: var(--text-primary); margin: 5px 0 3px; font-variant-numeric: tabular-nums; }
+.kpi-sub { font-size: 11.5px; color: var(--text-muted); }
 
 .callout {
   background: var(--bg-elev);
@@ -1627,8 +1686,9 @@ tr.sig-row { background: var(--surface-2); }
   .p-index-row { grid-template-columns: 64px 1fr; }
   .idx-cta { display: none; }
   .meta-bar, .row-2 { grid-template-columns: 1fr; }
-  .topbar { padding: 0 14px; }
-  .main-nav { display: none; }
+  .nav-mega-sheet { padding: 20px 20px 24px; max-height: calc(100vh - 62px); overflow-y: auto; }
+  .nav-mega-inner { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .nav-mega-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 }
 
 /* ============================================================================
@@ -1661,7 +1721,9 @@ tr.sig-row { background: var(--surface-2); }
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 680px) {
+  .topbar { padding: 0 14px; }
+  .main-nav { display: none; }
   body {
     padding-bottom: calc(74px + env(safe-area-inset-bottom));
     overflow-x: hidden;
@@ -2067,6 +2129,221 @@ tr.sig-row { background: var(--surface-2); }
   .pm-grid, .pm-how, .pm-two { grid-template-columns: minmax(0, 1fr); }
   .band-visual-caption { padding: 18px 16px; }
 }
+/* ==========================================================================
+ * Genel Komut & Arama Paleti (#cmdPaletteModal · Ctrl+K / Cmd+K)
+ * ========================================================================== */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  background: rgba(6, 8, 10, 0.72);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 20px 24px;
+}
+[data-theme="light"] .cmd-backdrop {
+  background: rgba(10, 12, 14, 0.42);
+}
+.cmd-backdrop.open {
+  display: flex;
+  animation: viewFadeIn 140ms var(--ease-smooth) both;
+}
+.cmd-dialog {
+  width: 100%;
+  max-width: 720px;
+  max-height: 76vh;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  corner-shape: squircle;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.cmd-search-ico { color: var(--accent-teal); flex-shrink: 0; }
+.cmd-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 4px 0;
+}
+.cmd-input:focus { outline: none; box-shadow: none; }
+.cmd-input::placeholder { color: var(--text-muted); }
+.cmd-close-btn {
+  appearance: none;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  corner-shape: squircle;
+  color: var(--text-secondary);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.cmd-close-btn:hover { border-color: var(--accent-teal); color: var(--accent-teal); }
+.cmd-scopes {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 6px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-elev);
+}
+.cmd-scopes::-webkit-scrollbar { display: none; }
+.cmd-scope-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  font-size: 11.8px;
+}
+.cmd-scope-cnt {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  opacity: 0.78;
+}
+.cmd-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cmd-item {
+  width: 100%;
+  appearance: none;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  corner-shape: squircle;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition: background-color 120ms var(--ease-smooth), border-color 120ms var(--ease-smooth);
+}
+.cmd-item:hover,
+.cmd-item.is-active {
+  background: var(--accent-teal-soft);
+  border-color: var(--accent-teal);
+}
+.cmd-item-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.cmd-badge {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 7px;
+  border-radius: 6px;
+  margin-top: 2px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--text-secondary);
+}
+.cmd-badge-education { border-color: var(--accent-teal); color: var(--accent-teal); background: var(--accent-teal-soft); }
+.cmd-badge-test { border-color: var(--accent-amber); color: var(--accent-amber); background: var(--accent-amber-soft); }
+.cmd-badge-chart { border-color: var(--border-strong); color: var(--text-primary); }
+.cmd-badge-prompt { border-color: rgba(74, 139, 140, 0.5); color: var(--accent-teal); }
+.cmd-item-copy { min-width: 0; flex: 1; }
+.cmd-item-copy strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmd-item-copy span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.cmd-item-meta {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.cmd-empty {
+  padding: 34px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+.cmd-empty strong { color: var(--text-primary); font-size: 14px; }
+.cmd-empty span { font-size: 12.5px; }
+.cmd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-elev);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.cmd-hints { display: flex; align-items: center; gap: 12px; }
+.cmd-hints kbd {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 1px 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  margin-right: 3px;
+}
+
+@media (max-width: 680px) {
+  .cmd-backdrop { padding: 14px 10px calc(76px + env(safe-area-inset-bottom)); }
+  .cmd-dialog { max-height: calc(100svh - 96px); border-radius: var(--r-lg); }
+  .cmd-item-meta { display: none; }
+  .cmd-hints { display: none; }
+  .cmd-input { font-size: 16px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -2170,7 +2447,7 @@ tr.sig-row { background: var(--surface-2); }
             <line x1="15.7" y1="4.3" x2="14.3" y2="5.7" /><line x1="5.7" y1="14.3" x2="4.3" y2="15.7" />
           </svg>
         </button>
-        <button type="button" class="joined-btn" id="btnTopSearch" aria-label="Grafik veya modül ara" title="Hızlı Arama">
+        <button type="button" class="joined-btn" id="btnTopSearch" aria-label="Hızlı arama ve komut paletini aç (Ctrl+K)" title="Hızlı Arama (Ctrl+K / ⌘K)">
           <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <circle cx="9" cy="9" r="5.5" />
             <line x1="13.2" y1="13.2" x2="17" y2="17" />
@@ -2211,6 +2488,7 @@ tr.sig-row { background: var(--surface-2); }
         </div>
         <div class="drawer-section-title" style="margin-top:28px;">HIZLI ARAÇLAR</div>
         <div class="drawer-list">
+          <button type="button" class="drawer-item" id="btnDrawerSearch">↳ Hızlı Arama Paleti (Ctrl+K)</button>
           <button type="button" class="drawer-item" id="btnDrawerPaste">↳ Tablo / Metin Verisi Yapıştır</button>
           <button type="button" class="drawer-item" id="btnDrawerAtlas">↳ Karar Şeması Atlası</button>
           <button type="button" class="drawer-item" id="btnDrawerInstall">↳ Telefona Uygulama Olarak Kur</button>
@@ -2482,7 +2760,7 @@ tr.sig-row { background: var(--surface-2); }
       </div>
       <div class="p-container p-footer-bottom">
         <span>© Kamgouz · Çevrimdışı İstatistik Analiz Platformu</span>
-        <span>v4.0 · 60-30-10 Koyu Lacivert &amp; Kırık Beyaz Mimari</span>
+        <span>v6.0 · 60-30-10 Koyu &amp; Kırık Beyaz Editoryal Mimari</span>
       </div>
     </footer>
   </section>
@@ -2515,12 +2793,19 @@ tr.sig-row { background: var(--surface-2); }
        SAYFA 3: ANALİZ SAYFASI
        ======================================================================== -->
   <section class="page-view" id="page-analysis">
-    <div class="p-container" style="padding-top:16px;">
+    <div class="p-container ws-top">
       <div class="subworkspace-bar" role="tablist" aria-label="Araçlar Alt Çalışma Alanı">
         <button type="button" class="subws-btn" data-goto-page="report">Raporlama</button>
         <button type="button" class="subws-btn" data-goto-page="charts">Grafikler (174 D3)</button>
         <button type="button" class="subws-btn" data-goto-page="prompts">Promptlar (50 /kod)</button>
         <button type="button" class="subws-btn active" data-goto-page="analysis">Veri &amp; Test Analizi</button>
+      </div>
+      <div class="ws-head">
+        <div>
+          <div class="k-eyebrow">ARAÇLAR / İSTATİSTİKSEL ANALİZ</div>
+          <h2 class="k-h2">Veri &amp; Varsayım Motoru (31 Test)</h2>
+          <p class="k-muted">Verinizi yükleyin veya 21 hazır setten birini seçin; normallik, varyans homojenliği ve karar şeması anında hesaplansın.</p>
+        </div>
       </div>
     </div>
     <main class="app-shell">
@@ -2701,12 +2986,19 @@ tr.sig-row { background: var(--surface-2); }
        SAYFA 4: ARAÇLAR -> RAPORLAMA VE SUNUM ARACI
        ======================================================================== -->
   <section class="page-view" id="page-report">
-    <div class="p-container" style="padding-top:16px;">
+    <div class="p-container ws-top">
       <div class="subworkspace-bar" role="tablist" aria-label="Araçlar Alt Çalışma Alanı">
         <button type="button" class="subws-btn active" data-goto-page="report">Raporlama</button>
         <button type="button" class="subws-btn" data-goto-page="charts">Grafikler (174 D3)</button>
         <button type="button" class="subws-btn" data-goto-page="prompts">Promptlar (50 /kod)</button>
         <button type="button" class="subws-btn" data-goto-page="analysis">Veri &amp; Test Analizi</button>
+      </div>
+      <div class="ws-head">
+        <div>
+          <div class="k-eyebrow">ARAÇLAR / AKADEMİK RAPOR &amp; SUNUM</div>
+          <h2 class="k-h2">Birleşik Raporlama, Sunum &amp; Kod Çıktısı</h2>
+          <p class="k-muted">Çoklu test kuyruğunuzu ve özel grafiklerinizi tek A4 akademik rapor, 16:9 PowerPoint sunumu ve R / Python betiğinde birleştirin.</p>
+        </div>
       </div>
     </div>
     <div class="report-shell">
@@ -2954,6 +3246,30 @@ tr.sig-row { background: var(--surface-2); }
       <div class="modal-header"><h3>Karar Şeması Atlası</h3><button type="button" class="btn btn-sm" id="closeAtlasModal">Kapat</button></div>
       <div class="field"><label for="atlasGoalSelect">Analiz Şeması</label><select id="atlasGoalSelect"></select></div>
       <div class="flowchart-wrap" id="atlasContainer"></div>
+    </div>
+  </div>
+
+  <!-- Genel Komut & Arama Paleti (Ctrl+K / Cmd+K) -->
+  <div class="cmd-backdrop" id="cmdPaletteModal" aria-hidden="true">
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Genel Komut ve Arama Paleti">
+      <div class="cmd-head">
+        <svg class="cmd-search-ico" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5" />
+          <line x1="13.2" y1="13.2" x2="17" y2="17" />
+        </svg>
+        <input type="search" id="cmdPaletteInput" class="cmd-input" placeholder="Eğitim modülü, test, D3 grafik veya /kod prompt ara..." autocomplete="off" spellcheck="false" />
+        <button type="button" class="cmd-close-btn" id="cmdPaletteClose" aria-label="Aramayı kapat">ESC</button>
+      </div>
+      <div class="cmd-scopes" id="cmdPaletteScopes" role="tablist" aria-label="Arama kategorileri"></div>
+      <div class="cmd-list" id="cmdPaletteList" role="listbox" aria-label="Arama sonuçları"></div>
+      <div class="cmd-foot">
+        <span id="cmdPaletteStatus">Toplam 263 kayıt</span>
+        <div class="cmd-hints">
+          <span><kbd>↑</kbd><kbd>↓</kbd> Gezin</span>
+          <span><kbd>Enter</kbd> Aç</span>
+          <span><kbd>Esc</kbd> Kapat</span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -17324,6 +17640,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
   let activeCat = 'ALL';
   let searchQuery = '';
   let lightboxId = null;
+  let pendingLightboxId = null;
 
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -17353,7 +17670,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     const cardsHtml = list.map(item => `
       <article class="pm-card">
         <div class="pm-thumb" data-pm-zoom="${esc(item.id)}" role="button" tabindex="0" aria-label="${esc(item.code)} görselini büyüt">
-          <img src="${esc(item.image)}?v=5.0" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
+          <img src="${esc(item.image)}?v=6.0" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
           <span class="pm-thumb-code">${esc(item.code)}</span>
           <span class="pm-thumb-fmt">${esc(item.format)}</span>
         </div>
@@ -17515,7 +17832,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       lb.querySelector('#pm-lb-code').textContent = `${item.code} (${item.format})`;
       lb.querySelector('#pm-lb-cat').textContent = item.catLabel;
       const img = lb.querySelector('#pm-lb-img');
-      img.src = `${item.image}?v=5.0`;
+      img.src = `${item.image}?v=6.0`;
       img.alt = `${item.code} — ${item.desc}`;
       lb.querySelector('#pm-lb-desc').textContent = item.desc;
       lb.querySelector('#pm-lb-prompt').textContent = item.prompt;
@@ -17557,13 +17874,442 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
         setTimeout(() => { btn.classList.remove('pm-done'); btn.textContent = "Prompt'u Kopyala"; }, 1400);
       });
     }
+
+    if (pendingLightboxId) {
+      const targetId = pendingLightboxId;
+      pendingLightboxId = null;
+      openLightbox(targetId);
+    }
+  }
+
+  function openPrompt(id) {
+    activeCat = 'ALL';
+    searchQuery = '';
+    pendingLightboxId = id;
+    render();
   }
 
   function init() {
     render();
   }
 
-  return { init, render };
+  return { init, render, openPrompt };
+});
+
+</script>
+  <script>
+/* ============================================================================
+ * Kamgouz — Genel Komut & Arama Paleti (Ctrl+K / Cmd+K)
+ * ----------------------------------------------------------------------------
+ * 8 Eğitim Modülü, 31 İstatistik Testi, 174 D3 Grafiği ve 50 Görsel Promptu
+ * (toplam 263 öğe) tek modaldan Türkçe katlamalı aramayla bulup açar.
+ * ============================================================================ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.IAYB = root.IAYB || {};
+  root.IAYB.commandPalette = api;
+  root.Kamgouz = root.IAYB;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  let initialized = false;
+  let isOpen = false;
+  let activeScope = 'all';
+  let activeIndex = 0;
+  let query = '';
+  let cachedItems = null;
+  let currentResults = [];
+  let lastFocused = null;
+
+  const SCOPES = [
+    { id: 'all', label: 'Tümü' },
+    { id: 'education', label: 'Eğitim' },
+    { id: 'test', label: 'Testler' },
+    { id: 'chart', label: 'D3 Grafikler' },
+    { id: 'prompt', label: 'Promptlar' }
+  ];
+
+  const SCOPE_META = {
+    education: { badge: 'EĞİTİM', short: 'Eğitim Modülü' },
+    test: { badge: 'TEST', short: 'İstatistik Testi' },
+    chart: { badge: 'D3 GRAFİK', short: 'D3 Grafik' },
+    prompt: { badge: 'PROMPT', short: 'Görsel Prompt' }
+  };
+
+  function esc(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function foldTR(str) {
+    return String(str ?? '')
+      .toLocaleLowerCase('tr')
+      .replace(/ı/g, 'i')
+      .replace(/i̇/g, 'i')
+      .replace(/ğ/g, 'g')
+      .replace(/ü/g, 'u')
+      .replace(/ş/g, 's')
+      .replace(/ö/g, 'o')
+      .replace(/ç/g, 'c')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function buildIndex(I) {
+    const ref = I || globalThis.IAYB || {};
+    const items = [];
+
+    // 1. Eğitim Modülleri (8)
+    const eduMods = (ref.education && Array.isArray(ref.education.MODULES)) ? ref.education.MODULES : [];
+    eduMods.forEach(m => {
+      const sourcesTxt = Array.isArray(m.sources) ? m.sources.join(' · ') : '';
+      items.push({
+        type: 'education',
+        id: m.id,
+        title: m.shortTitle || m.title,
+        subtitle: sourcesTxt ? `${sourcesTxt} — ${m.summary || ''}` : (m.summary || ''),
+        badge: `MODÜL ${m.order || ''}`.trim(),
+        keywords: `${m.title || ''} ${m.shortTitle || ''} ${sourcesTxt} ${m.summary || ''}`,
+        foldedTitle: foldTR(m.shortTitle || m.title),
+        foldedAll: foldTR(`${m.id} ${m.title || ''} ${m.shortTitle || ''} ${sourcesTxt} ${m.summary || ''} ${(m.goals || []).join(' ')}`)
+      });
+    });
+
+    // 2. İstatistik Testleri (31)
+    const testMap = (ref.decision && ref.decision.TEST_INFO) ? ref.decision.TEST_INFO : {};
+    Object.entries(testMap).forEach(([testId, info]) => {
+      items.push({
+        type: 'test',
+        id: testId,
+        title: info.title,
+        subtitle: `${info.family || 'Test'} · ${info.when || ''}`,
+        badge: info.family || 'TEST',
+        keywords: `${testId} ${info.rFunc || ''} ${info.when || ''}`,
+        foldedTitle: foldTR(info.title),
+        foldedAll: foldTR(`${testId} ${info.title} ${info.family || ''} ${info.rFunc || ''} ${info.when || ''}`)
+      });
+    });
+
+    // 3. Observable D3 Grafikleri (174)
+    const charts = (ref.d3GalleryData && Array.isArray(ref.d3GalleryData.CHARTS)) ? ref.d3GalleryData.CHARTS : [];
+    charts.forEach(ch => {
+      items.push({
+        type: 'chart',
+        id: ch.id,
+        title: ch.titleTR || ch.title,
+        subtitle: `${ch.title} · ${ch.category} — ${ch.desc || ''}`,
+        badge: ch.category || 'D3',
+        keywords: `${ch.title} ${ch.slug || ''} ${ch.recommendedData || ''}`,
+        foldedTitle: foldTR(`${ch.titleTR || ''} ${ch.title || ''}`),
+        foldedAll: foldTR(`${ch.id} ${ch.titleTR || ''} ${ch.title || ''} ${ch.category || ''} ${ch.kind || ''} ${ch.slug || ''} ${ch.desc || ''} ${ch.recommendedData || ''}`)
+      });
+    });
+
+    // 4. Görsel Promptlar (50)
+    const prompts = (ref.prismindPromptsData && Array.isArray(ref.prismindPromptsData.PROMPTS)) ? ref.prismindPromptsData.PROMPTS : [];
+    prompts.forEach(pm => {
+      items.push({
+        type: 'prompt',
+        id: pm.id,
+        title: `${pm.code} — ${pm.catLabel}`,
+        subtitle: `${pm.desc || ''} (${pm.format || '4:3'})`,
+        badge: pm.code,
+        keywords: `${pm.code} ${pm.slug || ''} ${pm.prompt || ''}`,
+        foldedTitle: foldTR(`${pm.code} ${pm.slug || ''} ${pm.catLabel || ''}`),
+        foldedAll: foldTR(`${pm.id} ${pm.code} ${pm.slug || ''} ${pm.catLabel || ''} ${pm.category || ''} ${pm.desc || ''} ${pm.prompt || ''}`)
+      });
+    });
+
+    return items;
+  }
+
+  function getIndex() {
+    if (!cachedItems || !cachedItems.length) {
+      cachedItems = buildIndex();
+    }
+    return cachedItems;
+  }
+
+  function scoreItem(item, fq, tokens) {
+    if (!fq) return 1;
+    if (item.foldedTitle === fq || item.badge && foldTR(item.badge) === fq) return 120;
+    let score = 0;
+    if (item.foldedTitle.startsWith(fq)) score += 90;
+    else if (item.foldedTitle.includes(fq)) score += 65;
+    else if (item.foldedAll.includes(fq)) score += 35;
+
+    let allTokensMatch = true;
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if (!tok) continue;
+      if (item.foldedTitle.includes(tok)) {
+        score += 22;
+      } else if (item.foldedAll.includes(tok)) {
+        score += 10;
+      } else {
+        allTokensMatch = false;
+        break;
+      }
+    }
+    return allTokensMatch ? score : 0;
+  }
+
+  function searchItems(q, scope, indexOverride) {
+    const idx = indexOverride || getIndex();
+    const s = scope || 'all';
+    const fq = foldTR(q);
+    const tokens = fq ? fq.split(' ').filter(Boolean) : [];
+
+    const filtered = [];
+    for (let i = 0; i < idx.length; i++) {
+      const it = idx[i];
+      if (s !== 'all' && it.type !== s) continue;
+      const sc = scoreItem(it, fq, tokens);
+      if (sc > 0) filtered.push({ item: it, score: sc, order: i });
+    }
+
+    if (fq) {
+      filtered.sort((a, b) => (b.score - a.score) || (a.order - b.order));
+    }
+    return filtered.map(x => x.item);
+  }
+
+  function countByScope(idx) {
+    const counts = { all: idx.length, education: 0, test: 0, chart: 0, prompt: 0 };
+    idx.forEach(it => {
+      if (counts[it.type] !== undefined) counts[it.type]++;
+    });
+    return counts;
+  }
+
+  function executeItem(item) {
+    if (!item) return;
+    const I = globalThis.IAYB || {};
+    close();
+    if (item.type === 'education') {
+      if (typeof I.navigate === 'function') I.navigate('education', { moduleId: item.id });
+    } else if (item.type === 'test') {
+      if (typeof I.openTestInAnalysis === 'function') I.openTestInAnalysis(item.id);
+      else if (typeof I.navigate === 'function') I.navigate('analysis');
+    } else if (item.type === 'chart') {
+      if (typeof I.navigate === 'function') I.navigate('charts');
+      if (I.chartsGallery && typeof I.chartsGallery.openChart === 'function') {
+        I.chartsGallery.openChart(item.id);
+      }
+    } else if (item.type === 'prompt') {
+      if (typeof I.navigate === 'function') I.navigate('prompts');
+      if (I.promptsGallery && typeof I.promptsGallery.openPrompt === 'function') {
+        I.promptsGallery.openPrompt(item.id);
+      }
+    }
+  }
+
+  function getEls() {
+    return {
+      backdrop: document.getElementById('cmdPaletteModal'),
+      input: document.getElementById('cmdPaletteInput'),
+      scopes: document.getElementById('cmdPaletteScopes'),
+      list: document.getElementById('cmdPaletteList'),
+      status: document.getElementById('cmdPaletteStatus'),
+      closeBtn: document.getElementById('cmdPaletteClose')
+    };
+  }
+
+  function renderScopes() {
+    const { scopes } = getEls();
+    if (!scopes) return;
+    const counts = countByScope(getIndex());
+    scopes.innerHTML = SCOPES.map(sc => `
+      <button type="button" class="k-pill cmd-scope-btn ${activeScope === sc.id ? 'active' : ''}" data-cmd-scope="${sc.id}" role="tab" aria-selected="${activeScope === sc.id ? 'true' : 'false'}">
+        ${esc(sc.label)} <span class="cmd-scope-cnt">${counts[sc.id]}</span>
+      </button>
+    `).join('');
+
+    scopes.querySelectorAll('[data-cmd-scope]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeScope = btn.dataset.cmdScope;
+        activeIndex = 0;
+        renderScopes();
+        renderResults();
+        const { input } = getEls();
+        if (input) input.focus();
+      });
+    });
+  }
+
+  function updateActiveHighlight() {
+    const { list } = getEls();
+    if (!list) return;
+    const rows = list.querySelectorAll('.cmd-item');
+    rows.forEach((row, idx) => {
+      const sel = idx === activeIndex;
+      row.classList.toggle('is-active', sel);
+      row.setAttribute('aria-selected', sel ? 'true' : 'false');
+      if (sel && typeof row.scrollIntoView === 'function') {
+        row.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function renderResults() {
+    const { list, status } = getEls();
+    if (!list) return;
+    const allMatched = searchItems(query, activeScope);
+    const maxShown = query.trim() ? 80 : 60;
+    currentResults = allMatched.slice(0, maxShown);
+    if (activeIndex >= currentResults.length) activeIndex = 0;
+
+    if (status) {
+      status.textContent = query.trim()
+        ? `${allMatched.length} eşleşme${allMatched.length > maxShown ? ` (ilk ${maxShown} gösteriliyor)` : ''}`
+        : `Toplam ${allMatched.length} kayıt${allMatched.length > maxShown ? ` · ilk ${maxShown} listeleniyor` : ''}`;
+    }
+
+    if (!currentResults.length) {
+      list.innerHTML = `<div class="cmd-empty"><strong>Sonuç bulunamadı.</strong><span>"${esc(query.trim())}" için farklı bir Türkçe veya İngilizce terim deneyin (ör. welch, sankey, /xray, anova).</span></div>`;
+      return;
+    }
+
+    list.innerHTML = currentResults.map((item, idx) => {
+      const meta = SCOPE_META[item.type] || { badge: item.type.toUpperCase(), short: item.type };
+      return `
+        <button type="button" class="cmd-item ${idx === activeIndex ? 'is-active' : ''}" data-cmd-idx="${idx}" role="option" aria-selected="${idx === activeIndex ? 'true' : 'false'}">
+          <div class="cmd-item-main">
+            <span class="cmd-badge cmd-badge-${esc(item.type)}">${esc(meta.badge)}</span>
+            <div class="cmd-item-copy">
+              <strong>${esc(item.title)}</strong>
+              <span>${esc(item.subtitle)}</span>
+            </div>
+          </div>
+          <span class="cmd-item-meta">${esc(item.badge)}</span>
+        </button>
+      `;
+    }).join('');
+
+    list.querySelectorAll('.cmd-item').forEach(btn => {
+      const idx = Number(btn.dataset.cmdIdx);
+      btn.addEventListener('mouseenter', () => {
+        activeIndex = idx;
+        updateActiveHighlight();
+      });
+      btn.addEventListener('click', () => executeItem(currentResults[idx]));
+    });
+  }
+
+  function open(initialQuery) {
+    const { backdrop, input } = getEls();
+    if (!backdrop) return;
+    if (!initialized) init();
+    lastFocused = document.activeElement;
+    isOpen = true;
+    activeIndex = 0;
+    if (typeof initialQuery === 'string') {
+      query = initialQuery;
+    }
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    if (input) input.value = query;
+    renderScopes();
+    renderResults();
+    setTimeout(() => {
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    }, 20);
+  }
+
+  function close() {
+    const { backdrop } = getEls();
+    if (!backdrop || !isOpen) return;
+    isOpen = false;
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    if (lastFocused && typeof lastFocused.focus === 'function') {
+      try { lastFocused.focus(); } catch {}
+    }
+    lastFocused = null;
+  }
+
+  function toggle() {
+    if (isOpen) close();
+    else open();
+  }
+
+  function init() {
+    if (initialized) return;
+    initialized = true;
+    cachedItems = null;
+
+    const { backdrop, input, closeBtn } = getEls();
+    if (backdrop) {
+      backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) close();
+      });
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener('click', close);
+    }
+    if (input) {
+      input.addEventListener('input', e => {
+        query = e.target.value;
+        activeIndex = 0;
+        renderResults();
+      });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (currentResults.length) {
+            activeIndex = (activeIndex + 1) % currentResults.length;
+            updateActiveHighlight();
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (currentResults.length) {
+            activeIndex = (activeIndex - 1 + currentResults.length) % currentResults.length;
+            updateActiveHighlight();
+          }
+        } else if (e.key === 'Enter') {
+          if (currentResults[activeIndex]) {
+            e.preventDefault();
+            executeItem(currentResults[activeIndex]);
+          }
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          close();
+        }
+      });
+    }
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
+        e.preventDefault();
+        toggle();
+        return;
+      }
+      if (e.key === 'Escape' && isOpen) {
+        e.preventDefault();
+        close();
+      }
+    });
+  }
+
+  return {
+    init,
+    open,
+    close,
+    toggle,
+    buildIndex,
+    searchItems,
+    foldTR,
+    isOpen: () => isOpen
+  };
 });
 
 </script>
@@ -18034,6 +18780,93 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     setPage('analysis');
   };
 
+  const TEST_PRESETS = {
+    'one-sample-t': { goal: 'one_sample', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', mu0: 3000 }, overrideTest: 'one-sample-t' },
+    'one-sample-z': { goal: 'one_sample', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', mu0: 3000 }, overrideTest: 'one-sample-z' },
+    'wilcoxon-signed-rank': { goal: 'one_sample', sampleKey: 'penguins', vars: { y: 'body_mass_g', mu0: 4000 }, overrideTest: 'wilcoxon-signed-rank' },
+    'sign-test': { goal: 'one_sample', sampleKey: 'penguins', vars: { y: 'body_mass_g', mu0: 4000 }, overrideTest: 'sign-test' },
+    'one-proportion': { goal: 'one_sample', sampleKey: 'titanic', vars: { y: 'survived', p0: 0.5, mu0: 0.5 }, overrideTest: null },
+    'student-t': { goal: 'compare_2_indep', sampleKey: 'cats', vars: { y: 'Hwt', group: 'Sex' }, overrideTest: 'student-t' },
+    'welch-t': { goal: 'compare_2_indep', sampleKey: 'cats', vars: { y: 'Hwt', group: 'Sex' }, overrideTest: 'welch-t' },
+    'mann-whitney-u': { goal: 'compare_2_indep', sampleKey: 'cats', vars: { y: 'Hwt', group: 'Sex' }, overrideTest: 'mann-whitney-u' },
+    'two-proportions': { goal: 'compare_2_indep', sampleKey: 'titanic', vars: { y: 'survived', group: 'sex' }, overrideTest: null },
+    'paired-t': { goal: 'compare_2_paired', sampleKey: 'sleep', vars: { col1: 'Ilac_2', col2: 'Ilac_1' }, overrideTest: 'paired-t' },
+    'paired-wilcoxon': { goal: 'compare_2_paired', sampleKey: 'sleep', vars: { col1: 'Ilac_2', col2: 'Ilac_1' }, overrideTest: 'paired-wilcoxon' },
+    'mcnemar': { goal: 'compare_2_paired', sampleKey: 'birthwt', vars: { col1: 'Sigara', col2: 'Dusuk_Agirlik' }, overrideTest: null },
+    'one-way-anova': { goal: 'compare_k_indep', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', group: 'Irk' }, overrideTest: 'one-way-anova' },
+    'welch-anova': { goal: 'compare_k_indep', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', group: 'Irk' }, overrideTest: 'welch-anova' },
+    'kruskal-wallis': { goal: 'compare_k_indep', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', group: 'Irk' }, overrideTest: 'kruskal-wallis' },
+    'rm-anova': { goal: 'compare_k_paired', sampleKey: 'repeated', vars: { cols: ['On_Test', 'Ara_Test', 'Son_Test'] }, overrideTest: 'rm-anova' },
+    'friedman': { goal: 'compare_k_paired', sampleKey: 'repeated', vars: { cols: ['On_Test', 'Ara_Test', 'Son_Test'] }, overrideTest: 'friedman' },
+    'cochran-q': { goal: 'compare_k_paired', sampleKey: 'repeated', vars: { cols: ['On_Test', 'Ara_Test', 'Son_Test'] }, overrideTest: null, modalOnly: true },
+    'two-way-anova': { goal: 'two_way_anova', sampleKey: 'toothgrowth', vars: { y: 'Dis_Uzunlugu', factorA: 'Takviye', factorB: 'Doz' }, overrideTest: null },
+    'chi-square-gof': { goal: 'categorical', sampleKey: 'titanic', vars: { rowVar: 'passengerClass', colVar: '(Tek Değişken — Uyum İyiliği)' }, overrideTest: null },
+    'chi-square-indep': { goal: 'categorical', sampleKey: 'titanic', vars: { rowVar: 'passengerClass', colVar: 'survived' }, overrideTest: 'chi-square-indep' },
+    'fisher-exact': { goal: 'categorical', sampleKey: 'titanic', vars: { rowVar: 'passengerClass', colVar: 'survived' }, overrideTest: 'fisher-exact' },
+    'pearson-cor': { goal: 'correlation', sampleKey: 'wine', vars: { x: 'Alkol', y: 'Kalite_Puani' }, overrideTest: 'pearson-cor' },
+    'spearman-cor': { goal: 'correlation', sampleKey: 'wine', vars: { x: 'Alkol', y: 'Kalite_Puani' }, overrideTest: 'spearman-cor' },
+    'kendall-cor': { goal: 'correlation', sampleKey: 'wine', vars: { x: 'Alkol', y: 'Kalite_Puani' }, overrideTest: 'kendall-cor' },
+    'simple-regression': { goal: 'simple_regression', sampleKey: 'worms', vars: { x: 'Toprak_pH', y: 'Solucan_Yogunlugu', xNew: '' }, overrideTest: null },
+    'multiple-regression': { goal: 'multiple_regression', sampleKey: 'mtcars', vars: { y: 'mpg', cols: ['wt', 'hp', 'cyl'] }, overrideTest: null },
+    'logistic-regression': { goal: 'multiple_regression', sampleKey: 'pima', vars: { y: 'type', cols: ['glu', 'bmi', 'age', 'ped'] }, overrideTest: null },
+    'pca': { goal: 'multivariate', sampleKey: 'usarrests', vars: { cols: ['Murder', 'Assault', 'UrbanPop', 'Rape'], group: '(Yok)', mvMode: 'pca', kClusters: 3 }, overrideTest: null },
+    'manova': { goal: 'multivariate', sampleKey: 'crabs', vars: { cols: ['FL', 'RW', 'CL', 'CW', 'BD'], group: 'sp', mvMode: 'manova', kClusters: 2 }, overrideTest: null },
+    'clustering': { goal: 'multivariate', sampleKey: 'usarrests', vars: { cols: ['Murder', 'Assault', 'UrbanPop', 'Rape'], group: '(Yok)', mvMode: 'clustering', kClusters: 3 }, overrideTest: null }
+  };
+
+  I.openTestInAnalysis = function (testId) {
+    const preset = TEST_PRESETS[testId];
+    const info = decision.TEST_INFO[testId];
+    if (!preset) {
+      setPage('analysis');
+      if (info) openTestModal(testId);
+      return;
+    }
+    const s = samples[preset.sampleKey];
+    if (s) {
+      state.sampleKey = preset.sampleKey;
+      if ($('sampleSelect')) $('sampleSelect').value = preset.sampleKey;
+      if ($('sampleMeta')) $('sampleMeta').innerHTML = `<strong>${esc(s.source)}</strong><br/>${esc(s.description)}`;
+      state.goal = preset.goal;
+      if ($('goalSelect')) $('goalSelect').value = preset.goal;
+      state.datasetName = s.title;
+      state.headers = s.headers;
+      state.rows = s.rows;
+      state.profiles = profiler.profileDataset(s.headers, s.rows);
+      state.reportQueue = [];
+      state.customCharts = [];
+      state.probSeq = 1;
+      state.chartSeq = 1;
+      state.slideIdx = 0;
+      if ($('dataChip')) $('dataChip').textContent = `${s.rows.length} satır × ${s.headers.length} sütun`;
+      renderVarTypes();
+      state.vars = JSON.parse(JSON.stringify(preset.vars));
+      state.overrideTest = preset.overrideTest || null;
+      renderDynamicVars();
+      runAndRender();
+      refreshCustomChartTargetSelect();
+      renderCustomChartControls();
+      renderQueuePanel();
+      updateQueueBadge();
+    } else {
+      state.goal = preset.goal;
+      if ($('goalSelect')) $('goalSelect').value = preset.goal;
+      state.overrideTest = preset.overrideTest || null;
+      autoSelectVars();
+      renderDynamicVars();
+      runAndRender();
+    }
+    setPage('analysis');
+    if (preset.modalOnly) {
+      activateTab('tab-schema', $('teachTabs'));
+      openTestModal(testId);
+    } else {
+      activateTab('tab-result', $('teachTabs'));
+    }
+    if (info) showToast(`${info.title} açıldı`);
+  };
+  I.TEST_PRESETS = TEST_PRESETS;
+
   function activateTab(tabId, navContainer) {
     const scopeNav = navContainer || (state.page === 'report' ? $('reportTabs') : $('teachTabs'));
     if (!scopeNav) return;
@@ -18439,6 +19272,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     document.querySelectorAll('#drawerGlobalNav [data-drawer-page]').forEach(btn => {
       btn.addEventListener('click', () => { closeDrawer(); setPage(btn.dataset.drawerPage); });
     });
+    if ($('btnDrawerSearch')) $('btnDrawerSearch').addEventListener('click', () => { closeDrawer(); if (I.commandPalette && typeof I.commandPalette.open === 'function') I.commandPalette.open(); });
     if ($('btnDrawerPaste')) $('btnDrawerPaste').addEventListener('click', () => { closeDrawer(); $('pasteModal').classList.add('open'); });
     if ($('btnDrawerAtlas')) $('btnDrawerAtlas').addEventListener('click', () => { closeDrawer(); $('atlasModal').classList.add('open'); renderAtlas(); });
     document.addEventListener('keydown', e => {
@@ -18482,10 +19316,10 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       };
 
       navDrop.addEventListener('mouseenter', () => {
-        if (window.innerWidth > 900) openMega();
+        if (window.innerWidth > 680) openMega();
       });
       navDrop.addEventListener('mouseleave', () => {
-        if (window.innerWidth > 900) scheduleCloseMega();
+        if (window.innerWidth > 680) scheduleCloseMega();
       });
       navDropBtn.addEventListener('click', e => {
         e.stopPropagation();
@@ -18507,11 +19341,11 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     const topSearchBtn = $('btnTopSearch');
     if (topSearchBtn) {
       topSearchBtn.addEventListener('click', () => {
-        setPage('charts');
-        setTimeout(() => {
-          const inp = document.getElementById('d3-search-input');
-          if (inp) inp.focus();
-        }, 80);
+        if (I.commandPalette && typeof I.commandPalette.open === 'function') {
+          I.commandPalette.open();
+        } else {
+          setPage('charts');
+        }
       });
     }
     document.querySelectorAll('[data-an-lang]').forEach(btn => {
@@ -18595,7 +19429,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     $('btnRun').addEventListener('click', () => {
       readDynamicVars();
       runAndRender();
-      if (window.innerWidth <= 900) scrollToTarget('recBanner');
+      if (window.innerWidth <= 960) scrollToTarget('recBanner');
     });
     $('btnResetOverride').addEventListener('click', () => { state.overrideTest = null; runAndRender(); });
     $('btnRefreshMeta').addEventListener('click', () => { renderReportViews(); showToast('Rapor ve sunum güncellendi'); });
@@ -18606,7 +19440,10 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     const applyTheme = theme => {
       const t = theme === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', t);
-      try { localStorage.setItem('kamgouz_theme', t); } catch {}
+      try {
+        localStorage.setItem('kamgouz-theme', t);
+        localStorage.removeItem('kamgouz_theme');
+      } catch {}
       if ($('btnTheme')) {
         $('btnTheme').textContent = t === 'dark' ? '↳ Açık Temaya (Kırık Beyaz) Geç' : '↳ Koyu Temaya (Koyu) Geç';
       }
@@ -18617,7 +19454,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       if (metaTheme) metaTheme.setAttribute('content', t === 'light' ? '#F4F4F0' : '#0A0C0E');
     };
     let savedTheme = 'dark';
-    try { savedTheme = localStorage.getItem('kamgouz_theme') || 'dark'; } catch {}
+    try { savedTheme = localStorage.getItem('kamgouz-theme') || localStorage.getItem('kamgouz_theme') || 'dark'; } catch {}
     applyTheme(savedTheme);
     const toggleTheme = () => {
       const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -18756,6 +19593,9 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     }
     if (I.promptsGallery && typeof I.promptsGallery.init === 'function') {
       I.promptsGallery.init();
+    }
+    if (I.commandPalette && typeof I.commandPalette.init === 'function') {
+      I.commandPalette.init();
     }
     window.addEventListener('popstate', () => {
       try {

@@ -5,7 +5,7 @@
  * önbelleğe alarak çevrimdışı çalışma sağlar. Network-first stratejisiyle
  * çevrimiçi iken güncel dosyaları alır, çevrimdışı iken önbellekten sunar.
  * ============================================================================ */
-const CACHE_NAME = 'kamgouz-pwa-v5.0';
+const CACHE_NAME = 'kamgouz-pwa-v6.0';
 
 const CORE_ASSETS = [
   './',
@@ -51,6 +51,7 @@ const CORE_ASSETS = [
   './src/ui/education.js',
   './src/ui/charts-gallery.js',
   './src/ui/prompts-gallery.js',
+  './src/ui/command-palette.js',
   './src/ui/app.js'
 ];
 

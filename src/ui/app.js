@@ -464,6 +464,93 @@
     setPage('analysis');
   };
 
+  const TEST_PRESETS = {
+    'one-sample-t': { goal: 'one_sample', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', mu0: 3000 }, overrideTest: 'one-sample-t' },
+    'one-sample-z': { goal: 'one_sample', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', mu0: 3000 }, overrideTest: 'one-sample-z' },
+    'wilcoxon-signed-rank': { goal: 'one_sample', sampleKey: 'penguins', vars: { y: 'body_mass_g', mu0: 4000 }, overrideTest: 'wilcoxon-signed-rank' },
+    'sign-test': { goal: 'one_sample', sampleKey: 'penguins', vars: { y: 'body_mass_g', mu0: 4000 }, overrideTest: 'sign-test' },
+    'one-proportion': { goal: 'one_sample', sampleKey: 'titanic', vars: { y: 'survived', p0: 0.5, mu0: 0.5 }, overrideTest: null },
+    'student-t': { goal: 'compare_2_indep', sampleKey: 'cats', vars: { y: 'Hwt', group: 'Sex' }, overrideTest: 'student-t' },
+    'welch-t': { goal: 'compare_2_indep', sampleKey: 'cats', vars: { y: 'Hwt', group: 'Sex' }, overrideTest: 'welch-t' },
+    'mann-whitney-u': { goal: 'compare_2_indep', sampleKey: 'cats', vars: { y: 'Hwt', group: 'Sex' }, overrideTest: 'mann-whitney-u' },
+    'two-proportions': { goal: 'compare_2_indep', sampleKey: 'titanic', vars: { y: 'survived', group: 'sex' }, overrideTest: null },
+    'paired-t': { goal: 'compare_2_paired', sampleKey: 'sleep', vars: { col1: 'Ilac_2', col2: 'Ilac_1' }, overrideTest: 'paired-t' },
+    'paired-wilcoxon': { goal: 'compare_2_paired', sampleKey: 'sleep', vars: { col1: 'Ilac_2', col2: 'Ilac_1' }, overrideTest: 'paired-wilcoxon' },
+    'mcnemar': { goal: 'compare_2_paired', sampleKey: 'birthwt', vars: { col1: 'Sigara', col2: 'Dusuk_Agirlik' }, overrideTest: null },
+    'one-way-anova': { goal: 'compare_k_indep', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', group: 'Irk' }, overrideTest: 'one-way-anova' },
+    'welch-anova': { goal: 'compare_k_indep', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', group: 'Irk' }, overrideTest: 'welch-anova' },
+    'kruskal-wallis': { goal: 'compare_k_indep', sampleKey: 'birthwt', vars: { y: 'Dogum_Agirligi', group: 'Irk' }, overrideTest: 'kruskal-wallis' },
+    'rm-anova': { goal: 'compare_k_paired', sampleKey: 'repeated', vars: { cols: ['On_Test', 'Ara_Test', 'Son_Test'] }, overrideTest: 'rm-anova' },
+    'friedman': { goal: 'compare_k_paired', sampleKey: 'repeated', vars: { cols: ['On_Test', 'Ara_Test', 'Son_Test'] }, overrideTest: 'friedman' },
+    'cochran-q': { goal: 'compare_k_paired', sampleKey: 'repeated', vars: { cols: ['On_Test', 'Ara_Test', 'Son_Test'] }, overrideTest: null, modalOnly: true },
+    'two-way-anova': { goal: 'two_way_anova', sampleKey: 'toothgrowth', vars: { y: 'Dis_Uzunlugu', factorA: 'Takviye', factorB: 'Doz' }, overrideTest: null },
+    'chi-square-gof': { goal: 'categorical', sampleKey: 'titanic', vars: { rowVar: 'passengerClass', colVar: '(Tek Değişken — Uyum İyiliği)' }, overrideTest: null },
+    'chi-square-indep': { goal: 'categorical', sampleKey: 'titanic', vars: { rowVar: 'passengerClass', colVar: 'survived' }, overrideTest: 'chi-square-indep' },
+    'fisher-exact': { goal: 'categorical', sampleKey: 'titanic', vars: { rowVar: 'passengerClass', colVar: 'survived' }, overrideTest: 'fisher-exact' },
+    'pearson-cor': { goal: 'correlation', sampleKey: 'wine', vars: { x: 'Alkol', y: 'Kalite_Puani' }, overrideTest: 'pearson-cor' },
+    'spearman-cor': { goal: 'correlation', sampleKey: 'wine', vars: { x: 'Alkol', y: 'Kalite_Puani' }, overrideTest: 'spearman-cor' },
+    'kendall-cor': { goal: 'correlation', sampleKey: 'wine', vars: { x: 'Alkol', y: 'Kalite_Puani' }, overrideTest: 'kendall-cor' },
+    'simple-regression': { goal: 'simple_regression', sampleKey: 'worms', vars: { x: 'Toprak_pH', y: 'Solucan_Yogunlugu', xNew: '' }, overrideTest: null },
+    'multiple-regression': { goal: 'multiple_regression', sampleKey: 'mtcars', vars: { y: 'mpg', cols: ['wt', 'hp', 'cyl'] }, overrideTest: null },
+    'logistic-regression': { goal: 'multiple_regression', sampleKey: 'pima', vars: { y: 'type', cols: ['glu', 'bmi', 'age', 'ped'] }, overrideTest: null },
+    'pca': { goal: 'multivariate', sampleKey: 'usarrests', vars: { cols: ['Murder', 'Assault', 'UrbanPop', 'Rape'], group: '(Yok)', mvMode: 'pca', kClusters: 3 }, overrideTest: null },
+    'manova': { goal: 'multivariate', sampleKey: 'crabs', vars: { cols: ['FL', 'RW', 'CL', 'CW', 'BD'], group: 'sp', mvMode: 'manova', kClusters: 2 }, overrideTest: null },
+    'clustering': { goal: 'multivariate', sampleKey: 'usarrests', vars: { cols: ['Murder', 'Assault', 'UrbanPop', 'Rape'], group: '(Yok)', mvMode: 'clustering', kClusters: 3 }, overrideTest: null }
+  };
+
+  I.openTestInAnalysis = function (testId) {
+    const preset = TEST_PRESETS[testId];
+    const info = decision.TEST_INFO[testId];
+    if (!preset) {
+      setPage('analysis');
+      if (info) openTestModal(testId);
+      return;
+    }
+    const s = samples[preset.sampleKey];
+    if (s) {
+      state.sampleKey = preset.sampleKey;
+      if ($('sampleSelect')) $('sampleSelect').value = preset.sampleKey;
+      if ($('sampleMeta')) $('sampleMeta').innerHTML = `<strong>${esc(s.source)}</strong><br/>${esc(s.description)}`;
+      state.goal = preset.goal;
+      if ($('goalSelect')) $('goalSelect').value = preset.goal;
+      state.datasetName = s.title;
+      state.headers = s.headers;
+      state.rows = s.rows;
+      state.profiles = profiler.profileDataset(s.headers, s.rows);
+      state.reportQueue = [];
+      state.customCharts = [];
+      state.probSeq = 1;
+      state.chartSeq = 1;
+      state.slideIdx = 0;
+      if ($('dataChip')) $('dataChip').textContent = `${s.rows.length} satır × ${s.headers.length} sütun`;
+      renderVarTypes();
+      state.vars = JSON.parse(JSON.stringify(preset.vars));
+      state.overrideTest = preset.overrideTest || null;
+      renderDynamicVars();
+      runAndRender();
+      refreshCustomChartTargetSelect();
+      renderCustomChartControls();
+      renderQueuePanel();
+      updateQueueBadge();
+    } else {
+      state.goal = preset.goal;
+      if ($('goalSelect')) $('goalSelect').value = preset.goal;
+      state.overrideTest = preset.overrideTest || null;
+      autoSelectVars();
+      renderDynamicVars();
+      runAndRender();
+    }
+    setPage('analysis');
+    if (preset.modalOnly) {
+      activateTab('tab-schema', $('teachTabs'));
+      openTestModal(testId);
+    } else {
+      activateTab('tab-result', $('teachTabs'));
+    }
+    if (info) showToast(`${info.title} açıldı`);
+  };
+  I.TEST_PRESETS = TEST_PRESETS;
+
   function activateTab(tabId, navContainer) {
     const scopeNav = navContainer || (state.page === 'report' ? $('reportTabs') : $('teachTabs'));
     if (!scopeNav) return;
@@ -869,6 +956,7 @@
     document.querySelectorAll('#drawerGlobalNav [data-drawer-page]').forEach(btn => {
       btn.addEventListener('click', () => { closeDrawer(); setPage(btn.dataset.drawerPage); });
     });
+    if ($('btnDrawerSearch')) $('btnDrawerSearch').addEventListener('click', () => { closeDrawer(); if (I.commandPalette && typeof I.commandPalette.open === 'function') I.commandPalette.open(); });
     if ($('btnDrawerPaste')) $('btnDrawerPaste').addEventListener('click', () => { closeDrawer(); $('pasteModal').classList.add('open'); });
     if ($('btnDrawerAtlas')) $('btnDrawerAtlas').addEventListener('click', () => { closeDrawer(); $('atlasModal').classList.add('open'); renderAtlas(); });
     document.addEventListener('keydown', e => {
@@ -912,10 +1000,10 @@
       };
 
       navDrop.addEventListener('mouseenter', () => {
-        if (window.innerWidth > 900) openMega();
+        if (window.innerWidth > 680) openMega();
       });
       navDrop.addEventListener('mouseleave', () => {
-        if (window.innerWidth > 900) scheduleCloseMega();
+        if (window.innerWidth > 680) scheduleCloseMega();
       });
       navDropBtn.addEventListener('click', e => {
         e.stopPropagation();
@@ -937,11 +1025,11 @@
     const topSearchBtn = $('btnTopSearch');
     if (topSearchBtn) {
       topSearchBtn.addEventListener('click', () => {
-        setPage('charts');
-        setTimeout(() => {
-          const inp = document.getElementById('d3-search-input');
-          if (inp) inp.focus();
-        }, 80);
+        if (I.commandPalette && typeof I.commandPalette.open === 'function') {
+          I.commandPalette.open();
+        } else {
+          setPage('charts');
+        }
       });
     }
     document.querySelectorAll('[data-an-lang]').forEach(btn => {
@@ -1025,7 +1113,7 @@
     $('btnRun').addEventListener('click', () => {
       readDynamicVars();
       runAndRender();
-      if (window.innerWidth <= 900) scrollToTarget('recBanner');
+      if (window.innerWidth <= 960) scrollToTarget('recBanner');
     });
     $('btnResetOverride').addEventListener('click', () => { state.overrideTest = null; runAndRender(); });
     $('btnRefreshMeta').addEventListener('click', () => { renderReportViews(); showToast('Rapor ve sunum güncellendi'); });
@@ -1036,7 +1124,10 @@
     const applyTheme = theme => {
       const t = theme === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', t);
-      try { localStorage.setItem('kamgouz_theme', t); } catch {}
+      try {
+        localStorage.setItem('kamgouz-theme', t);
+        localStorage.removeItem('kamgouz_theme');
+      } catch {}
       if ($('btnTheme')) {
         $('btnTheme').textContent = t === 'dark' ? '↳ Açık Temaya (Kırık Beyaz) Geç' : '↳ Koyu Temaya (Koyu) Geç';
       }
@@ -1047,7 +1138,7 @@
       if (metaTheme) metaTheme.setAttribute('content', t === 'light' ? '#F4F4F0' : '#0A0C0E');
     };
     let savedTheme = 'dark';
-    try { savedTheme = localStorage.getItem('kamgouz_theme') || 'dark'; } catch {}
+    try { savedTheme = localStorage.getItem('kamgouz-theme') || localStorage.getItem('kamgouz_theme') || 'dark'; } catch {}
     applyTheme(savedTheme);
     const toggleTheme = () => {
       const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -1186,6 +1277,9 @@
     }
     if (I.promptsGallery && typeof I.promptsGallery.init === 'function') {
       I.promptsGallery.init();
+    }
+    if (I.commandPalette && typeof I.commandPalette.init === 'function') {
+      I.commandPalette.init();
     }
     window.addEventListener('popstate', () => {
       try {
