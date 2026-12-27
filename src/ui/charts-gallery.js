@@ -21,6 +21,7 @@
   let activeChartId = null;
   let activeCodeLang = 'r';
   let activeSampleOverride = null;
+  let activeColOverrides = { x: '', y: '', g: '' };
 
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -175,6 +176,7 @@
       card.addEventListener('click', () => {
         activeChartId = card.dataset.d3Id;
         activeSampleOverride = null;
+        activeColOverrides = { x: '', y: '', g: '' };
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -182,7 +184,15 @@
   }
 
   function renderDetail(mount, data, adapter, rend, item) {
-    const b = adapter ? adapter.resolveBinding(item, activeSampleOverride) : null;
+    const activeDs = (globalThis.IAYB && typeof globalThis.IAYB.getActiveDataset === 'function')
+      ? globalThis.IAYB.getActiveDataset()
+      : null;
+    if (activeSampleOverride === null && activeDs && activeDs.isCustom) {
+      activeSampleOverride = '__ACTIVE__';
+    }
+
+    const colOv = activeSampleOverride === '__ACTIVE__' ? activeColOverrides : null;
+    const b = adapter ? adapter.resolveBinding(item, activeSampleOverride, colOv) : null;
     const compat = adapter ? adapter.getCompatibleDatasets(item) : [];
     const codeObj = (adapter && b)
       ? adapter.generateRealChartCode(item, b)
@@ -193,10 +203,26 @@
       `<option value="${esc(ds.key)}" ${b && ds.key === b.sampleKey ? 'selected' : ''}>${esc(ds.title)} (n=${ds.n})</option>`
     ).join('');
 
+    const colSelectorsHtml = (b && b.sampleKey === '__ACTIVE__' && Array.isArray(b.headers) && b.headers.length) ? `
+      <div class="d3-col-map-bar">
+        <div class="d3-col-field">
+          <label for="d3-col-x">X Ekseni</label>
+          <select id="d3-col-x" class="k-input">${b.headers.map(h => `<option value="${esc(h)}" ${h === b.xCol ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
+        </div>
+        <div class="d3-col-field">
+          <label for="d3-col-y">Y / Değer</label>
+          <select id="d3-col-y" class="k-input">${b.headers.map(h => `<option value="${esc(h)}" ${h === b.yCol ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
+        </div>
+        <div class="d3-col-field">
+          <label for="d3-col-g">Grup / Kategori</label>
+          <select id="d3-col-g" class="k-input">${b.headers.map(h => `<option value="${esc(h)}" ${h === b.gCol ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
+        </div>
+      </div>` : '';
+
     const previewTable = (b && b.previewRows && b.previewRows.length) ? `
       <div class="d3-sample-preview">
         <div class="d3-preview-head">
-          <span>KULLANILAN ÖRNEK VERİ ÖNİZLEMESİ (İLK ${b.previewRows.length} / ${b.n} SATIR)</span>
+          <span>${b.sampleKey === '__ACTIVE__' ? 'AKTİF YÜKLENEN VERİ ÖNİZLEMESİ' : 'KULLANILAN ÖRNEK VERİ ÖNİZLEMESİ'} (İLK ${b.previewRows.length} / ${b.n} SATIR)</span>
           <span>${esc(b.colsSummary)}</span>
         </div>
         <div class="table-wrap">
@@ -214,6 +240,7 @@
           <button type="button" class="k-btn k-btn-ghost" id="d3-back-btn">← Galeriye Dön</button>
           <div class="d3-detail-actions">
             <a href="#d3-code-section" class="k-btn k-btn-ghost" id="d3-scroll-code">↓ Koda İn (R / Python)</a>
+            <button type="button" class="k-btn k-btn-teal" id="d3-add-to-report-btn">Rapora Görsel Olarak Ekle</button>
             <button type="button" class="k-btn k-btn-primary" id="d3-dl-svg-btn">SVG İndir</button>
           </div>
         </div>
@@ -241,10 +268,11 @@
             <select id="d3-dataset-select" class="k-input">${dsOptions}</select>
           </div>
           <button type="button" class="k-btn k-btn-ghost k-btn-sm" id="d3-open-analysis-btn">Analiz Aracında Aç →</button>
-        </div>` : ''}
+        </div>
+        ${colSelectorsHtml}` : ''}
 
         <div class="d3-stage" id="d3-detail-svg-box">
-          ${rend.renderFullChartSVG(item, activeSampleOverride)}
+          ${rend.renderFullChartSVG(item, activeSampleOverride, colOv)}
         </div>
 
         ${previewTable}
@@ -272,14 +300,54 @@
     if (dsSelect) {
       dsSelect.addEventListener('change', e => {
         activeSampleOverride = e.target.value;
+        activeColOverrides = { x: '', y: '', g: '' };
         renderDetail(mount, data, adapter, rend, item);
+      });
+    }
+
+    ['x', 'y', 'g'].forEach(axis => {
+      const sel = mount.querySelector(`#d3-col-${axis}`);
+      if (sel) {
+        sel.addEventListener('change', e => {
+          activeColOverrides[axis] = e.target.value;
+          renderDetail(mount, data, adapter, rend, item);
+        });
+      }
+    });
+
+    const addReportBtn = mount.querySelector('#d3-add-to-report-btn');
+    if (addReportBtn) {
+      addReportBtn.addEventListener('click', () => {
+        const svg = mount.querySelector('#d3-detail-svg-box svg');
+        if (!svg) return;
+        const resolvedSvg = typeof rend.resolveSvgVariables === 'function'
+          ? rend.resolveSvgVariables(svg.outerHTML, true)
+          : svg.outerHTML;
+        const dsLabel = b ? `${b.shortTitle} (n=${b.n})` : 'D3';
+        if (globalThis.IAYB && typeof globalThis.IAYB.addD3ChartToReport === 'function') {
+          globalThis.IAYB.addD3ChartToReport({
+            chartId: item.id,
+            title: `${item.titleTR} — ${dsLabel}`,
+            caption: `${item.titleTR} (${item.title}) · ${dsLabel}`,
+            svg: resolvedSvg,
+            rCode: codeObj.rCode || '',
+            pyCode: codeObj.pyCode || '',
+            target: 'eda'
+          });
+          addReportBtn.textContent = 'Rapora Eklendi';
+          setTimeout(() => { addReportBtn.textContent = 'Rapora Görsel Olarak Ekle'; }, 1600);
+        }
       });
     }
 
     const openAnalysisBtn = mount.querySelector('#d3-open-analysis-btn');
     if (openAnalysisBtn && b) {
       openAnalysisBtn.addEventListener('click', () => {
-        if (globalThis.IAYB && typeof globalThis.IAYB.openSampleInAnalysis === 'function') {
+        if (b.sampleKey === '__ACTIVE__') {
+          if (globalThis.IAYB && typeof globalThis.IAYB.navigate === 'function') {
+            globalThis.IAYB.navigate('analysis');
+          }
+        } else if (globalThis.IAYB && typeof globalThis.IAYB.openSampleInAnalysis === 'function') {
           globalThis.IAYB.openSampleInAnalysis(b.sampleKey);
         }
       });
@@ -302,6 +370,7 @@
     mount.querySelector('#d3-back-btn').addEventListener('click', () => {
       activeChartId = null;
       activeSampleOverride = null;
+      activeColOverrides = { x: '', y: '', g: '' };
       render();
     });
 
@@ -315,9 +384,9 @@
     mount.querySelector('#d3-copy-code-btn').addEventListener('click', () => {
       const code = activeCodeLang === 'py' ? codeObj.pyCode : codeObj.rCode;
       if (navigator.clipboard) navigator.clipboard.writeText(code);
-      const b = mount.querySelector('#d3-copy-code-btn');
-      b.textContent = 'Kopyalandı';
-      setTimeout(() => { b.textContent = 'Kodu Kopyala'; }, 1400);
+      const btn = mount.querySelector('#d3-copy-code-btn');
+      btn.textContent = 'Kopyalandı';
+      setTimeout(() => { btn.textContent = 'Kodu Kopyala'; }, 1400);
     });
 
     mount.querySelector('#d3-dl-svg-btn').addEventListener('click', () => {
@@ -336,6 +405,7 @@
 
   function openChart(id) {
     activeChartId = id;
+    activeColOverrides = { x: '', y: '', g: '' };
     render();
   }
 

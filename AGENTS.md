@@ -48,9 +48,9 @@
 - [x] **Genel Komut & Arama Paleti (`#btnTopSearch` + `Ctrl/Cmd + K`):** 8 Eğitim Modülü, 31 İstatistik Testi, 174 D3 Grafiği ve 50 Görsel Promptu tek pencereden arayıp doğrudan açan hızlı arama modalı kur.
 
 ### Faz 2 — Veri Ön-İşleme, APA Tablo 1 ve Kullanıcı Verisiyle 174 D3 Grafiği
-- [ ] **Veri Hazırlama Çekmecesi (`src/engine/data-prep.js`):** Değişken tipini elle değiştirme (`Sayısal ↔ Kategorik`), eksik veri (`NA`) satır silme veya medyan/ortalama ile doldurma, satır filtreleme ve `log10` / `ln` / `sqrt` / `Z-skoru` dönüşümleri.
-- [ ] **Özel Akademik Özet Tablo Kurucu (`src/report/table-builder.js`):** Seçilen grup değişkenine göre `Ortalama ± SS`, `Medyan (IQR)` ve `n (%)` üreten APA formatlı **Tablo 1** oluşturucu ve rapora ekleme desteği.
-- [ ] **Kullanıcı Verisiyle 174 D3 Grafiği:** `src/ui/charts-gallery.js` içindeki `#d3-dataset-select` seçicisine **"Aktif Yüklenen Verim"** seçeneğini ekle; kullanıcının kendi verisiyle çizilen D3 grafiğini **"Rapora Görsel Olarak Ekle"** butonuyla doğrudan rapor kuyruğuna aktar.
+- [x] **Veri Hazırlama Çekmecesi (`src/engine/data-prep.js`):** Değişken tipini elle değiştirme (`Sayısal ↔ Kategorik`), eksik veri (`NA`) satır silme veya medyan/ortalama ile doldurma, satır filtreleme ve `log10` / `ln` / `sqrt` / `Z-skoru` dönüşümleri.
+- [x] **Özel Akademik Özet Tablo Kurucu (`src/report/table-builder.js`):** Seçilen grup değişkenine göre `Ortalama ± SS`, `Medyan (IQR)` ve `n (%)` üreten APA formatlı **Tablo 1** oluşturucu ve rapora ekleme desteği.
+- [x] **Kullanıcı Verisiyle 174 D3 Grafiği:** `src/ui/charts-gallery.js` içindeki `#d3-dataset-select` seçicisine **"Aktif Yüklenen Verim"** seçeneğini ekle; kullanıcının kendi verisiyle çizilen D3 grafiğini **"Rapora Görsel Olarak Ekle"** butonuyla doğrudan rapor kuyruğuna aktar.
 
 ### Faz 3 — Sunucusuz Hesap Altyapısı (`IndexedDB` + Bulut Soketi), Favorileme (`★`) ve Arşiv
 - [ ] **Birleşik Kayıt Motoru (`src/io/storage-manager.js`):**

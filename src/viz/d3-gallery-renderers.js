@@ -1117,10 +1117,10 @@
     return { inner, leg: [{ label: `${b.xCol} (n=${pts.length})`, color: '#4A8B8C' }] };
   }
 
-  function renderChartCore(item, isFull, overrideSampleKey) {
+  function renderChartCore(item, isFull, overrideSampleKey, colOverrides) {
     const adapter = getAdapter();
     if (!adapter) return '<svg viewBox="0 0 360 230"></svg>';
-    const b = adapter.resolveBinding(item, overrideSampleKey);
+    const b = adapter.resolveBinding(item, overrideSampleKey, colOverrides);
     const w = isFull ? 920 : 360;
     const h = isFull ? 520 : 230;
     const pad = isFull ? { t: 48, r: 28, b: 46, l: 64 } : { t: 16, r: 14, b: 24, l: 34 };
@@ -1166,8 +1166,8 @@
     return renderChartCore(item, false, overrideSampleKey);
   }
 
-  function renderFullChartSVG(item, overrideSampleKey) {
-    return renderChartCore(item, true, overrideSampleKey);
+  function renderFullChartSVG(item, overrideSampleKey, colOverrides) {
+    return renderChartCore(item, true, overrideSampleKey, colOverrides);
   }
 
   function attachStageBehavior(stageBox, item) {
@@ -1220,18 +1220,22 @@
     };
   }
 
-  function resolveSvgVariables(svgStr) {
-    const isLight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light';
+  function resolveSvgVariables(svgStr, forceLight) {
+    const isLight = forceLight === true
+      ? true
+      : (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light');
     const map = {
       'var(--d3-bg, #13161A)': isLight ? '#FFFFFF' : '#13161A',
       'var(--d3-border, #232830)': isLight ? '#DCDCD4' : '#232830',
       'var(--d3-border, #2C333D)': isLight ? '#DCDCD4' : '#2C333D',
       'var(--d3-grid, #1E242C)': isLight ? '#EAEAE4' : '#1E242C',
+      'var(--d3-axis, #3A424F)': isLight ? '#9AA1AC' : '#3A424F',
       'var(--d3-ink, #F2F2EE)': isLight ? '#0A0C0E' : '#F2F2EE',
       'var(--d3-muted, #8B929B)': isLight ? '#525A65' : '#8B929B'
     };
     let out = String(svgStr || '');
     Object.keys(map).forEach(k => { out = out.split(k).join(map[k]); });
+    out = out.replace(/var\(--d3-[a-z0-9-]+,\s*([^)]+)\)/gi, '$1');
     return out;
   }
 

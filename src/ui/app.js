@@ -18,6 +18,8 @@
   const samples = I.samples;
   const report = I.report;
   const slides = I.slides;
+  const dataPrep = I.dataPrep;
+  const tableBuilder = I.tableBuilder;
 
   const state = {
     page: 'home',
@@ -27,7 +29,11 @@
     sampleKey: 'birthwt',
     headers: [],
     rows: [],
+    rawHeaders: [],
+    rawRows: [],
     profiles: [],
+    typeOverrides: {},
+    dataPrepOps: [],
     goal: 'compare_k_indep',
     vars: {},
     alpha: 0.05,
@@ -42,11 +48,13 @@
     anCodeLang: 'r',
     rptCodeLang: 'r',
     cgCodeLang: 'r',
-    // v2 Çoklu Problem & Özel Grafik Kuyruğu
+    // v2 Çoklu Problem & Özel Grafik Kuyruğu + v6 Özel APA Tablo 1
     reportQueue: [],
     customCharts: [],
+    customTables: [],
     probSeq: 1,
     chartSeq: 1,
+    tableSeq: 1,
     reportModel: null,
     slideDeck: null,
     slideIdx: 0
@@ -415,6 +423,8 @@
       updateQueueBadge();
       refreshCustomChartTargetSelect();
       renderCustomChartControls();
+      renderTable1Controls();
+      renderCustomTablesList();
       renderQueuePanel();
       renderReportViews();
       activateTab(state.reportTab, $('reportTabs'));
@@ -462,6 +472,36 @@
       loadSample(sampleKey);
     }
     setPage('analysis');
+  };
+  I.getActiveDataset = function () {
+    return {
+      key: '__ACTIVE__',
+      sampleKey: state.sampleKey,
+      isCustom: !state.sampleKey || (state.dataPrepOps && state.dataPrepOps.length > 0),
+      title: state.datasetName || 'Aktif Veri',
+      headers: state.headers,
+      rows: state.rows,
+      profiles: state.profiles
+    };
+  };
+  I.addD3ChartToReport = function (payload) {
+    if (!payload || !payload.svg) return;
+    state.customCharts.push({
+      id: `d3chart_${state.chartSeq++}`,
+      target: payload.target || 'eda',
+      chartType: payload.chartId || 'd3-gallery',
+      isD3Gallery: true,
+      spec: null,
+      title: payload.title || 'D3 Grafik',
+      caption: payload.caption || payload.title || 'D3 Grafik',
+      svg: payload.svg,
+      rCode: payload.rCode || '',
+      pyCode: payload.pyCode || ''
+    });
+    updateQueueBadge();
+    renderQueuePanel();
+    renderReportViews();
+    showToast(`"${payload.title || 'D3 Grafik'}" rapor kuyruğuna eklendi`);
   };
 
   const TEST_PRESETS = {
@@ -514,15 +554,21 @@
       state.goal = preset.goal;
       if ($('goalSelect')) $('goalSelect').value = preset.goal;
       state.datasetName = s.title;
-      state.headers = s.headers;
-      state.rows = s.rows;
-      state.profiles = profiler.profileDataset(s.headers, s.rows);
+      state.headers = s.headers.slice();
+      state.rows = dataPrep ? dataPrep.cloneRows(s.rows) : s.rows;
+      state.rawHeaders = s.headers.slice();
+      state.rawRows = dataPrep ? dataPrep.cloneRows(s.rows) : s.rows;
+      state.typeOverrides = {};
+      state.dataPrepOps = [];
+      state.profiles = profiler.profileDataset(state.headers, state.rows);
       state.reportQueue = [];
       state.customCharts = [];
+      state.customTables = [];
       state.probSeq = 1;
       state.chartSeq = 1;
+      state.tableSeq = 1;
       state.slideIdx = 0;
-      if ($('dataChip')) $('dataChip').textContent = `${s.rows.length} satır × ${s.headers.length} sütun`;
+      if ($('dataChip')) $('dataChip').textContent = `${state.rows.length} satır × ${state.headers.length} sütun`;
       renderVarTypes();
       state.vars = JSON.parse(JSON.stringify(preset.vars));
       state.overrideTest = preset.overrideTest || null;
@@ -530,6 +576,8 @@
       runAndRender();
       refreshCustomChartTargetSelect();
       renderCustomChartControls();
+      renderTable1Controls();
+      renderCustomTablesList();
       renderQueuePanel();
       updateQueueBadge();
     } else {
@@ -957,10 +1005,13 @@
       btn.addEventListener('click', () => { closeDrawer(); setPage(btn.dataset.drawerPage); });
     });
     if ($('btnDrawerSearch')) $('btnDrawerSearch').addEventListener('click', () => { closeDrawer(); if (I.commandPalette && typeof I.commandPalette.open === 'function') I.commandPalette.open(); });
+    if ($('btnDrawerDataPrep')) $('btnDrawerDataPrep').addEventListener('click', () => { closeDrawer(); openDataPrepDrawer(); });
+    if ($('btnOpenDataPrep')) $('btnOpenDataPrep').addEventListener('click', openDataPrepDrawer);
+    if ($('btnOpenDataPrepTop')) $('btnOpenDataPrepTop').addEventListener('click', openDataPrepDrawer);
     if ($('btnDrawerPaste')) $('btnDrawerPaste').addEventListener('click', () => { closeDrawer(); $('pasteModal').classList.add('open'); });
     if ($('btnDrawerAtlas')) $('btnDrawerAtlas').addEventListener('click', () => { closeDrawer(); $('atlasModal').classList.add('open'); renderAtlas(); });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { closeDrawer(); closeAllMegaMenus(); }
+      if (e.key === 'Escape') { closeDrawer(); closeDataPrepDrawer(); closeAllMegaMenus(); }
     });
 
     // Sayfa navigasyonu & hover mega-menüler (Eğitim, Araçlar)
@@ -1281,6 +1332,8 @@
     if (I.commandPalette && typeof I.commandPalette.init === 'function') {
       I.commandPalette.init();
     }
+    initDataPrepDrawer();
+    initTable1Builder();
     window.addEventListener('popstate', () => {
       try {
         const p = new URLSearchParams(window.location.search).get('page') || 'home';
@@ -1508,30 +1561,66 @@
     setDataset(s.title, s.headers, s.rows, s.suggestedVars);
   }
 
-  function setDataset(name, headers, rows, suggestedVars) {
+  function setDataset(name, headers, rows, suggestedVars, opts) {
+    opts = opts || {};
     state.datasetName = name;
-    state.headers = headers;
-    state.rows = rows;
-    state.profiles = profiler.profileDataset(headers, rows);
+    state.headers = headers.slice();
+    state.rows = dataPrep ? dataPrep.cloneRows(rows) : rows;
+    if (!opts.keepRaw) {
+      state.rawHeaders = headers.slice();
+      state.rawRows = dataPrep ? dataPrep.cloneRows(rows) : rows;
+      state.typeOverrides = {};
+      state.dataPrepOps = [];
+      state.customTables = [];
+      state.tableSeq = 1;
+    }
+    state.profiles = profiler.profileDataset(state.headers, state.rows);
+    if (dataPrep && state.typeOverrides) {
+      dataPrep.applyAllTypeOverrides(state.profiles, state.rows, state.typeOverrides);
+    }
     state.overrideTest = null;
-    state.reportQueue = [];
-    state.customCharts = [];
-    state.probSeq = 1;
-    state.chartSeq = 1;
-    state.slideIdx = 0;
-    $('dataChip').textContent = `${rows.length} satır × ${headers.length} sütun`;
+    if (!opts.keepQueue) {
+      state.reportQueue = [];
+      state.customCharts = [];
+      state.probSeq = 1;
+      state.chartSeq = 1;
+      state.slideIdx = 0;
+    }
+    $('dataChip').textContent = `${state.rows.length} satır × ${state.headers.length} sütun`;
     renderVarTypes();
+    renderDataPrepDrawer();
     state.vars = suggestedVars ? JSON.parse(JSON.stringify(suggestedVars)) : getAutoVars();
     renderDynamicVars();
     runAndRender();
     refreshCustomChartTargetSelect();
     renderCustomChartControls();
+    renderTable1Controls();
+    renderCustomTablesList();
     renderQueuePanel();
+    updateQueueBadge();
+  }
+
+  function refreshAfterDataPrep() {
+    state.profiles = profiler.profileDataset(state.headers, state.rows);
+    if (dataPrep) {
+      dataPrep.applyAllTypeOverrides(state.profiles, state.rows, state.typeOverrides);
+    }
+    state.overrideTest = null;
+    if ($('dataChip')) $('dataChip').textContent = `${state.rows.length} satır × ${state.headers.length} sütun`;
+    renderVarTypes();
+    renderDataPrepDrawer();
+    renderDynamicVars();
+    runAndRender();
+    refreshCustomChartTargetSelect();
+    renderCustomChartControls();
+    renderTable1Controls();
+    renderCustomTablesList();
     updateQueueBadge();
   }
 
   function renderVarTypes() {
     const el = $('varTypesList');
+    if (!el) return;
     el.innerHTML = state.profiles.map((p, idx) => `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);">
         <div style="min-width:0;"><div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(p.name)}">${esc(p.name)}</div>
@@ -1540,7 +1629,310 @@
           ${Object.entries(profiler.SCALE_LABELS).map(([k, lbl]) => `<option value="${k}" ${p.type === k ? 'selected' : ''}>${lbl}</option>`).join('')}
         </select>
       </div>`).join('');
-    el.querySelectorAll('.ptype-select').forEach(sel => sel.addEventListener('change', () => { state.profiles[Number(sel.dataset.pidx)].type = sel.value; state.overrideTest = null; runAndRender(); }));
+    el.querySelectorAll('.ptype-select').forEach(sel => sel.addEventListener('change', () => {
+      const p = state.profiles[Number(sel.dataset.pidx)];
+      if (!p) return;
+      state.typeOverrides[p.name] = sel.value;
+      if (dataPrep) {
+        dataPrep.applyTypeOverride(state.profiles, state.rows, p.name, sel.value);
+      } else {
+        p.type = sel.value;
+      }
+      state.overrideTest = null;
+      renderDataPrepDrawer();
+      renderDynamicVars();
+      runAndRender();
+      renderCustomChartControls();
+      renderTable1Controls();
+      showToast(`"${p.name}" türü güncellendi: ${profiler.SCALE_LABELS[sel.value] || sel.value}`);
+    }));
+  }
+
+  /* --------------------------------------------------------------------------
+   * Veri Hazırlama & Dönüşüm Çekmecesi (v6.0 Faz 2)
+   * ------------------------------------------------------------------------ */
+  function openDataPrepDrawer() {
+    closeDrawer();
+    closeAllMegaMenus();
+    renderDataPrepDrawer();
+    const dr = $('dataPrepDrawer'), bd = $('dataPrepBackdrop');
+    if (dr) { dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); }
+    if (bd) { bd.classList.add('open'); bd.setAttribute('aria-hidden', 'false'); }
+    if (I.customSelect && typeof I.customSelect.syncAll === 'function') I.customSelect.syncAll();
+  }
+  I.openDataPrepDrawer = openDataPrepDrawer;
+
+  function closeDataPrepDrawer() {
+    const dr = $('dataPrepDrawer'), bd = $('dataPrepBackdrop');
+    if (dr) { dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); }
+    if (bd) { bd.classList.remove('open'); bd.setAttribute('aria-hidden', 'true'); }
+  }
+  I.closeDataPrepDrawer = closeDataPrepDrawer;
+
+  function renderDataPrepDrawer() {
+    const status = $('prepDatasetStatus');
+    if (status) {
+      status.textContent = `${state.datasetName || '—'} · ${state.rows.length} satır × ${state.headers.length} sütun`;
+    }
+    const typesEl = $('prepTypesList');
+    if (typesEl) {
+      typesEl.innerHTML = state.profiles.map((p, idx) => {
+        const isNum = Boolean(p.isNumeric);
+        return `
+          <div class="prep-type-row">
+            <div class="prep-type-info">
+              <strong title="${esc(p.name)}">${esc(p.name)}</strong>
+              <span>n=${p.n}${p.missing ? ` · eksik=${p.missing}` : ''} · ${p.nUnique} tekil</span>
+            </div>
+            <div class="prep-type-controls">
+              <button type="button" class="prep-quick-toggle ${isNum ? 'is-num' : 'is-cat'}" data-prep-flip="${idx}" title="Sayısal / Kategorik geçişi">
+                ${isNum ? 'Sayısal' : 'Kategorik'}
+              </button>
+              <select class="ptype-select prep-type-sel" data-prep-pidx="${idx}" style="width:128px;padding:4px 6px;font-size:11px;">
+                ${Object.entries(profiler.SCALE_LABELS).map(([k, lbl]) => `<option value="${k}" ${p.type === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+              </select>
+            </div>
+          </div>`;
+      }).join('');
+
+      typesEl.querySelectorAll('[data-prep-flip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = state.profiles[Number(btn.dataset.prepFlip)];
+          if (!p) return;
+          const nextType = p.isNumeric ? 'nominal' : 'continuous';
+          state.typeOverrides[p.name] = nextType;
+          if (dataPrep) dataPrep.applyTypeOverride(state.profiles, state.rows, p.name, nextType);
+          else p.type = nextType;
+          state.dataPrepOps.push({ kind: 'type', summaryTR: `"${p.name}" → ${profiler.SCALE_LABELS[nextType] || nextType}` });
+          refreshAfterDataPrep();
+          showToast(`"${p.name}" → ${profiler.SCALE_LABELS[nextType] || nextType}`);
+        });
+      });
+      typesEl.querySelectorAll('.prep-type-sel').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const p = state.profiles[Number(sel.dataset.prepPidx)];
+          if (!p) return;
+          state.typeOverrides[p.name] = sel.value;
+          if (dataPrep) dataPrep.applyTypeOverride(state.profiles, state.rows, p.name, sel.value);
+          else p.type = sel.value;
+          state.dataPrepOps.push({ kind: 'type', summaryTR: `"${p.name}" → ${profiler.SCALE_LABELS[sel.value] || sel.value}` });
+          refreshAfterDataPrep();
+          showToast(`"${p.name}" → ${profiler.SCALE_LABELS[sel.value] || sel.value}`);
+        });
+      });
+    }
+
+    const missScope = $('prepMissingScope');
+    if (missScope) {
+      const prev = missScope.value;
+      missScope.innerHTML = `<option value="__ALL__">Tüm Değişkenler</option>` +
+        state.headers.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+      if (prev && Array.from(missScope.options).some(o => o.value === prev)) missScope.value = prev;
+    }
+    const fCol = $('prepFilterCol');
+    if (fCol) {
+      const prev = fCol.value;
+      fCol.innerHTML = state.headers.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+      if (prev && Array.from(fCol.options).some(o => o.value === prev)) fCol.value = prev;
+    }
+    const tCol = $('prepTransCol');
+    if (tCol) {
+      const prev = tCol.value;
+      const nums = getNumCols();
+      const pool = nums.length ? nums : state.headers;
+      tCol.innerHTML = pool.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+      if (prev && Array.from(tCol.options).some(o => o.value === prev)) tCol.value = prev;
+    }
+    const hist = $('prepHistoryList');
+    if (hist) {
+      hist.innerHTML = state.dataPrepOps.length
+        ? state.dataPrepOps.slice().reverse().map(op => `<li>${esc(op.summaryTR)}</li>`).join('')
+        : '<li>Henüz ön-işleme adımı uygulanmadı.</li>';
+    }
+    if (I.customSelect && typeof I.customSelect.syncAll === 'function') I.customSelect.syncAll();
+  }
+
+  function initDataPrepDrawer() {
+    if ($('btnCloseDataPrep')) $('btnCloseDataPrep').addEventListener('click', closeDataPrepDrawer);
+    if ($('dataPrepBackdrop')) $('dataPrepBackdrop').addEventListener('click', closeDataPrepDrawer);
+    if ($('btnPrepReset')) {
+      $('btnPrepReset').addEventListener('click', () => {
+        if (!state.rawRows.length) return;
+        state.headers = state.rawHeaders.slice();
+        state.rows = dataPrep ? dataPrep.cloneRows(state.rawRows) : state.rawRows.slice();
+        state.typeOverrides = {};
+        state.dataPrepOps = [];
+        refreshAfterDataPrep();
+        showToast('Orijinal veriye sıfırlandı');
+      });
+    }
+    if ($('btnPrepApplyMissing')) {
+      $('btnPrepApplyMissing').addEventListener('click', () => {
+        if (!dataPrep || !state.rows.length) return;
+        try {
+          const res = dataPrep.handleMissing(state.headers, state.rows, {
+            scope: $('prepMissingScope').value,
+            strategy: $('prepMissingStrategy').value
+          });
+          state.headers = res.headers;
+          state.rows = res.rows;
+          state.dataPrepOps.push({ kind: 'missing', summaryTR: res.summaryTR });
+          refreshAfterDataPrep();
+          showToast(res.summaryTR);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+    if ($('btnPrepApplyFilter')) {
+      $('btnPrepApplyFilter').addEventListener('click', () => {
+        if (!dataPrep || !state.rows.length) return;
+        try {
+          const res = dataPrep.filterRows(state.headers, state.rows, {
+            col: $('prepFilterCol').value,
+            op: $('prepFilterOp').value,
+            value: $('prepFilterVal').value
+          });
+          state.headers = res.headers;
+          state.rows = res.rows;
+          state.dataPrepOps.push({ kind: 'filter', summaryTR: res.summaryTR });
+          refreshAfterDataPrep();
+          showToast(res.summaryTR);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+    if ($('btnPrepApplyTrans')) {
+      $('btnPrepApplyTrans').addEventListener('click', () => {
+        if (!dataPrep || !state.rows.length) return;
+        try {
+          const res = dataPrep.transformColumn(state.headers, state.rows, {
+            col: $('prepTransCol').value,
+            fn: $('prepTransFn').value,
+            mode: $('prepTransMode').value
+          });
+          state.headers = res.headers;
+          state.rows = res.rows;
+          state.dataPrepOps.push({ kind: 'transform', summaryTR: res.summaryTR });
+          refreshAfterDataPrep();
+          showToast(res.summaryTR);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+   * Özel Akademik Özet Tablo Kurucu — APA Tablo 1 (v6.0 Faz 2)
+   * ------------------------------------------------------------------------ */
+  function readTable1Options() {
+    const grp = $('t1GroupCol') ? $('t1GroupCol').value : '';
+    const cols = Array.from(document.querySelectorAll('.var-check[data-prefix="t1col"]:checked')).map(c => c.value);
+    return {
+      rows: state.rows,
+      profiles: state.profiles,
+      headers: state.headers,
+      groupCol: grp,
+      selectedCols: cols,
+      numericFormat: $('t1NumFormat') ? $('t1NumFormat').value : 'auto',
+      includeP: $('t1IncludeP') ? $('t1IncludeP').checked : true,
+      alpha: state.alpha,
+      title: $('t1Title') ? $('t1Title').value : ''
+    };
+  }
+
+  function renderTable1Controls() {
+    const gSel = $('t1GroupCol');
+    const vBox = $('t1VarsBox');
+    if (!gSel || !vBox || !state.profiles.length) return;
+    const prevGrp = gSel.value;
+    const cats = getCatCols();
+    const grpOpts = ['(Grupsuz — Genel Özet)'].concat(cats);
+    gSel.innerHTML = grpOpts.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if (prevGrp && Array.from(gSel.options).some(o => o.value === prevGrp)) gSel.value = prevGrp;
+    else if (cats[0]) gSel.value = cats[0];
+
+    const prevChecked = new Set(Array.from(document.querySelectorAll('.var-check[data-prefix="t1col"]:checked')).map(c => c.value));
+    const usable = state.profiles.filter(p => !p.isIdLike).map(p => p.name);
+    const defaultSel = prevChecked.size
+      ? usable.filter(n => prevChecked.has(n))
+      : usable.filter(n => n !== gSel.value).slice(0, 6);
+    vBox.innerHTML = checkList(usable, defaultSel, 't1col');
+    vBox.querySelectorAll('input').forEach(inp => inp.addEventListener('change', previewTable1));
+    if (I.customSelect && typeof I.customSelect.syncAll === 'function') I.customSelect.syncAll();
+    previewTable1();
+  }
+
+  function previewTable1() {
+    const box = $('t1Preview');
+    if (!box || !tableBuilder || !state.rows.length) return;
+    try {
+      const tbl = tableBuilder.buildApaTable1(readTable1Options());
+      state._lastTable1 = tbl;
+      box.innerHTML = tableBuilder.renderApaTableHTML(tbl);
+    } catch (err) {
+      state._lastTable1 = null;
+      box.innerHTML = `<div style="padding:18px;color:var(--danger);font-size:12.5px;">${esc(err.message)}</div>`;
+    }
+  }
+
+  function renderCustomTablesList() {
+    const list = $('customTablesList');
+    if (!list) return;
+    if (!state.customTables.length) {
+      list.innerHTML = `<div style="font-size:12px;color:var(--text-soft);">Henüz rapora APA Tablo 1 eklenmedi. Yukarıdaki ayarlarla önizleyip ekleyebilirsiniz.</div>`;
+      return;
+    }
+    list.innerHTML = state.customTables.map((t, idx) => `
+      <div class="queue-item" style="border-left-color:var(--accent-amber);padding:8px 11px;">
+        <div class="queue-item-head">
+          <span class="badge badge-primary">APA TABLO 1</span>
+          <strong style="flex:1;font-size:12.5px;">${esc(t.title)}</strong>
+          <button type="button" class="btn btn-sm btn-ct-del" data-tidx="${idx}">Sil</button>
+        </div>
+      </div>`).join('');
+    list.querySelectorAll('.btn-ct-del').forEach(b => {
+      b.addEventListener('click', () => {
+        state.customTables.splice(Number(b.dataset.tidx), 1);
+        renderCustomTablesList();
+        renderReportViews();
+      });
+    });
+  }
+
+  function initTable1Builder() {
+    if ($('t1GroupCol')) $('t1GroupCol').addEventListener('change', previewTable1);
+    if ($('t1NumFormat')) $('t1NumFormat').addEventListener('change', previewTable1);
+    if ($('t1IncludeP')) $('t1IncludeP').addEventListener('change', previewTable1);
+    if ($('t1Title')) $('t1Title').addEventListener('input', previewTable1);
+    if ($('btnAddTable1ToReport')) {
+      $('btnAddTable1ToReport').addEventListener('click', () => {
+        if (!tableBuilder || !state.rows.length) return;
+        try {
+          const tbl = tableBuilder.buildApaTable1(readTable1Options());
+          tbl.id = `tbl1_${state.tableSeq++}`;
+          state.customTables.push(tbl);
+          renderCustomTablesList();
+          renderReportViews();
+          showToast('APA Tablo 1 rapora eklendi');
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+    if ($('btnCopyTable1Tsv')) {
+      $('btnCopyTable1Tsv').addEventListener('click', () => {
+        if (!tableBuilder) return;
+        try {
+          const tbl = state._lastTable1 || tableBuilder.buildApaTable1(readTable1Options());
+          copyText(tableBuilder.tableToTSV(tbl), $('btnCopyTable1Tsv'), 'TSV Kopyala');
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
   }
 
   function getNumCols() { return state.profiles.filter(p => p.isNumeric && !p.isIdLike).map(p => p.name); }
@@ -1665,7 +2057,9 @@
       rows: state.rows,
       profiles: state.profiles,
       problems,
-      customCharts: state.customCharts
+      customCharts: state.customCharts,
+      customTables: state.customTables,
+      dataPrepOps: state.dataPrepOps
     }, getMeta());
 
     state.reportModel = uModel;
@@ -1712,7 +2106,11 @@
 
   function renderOfficialTables(uModel) {
     const tbl = t => t ? `<div style="margin-bottom:13px;"><div style="font-size:12.5px;font-weight:700;margin-bottom:4px;color:var(--primary-ink);">${esc(t.title)}</div><div class="table-wrap"><table><thead><tr>${t.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr class="${r.highlight ? 'sig-row' : ''}">${r.cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>` : '';
-    let h = tbl(uModel.dictTable) + tbl(uModel.numSummaryTable) + tbl(uModel.planTable);
+    let h = tbl(uModel.dictTable) + tbl(uModel.numSummaryTable);
+    (uModel.customTables || []).forEach(ct => {
+      h += tableBuilder ? tableBuilder.renderApaTableHTML(ct) : tbl(ct);
+    });
+    h += tbl(uModel.planTable);
     uModel.problems.forEach(p => {
       h += `<h4 style="margin:14px 0 6px 0;color:var(--primary-ink);">4.${p.number}. ${esc(p.title)}</h4>`;
       p.assumptionTables.forEach(t => { h += tbl(t); });

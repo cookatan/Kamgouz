@@ -2344,6 +2344,211 @@ tr.sig-row { background: var(--surface-2); }
   .cmd-input { font-size: 16px; }
 }
 
+/* ==========================================================================
+ * Veri Hazırlama Çekmecesi (#dataPrepDrawer) · APA Tablo 1 · D3 Aktif Veri
+ * ========================================================================== */
+.prep-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 145;
+  background: rgba(6, 8, 10, 0.58);
+  backdrop-filter: blur(5px);
+  display: none;
+}
+[data-theme="light"] .prep-backdrop { background: rgba(10, 12, 14, 0.34); }
+.prep-backdrop.open { display: block; animation: viewFadeIn 140ms var(--ease-smooth) both; }
+
+.prep-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(520px, 100vw);
+  z-index: 150;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: -20px 0 56px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(102%);
+  transition: transform 200ms var(--ease-smooth);
+}
+.prep-drawer.open { transform: translateX(0); }
+.prep-head {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.prep-head h3 { margin: 4px 0 2px; font-size: 17px; color: var(--text-primary); }
+.prep-head-meta { font-size: 11.8px; color: var(--text-secondary); font-family: var(--mono); }
+.prep-head-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.prep-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.prep-section {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  corner-shape: squircle;
+  padding: 14px;
+}
+.prep-section-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  margin: 0 0 10px;
+}
+.prep-type-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.prep-type-row:last-child { border-bottom: none; }
+.prep-type-info { min-width: 0; flex: 1; }
+.prep-type-info strong {
+  display: block;
+  font-size: 12.2px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prep-type-info span { font-size: 10.8px; color: var(--text-muted); }
+.prep-type-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.prep-quick-toggle {
+  appearance: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.prep-quick-toggle:hover { border-color: var(--accent-teal); color: var(--accent-teal); }
+.prep-quick-toggle.is-num { border-color: var(--accent-teal); color: var(--accent-teal); background: var(--accent-teal-soft); }
+.prep-quick-toggle.is-cat { border-color: var(--accent-amber); color: var(--accent-amber); background: var(--accent-amber-soft); }
+.prep-history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.prep-history-list li {
+  font-size: 11.8px;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-teal);
+  border-radius: var(--r-xs);
+  padding: 7px 10px;
+}
+
+/* Toast daima çekmece ve komut paleti üstünde kalsın */
+.toast { z-index: 260; }
+
+/* APA 7. Sürüm Tablo 1 (Önizleme & Rapor İçi) */
+.apa-table-block { margin: 12px 0; }
+.apa-table-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.a4-paper .apa-table-title { color: #0f172a; }
+table.apa-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 2px solid var(--text-primary);
+  border-bottom: 2px solid var(--text-primary);
+  font-size: 12px;
+}
+.a4-paper table.apa-table {
+  border-top-color: #0f172a;
+  border-bottom-color: #0f172a;
+}
+table.apa-table th,
+table.apa-table td {
+  border: none;
+  padding: 6px 9px;
+  background: transparent;
+}
+table.apa-table thead th {
+  border-bottom: 1px solid var(--text-primary);
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.a4-paper table.apa-table thead th {
+  border-bottom-color: #0f172a;
+  color: #0f172a;
+  background: transparent;
+}
+table.apa-table .apa-left { text-align: left; }
+table.apa-table .apa-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.apa-table tr.apa-cat-head td { font-weight: 700; padding-top: 9px; }
+table.apa-table tr.apa-subrow td.apa-left { padding-left: 22px; color: var(--text-secondary); }
+.a4-paper table.apa-table tr.apa-subrow td.apa-left { color: #334155; }
+table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent-teal); }
+.apa-table-note {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 5px;
+  line-height: 1.4;
+}
+.a4-paper .apa-table-note { color: #475569; }
+.t1-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.t1-preview-box {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  corner-shape: squircle;
+  padding: 14px;
+  overflow-x: auto;
+}
+@media (max-width: 900px) {
+  .t1-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* D3 Aktif Veri Sütun Eşleme Çubuğu */
+.d3-col-map-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  corner-shape: squircle;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.d3-col-field { display: flex; flex-direction: column; gap: 4px; }
+.d3-col-field label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+@media (max-width: 680px) {
+  .d3-col-map-bar { grid-template-columns: minmax(0, 1fr); }
+  .prep-drawer { width: 100vw; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -2489,6 +2694,7 @@ tr.sig-row { background: var(--surface-2); }
         <div class="drawer-section-title" style="margin-top:28px;">HIZLI ARAÇLAR</div>
         <div class="drawer-list">
           <button type="button" class="drawer-item" id="btnDrawerSearch">↳ Hızlı Arama Paleti (Ctrl+K)</button>
+          <button type="button" class="drawer-item" id="btnDrawerDataPrep">↳ Veri Hazırlama &amp; Dönüşüm</button>
           <button type="button" class="drawer-item" id="btnDrawerPaste">↳ Tablo / Metin Verisi Yapıştır</button>
           <button type="button" class="drawer-item" id="btnDrawerAtlas">↳ Karar Şeması Atlası</button>
           <button type="button" class="drawer-item" id="btnDrawerInstall">↳ Telefona Uygulama Olarak Kur</button>
@@ -2821,6 +3027,7 @@ tr.sig-row { background: var(--surface-2); }
             <input type="file" id="fileInput" accept=".csv,.tsv,.txt,.xlsx" hidden />
           </div>
           <button type="button" class="btn btn-sm btn-block" id="btnPaste" style="margin-top:8px;">Tablo veya Metin Verisi Yapıştır</button>
+          <button type="button" class="btn btn-teal btn-sm btn-block" id="btnOpenDataPrep" style="margin-top:8px;">Veri Hazırlama &amp; Dönüşüm</button>
           <div class="field" style="margin-top:10px;margin-bottom:4px;">
             <label for="sampleSelect">Hazır Örnek Veriler (21 R / Python Seti)</label>
             <select id="sampleSelect"></select>
@@ -2865,9 +3072,12 @@ tr.sig-row { background: var(--surface-2); }
         </section>
 
         <section class="card" id="an-sec-types">
-          <div class="card-header">
+          <div class="card-header" style="gap:6px;flex-wrap:wrap;">
             <h2 class="card-title"><span class="step-num">3</span> Değişken Türleri</h2>
-            <button type="button" class="btn btn-sm" id="btnPreviewData">Veriyi Gör</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm" id="btnOpenDataPrepTop">Düzenle</button>
+              <button type="button" class="btn btn-sm" id="btnPreviewData">Veriyi Gör</button>
+            </div>
           </div>
           <div style="font-size:11.5px;color:var(--text-soft);margin-bottom:8px;">Sistem ölçme düzeyini otomatik algılar; gerekirse değiştirebilirsiniz.</div>
           <div id="varTypesList" style="max-height:220px;overflow-y:auto;"></div>
@@ -3075,6 +3285,57 @@ tr.sig-row { background: var(--surface-2); }
           <div id="problemQueueList"></div>
         </div>
 
+        <div class="card" id="rpt-cfg-table1" style="margin-bottom:14px;">
+          <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 class="card-title">Özel Akademik Özet Tablo Kurucu (APA Tablo 1)</h3>
+              <div style="font-size:11.5px;color:var(--text-soft);">Seçtiğiniz gruplama değişkenine göre Ort. ± SS, Medyan (ÇAG), n (%) ve karşılaştırma p-değeri üretir.</div>
+            </div>
+            <span class="badge badge-primary">APA 7. Sürüm</span>
+          </div>
+          <div class="t1-grid">
+            <div>
+              <div class="field">
+                <label for="t1GroupCol">Gruplama Değişkeni</label>
+                <select id="t1GroupCol"></select>
+              </div>
+              <div class="field">
+                <label for="t1NumFormat">Sayısal Özet Biçimi</label>
+                <select id="t1NumFormat">
+                  <option value="auto" selected>Otomatik (Normalliğe Göre)</option>
+                  <option value="mean_sd">Ortalama ± SS</option>
+                  <option value="median_iqr">Medyan (ÇAG)</option>
+                  <option value="both">Her İkisi (Ort. ± SS ve Medyan)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="t1Title">Tablo Başlığı (boşsa otomatik)</label>
+                <input type="text" id="t1Title" placeholder="Tablo 1. Demografik ve Betimsel Özellikler" />
+              </div>
+              <div class="field">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;font-size:12px;">
+                  <input type="checkbox" id="t1IncludeP" checked /> Karşılaştırma p-değeri sütunu ekle
+                </label>
+              </div>
+              <div class="field">
+                <label>Özetlenecek Değişkenler</label>
+                <div id="t1VarsBox"></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-teal btn-sm" id="btnAddTable1ToReport" style="flex:1;">Tablo 1'i Rapora Ekle</button>
+                <button type="button" class="btn btn-sm" id="btnCopyTable1Tsv">TSV Kopyala</button>
+              </div>
+            </div>
+            <div class="t1-preview-box" id="t1Preview">
+              <div style="padding:24px;text-align:center;color:var(--text-soft);font-size:12.5px;">APA Tablo 1 canlı önizlemesi burada görünür.</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <strong style="font-size:12.8px;">Rapora Eklenen Özel Tablolar</strong>
+            <div id="customTablesList" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
         <div class="card" id="rpt-cfg-charts">
           <div class="card-header">
             <h3 class="card-title">Özel Grafik Oluşturucu (10 Grafik Türü)</h3>
@@ -3248,6 +3509,110 @@ tr.sig-row { background: var(--surface-2); }
       <div class="flowchart-wrap" id="atlasContainer"></div>
     </div>
   </div>
+
+  <!-- Veri Hazırlama & Dönüşüm Çekmecesi (v6.0 Faz 2) -->
+  <div class="prep-backdrop" id="dataPrepBackdrop" aria-hidden="true"></div>
+  <aside class="prep-drawer" id="dataPrepDrawer" role="dialog" aria-modal="true" aria-label="Veri Hazırlama ve Dönüşüm" aria-hidden="true">
+    <div class="prep-head">
+      <div>
+        <div class="k-eyebrow">VERİ ÖN-İŞLEME STÜDYOSU</div>
+        <h3>Veri Hazırlama ve Dönüşüm</h3>
+        <div class="prep-head-meta" id="prepDatasetStatus">—</div>
+      </div>
+      <div class="prep-head-actions">
+        <button type="button" class="btn btn-sm" id="btnPrepReset" title="Tüm filtre, doldurma ve dönüşümleri geri al">Sıfırla</button>
+        <button type="button" class="btn btn-sm" id="btnCloseDataPrep" aria-label="Çekmeceyi kapat">Kapat ✕</button>
+      </div>
+    </div>
+    <div class="prep-body">
+      <div class="prep-section">
+        <h4 class="prep-section-title">1. Değişken Tipi (Sayısal ↔ Kategorik)</h4>
+        <div id="prepTypesList"></div>
+      </div>
+
+      <div class="prep-section">
+        <h4 class="prep-section-title">2. Eksik Veri (NA) Yönetimi</h4>
+        <div class="row-2">
+          <div class="field" style="margin:0;">
+            <label for="prepMissingScope">Kapsam</label>
+            <select id="prepMissingScope"></select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="prepMissingStrategy">İşlem</label>
+            <select id="prepMissingStrategy">
+              <option value="drop_rows">Eksik Satırları Sil</option>
+              <option value="median">Medyan ile Doldur</option>
+              <option value="mean">Ortalama ile Doldur</option>
+              <option value="mode">Mod (En Sık) ile Doldur</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" id="btnPrepApplyMissing" style="margin-top:10px;">Eksik Veri İşlemini Uygula</button>
+      </div>
+
+      <div class="prep-section">
+        <h4 class="prep-section-title">3. Satır Filtreleme</h4>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="prepFilterCol">Değişken</label>
+          <select id="prepFilterCol"></select>
+        </div>
+        <div class="row-2">
+          <div class="field" style="margin:0;">
+            <label for="prepFilterOp">Koşul</label>
+            <select id="prepFilterOp">
+              <option value="eq">Eşittir (=)</option>
+              <option value="neq">Eşit Değildir (≠)</option>
+              <option value="gt">Büyüktür (&gt;)</option>
+              <option value="gte">Büyük veya Eşit (≥)</option>
+              <option value="lt">Küçüktür (&lt;)</option>
+              <option value="lte">Küçük veya Eşit (≤)</option>
+              <option value="contains">İçerir</option>
+              <option value="not_empty">Boş Değil</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="prepFilterVal">Değer</label>
+            <input type="text" id="prepFilterVal" placeholder="Ör. 3000 veya Adelie" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" id="btnPrepApplyFilter" style="margin-top:10px;">Filtreyi Uygula</button>
+      </div>
+
+      <div class="prep-section">
+        <h4 class="prep-section-title">4. Matematiksel Dönüşümler</h4>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="prepTransCol">Sayısal Değişken</label>
+          <select id="prepTransCol"></select>
+        </div>
+        <div class="row-2">
+          <div class="field" style="margin:0;">
+            <label for="prepTransFn">Dönüşüm</label>
+            <select id="prepTransFn">
+              <option value="log10">log₁₀(x)</option>
+              <option value="ln">Doğal logaritma ln(x)</option>
+              <option value="sqrt">Karekök √x</option>
+              <option value="zscore">Z-skoru ((x − x̄) / s)</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="prepTransMode">Hedef</label>
+            <select id="prepTransMode">
+              <option value="new_col">Yeni Sütun Ekle</option>
+              <option value="replace">Üzerine Yaz</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-teal btn-sm btn-block" id="btnPrepApplyTrans" style="margin-top:10px;">Dönüşümü Uygula</button>
+      </div>
+
+      <div class="prep-section">
+        <h4 class="prep-section-title">5. İşlem Geçmişi</h4>
+        <ul class="prep-history-list" id="prepHistoryList">
+          <li>Henüz ön-işleme adımı uygulanmadı.</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
 
   <!-- Genel Komut & Arama Paleti (Ctrl+K / Cmd+K) -->
   <div class="cmd-backdrop" id="cmdPaletteModal" aria-hidden="true">
@@ -8276,11 +8641,86 @@ tr.sig-row { background: var(--surface-2); }
     return { labels: useCols, values };
   }
 
-  function resolveBinding(item, overrideSampleKey) {
-    const sampleKey = pickDefaultSampleKey(item, overrideSampleKey);
-    const prof = profileSample(sampleKey) || profileSample('penguins');
-    const preset = PRESETS[item.id];
-    const { xCol, yCol, gCol, sizeCol, cols, c1, c2, c3 } = resolveCols(prof, item, preset);
+  function getActiveDataset() {
+    if (typeof globalThis !== 'undefined' && globalThis.IAYB && typeof globalThis.IAYB.getActiveDataset === 'function') {
+      const a = globalThis.IAYB.getActiveDataset();
+      if (a && Array.isArray(a.rows) && a.rows.length > 0) return a;
+    }
+    return null;
+  }
+
+  function profileActiveDataset() {
+    const active = getActiveDataset();
+    if (!active) return null;
+    const headers = Array.isArray(active.headers) && active.headers.length
+      ? active.headers
+      : Object.keys(active.rows[0] || {});
+    const numericCols = [];
+    const catCols = [];
+    const profMap = new Map();
+    if (Array.isArray(active.profiles)) {
+      active.profiles.forEach(p => profMap.set(p.name, p));
+    }
+    headers.forEach(h => {
+      const mp = profMap.get(h);
+      if (mp && typeof mp.isNumeric === 'boolean') {
+        if (mp.isNumeric) numericCols.push(h);
+        else catCols.push(h);
+        return;
+      }
+      let numOk = 0, nonEmpty = 0;
+      const uniq = new Set();
+      for (let i = 0; i < active.rows.length; i++) {
+        const raw = active.rows[i][h];
+        if (raw === null || raw === undefined || raw === '') continue;
+        nonEmpty++;
+        uniq.add(String(raw));
+        if (Number.isFinite(toNum(raw))) numOk++;
+      }
+      if (nonEmpty > 0 && numOk / nonEmpty >= 0.85 && uniq.size > 4) {
+        numericCols.push(h);
+      } else {
+        catCols.push(h);
+      }
+    });
+    return {
+      key: '__ACTIVE__',
+      isActive: true,
+      title: active.title || 'Aktif Yüklenen Verim',
+      shortTitle: String(active.title || 'Aktif Veri').replace(/\s*\([^)]*\)\s*$/, ''),
+      n: active.rows.length,
+      headers,
+      rows: active.rows,
+      numericCols,
+      catCols
+    };
+  }
+
+  function resolveBinding(item, overrideSampleKey, colOverrides) {
+    let prof = null;
+    let sampleKey = null;
+    if (overrideSampleKey === '__ACTIVE__') {
+      prof = profileActiveDataset();
+      sampleKey = '__ACTIVE__';
+    }
+    if (!prof) {
+      sampleKey = pickDefaultSampleKey(item, overrideSampleKey === '__ACTIVE__' ? null : overrideSampleKey);
+      prof = profileSample(sampleKey) || profileSample('penguins');
+    }
+    const preset = sampleKey === '__ACTIVE__' ? null : PRESETS[item.id];
+    const resolved = resolveCols(prof, item, preset);
+    let { xCol, yCol, gCol, sizeCol, cols, c1, c2, c3 } = resolved;
+    if (colOverrides && typeof colOverrides === 'object') {
+      if (colOverrides.x && prof.headers.includes(colOverrides.x)) xCol = colOverrides.x;
+      if (colOverrides.y && prof.headers.includes(colOverrides.y)) yCol = colOverrides.y;
+      if (colOverrides.g && prof.headers.includes(colOverrides.g)) {
+        gCol = colOverrides.g;
+        c1 = colOverrides.g;
+      }
+      if (colOverrides.x && prof.headers.includes(colOverrides.x) && prof.catCols.includes(colOverrides.x)) {
+        c2 = colOverrides.x;
+      }
+    }
 
     // Nokta verisi (Scatter / Bubble / SPLOM / Beeswarm)
     const points = [];
@@ -8351,9 +8791,13 @@ tr.sig-row { background: var(--surface-2); }
 
     return {
       sampleKey: prof.key,
+      isActive: Boolean(prof.isActive),
       sampleTitle: prof.title,
       shortTitle: prof.shortTitle,
       n: prof.n,
+      headers: prof.headers,
+      numericCols: prof.numericCols,
+      catCols: prof.catCols,
       subtitle: `${prof.title} (n = ${prof.n}) — ${colsSummary}`,
       colsSummary,
       xCol,
@@ -8383,16 +8827,26 @@ tr.sig-row { background: var(--surface-2); }
     const samples = getSamples();
     const keys = Object.keys(samples);
     const k = item.kind;
+    let list;
     if (k === 'choropleth' || k === 'spike-map' || k === 'cartogram') {
-      return ['usarrests', 'penguins', 'titanic', 'salaries'].filter(x => samples[x]).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+      list = ['usarrests', 'penguins', 'titanic', 'salaries'].filter(x => samples[x]).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+    } else if (k === 'splom' || k === 'radar' || k === 'chord' || k === 'force' || k === 'edge-bundling' || k === 'arc') {
+      list = keys.filter(x => (profileSample(x)?.numericCols.length || 0) >= 3).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+    } else if (k === 'treemap' || k === 'sunburst' || k === 'icicle' || k === 'circle-pack' || k === 'indented-tree' || k === 'sankey' || k === 'marimekko') {
+      list = keys.filter(x => (profileSample(x)?.catCols.length || 0) >= 2).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+    } else {
+      list = keys.map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
     }
-    if (k === 'splom' || k === 'radar' || k === 'chord' || k === 'force' || k === 'edge-bundling' || k === 'arc') {
-      return keys.filter(x => (profileSample(x)?.numericCols.length || 0) >= 3).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+    const active = getActiveDataset();
+    if (active) {
+      list.unshift({
+        key: '__ACTIVE__',
+        title: `Aktif Yüklenen Verim (${active.title})`,
+        n: active.rows.length,
+        isActive: true
+      });
     }
-    if (k === 'treemap' || k === 'sunburst' || k === 'icicle' || k === 'circle-pack' || k === 'indented-tree' || k === 'sankey' || k === 'marimekko') {
-      return keys.filter(x => (profileSample(x)?.catCols.length || 0) >= 2).map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
-    }
-    return keys.map(x => ({ key: x, title: samples[x].title, n: samples[x].rows.length }));
+    return list;
   }
 
   function generateRealChartCode(item, b) {
@@ -8665,6 +9119,356 @@ tr.sig-row { background: var(--surface-2); }
     profileDataset,
     isMetricType,
     isCategoricalType
+  };
+});
+
+</script>
+  <script>
+/* ============================================================================
+ * Kamgouz — Veri Ön-İşleme ve Dönüşüm Motoru (v6.0 Faz 2)
+ * ----------------------------------------------------------------------------
+ * Saf JavaScript (DOM bağımsız, CommonJS + globalThis.IAYB.dataPrep):
+ *   - Değişken tipi zorlama (Sayısal ↔ Kategorik / 5 ölçme düzeyi)
+ *   - Eksik veri (NA) satır silme veya medyan / ortalama / mod ile doldurma
+ *   - Satır filtreleme (sayısal ve Türkçe metin karşılaştırma operatörleri)
+ *   - Değişken dönüşümleri (log10, ln, sqrt, Z-skoru)
+ * ============================================================================ */
+(function (root, factory) {
+  let desc, profiler;
+  if (typeof module === 'object' && module.exports) {
+    desc = require('../core/descriptive.js');
+    profiler = require('./profiler.js');
+  } else {
+    desc = root.IAYB && root.IAYB.desc;
+    profiler = root.IAYB && root.IAYB.profiler;
+  }
+  const api = factory(desc, profiler);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.IAYB = root.IAYB || {};
+  root.IAYB.dataPrep = api;
+  root.Kamgouz = root.IAYB;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (desc, profiler) {
+  'use strict';
+
+  const VALID_TYPES = ['continuous', 'discrete', 'ordinal', 'nominal', 'binary'];
+
+  function cloneRows(rows) {
+    return (rows || []).map(r => Object.assign({}, r));
+  }
+
+  function isMissing(val) {
+    if (val === null || val === undefined) return true;
+    const s = String(val).trim();
+    if (s === '') return true;
+    return /^(na|nan|null|n\/a|-)$/i.test(s);
+  }
+
+  function parseNumTR(val) {
+    if (isMissing(val)) return NaN;
+    if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+    const norm = String(val).trim().replace(',', '.');
+    if (!/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(norm)) return NaN;
+    const n = Number(norm);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function fmtCleanNum(x, digits) {
+    const d = digits === undefined ? 4 : digits;
+    if (!Number.isFinite(x)) return '';
+    const v = Number(x.toFixed(d));
+    return Object.is(v, -0) ? '0' : String(v);
+  }
+
+  function uniqueColName(headers, baseName) {
+    if (!headers.includes(baseName)) return baseName;
+    let i = 2;
+    while (headers.includes(`${baseName}_${i}`)) i++;
+    return `${baseName}_${i}`;
+  }
+
+  function applyTypeOverride(profiles, rows, colName, targetType) {
+    if (!VALID_TYPES.includes(targetType)) {
+      throw new Error('Geçersiz değişken ölçme düzeyi seçildi.');
+    }
+    const p = (profiles || []).find(x => x.name === colName);
+    if (!p) return profiles;
+
+    const isNum = targetType === 'continuous' || targetType === 'discrete';
+    p.type = targetType;
+    p.isNumeric = isNum;
+    p.scaleLabel = (profiler && profiler.SCALE_LABELS && profiler.SCALE_LABELS[targetType]) || targetType;
+
+    const rawVals = (rows || []).map(r => r[colName]);
+    if (isNum) {
+      const nums = rawVals.map(parseNumTR).filter(Number.isFinite);
+      if (desc && typeof desc.summary === 'function') {
+        p.summary = desc.summary(nums);
+      }
+      p.n = nums.length;
+      p.missing = (rows || []).length - nums.length;
+    } else {
+      const nonEmpty = rawVals.filter(v => !isMissing(v)).map(v => String(v).trim());
+      if (desc && typeof desc.frequencyTable === 'function') {
+        p.summary = desc.frequencyTable(nonEmpty);
+      }
+      p.n = nonEmpty.length;
+      p.missing = (rows || []).length - nonEmpty.length;
+    }
+    return profiles;
+  }
+
+  function applyAllTypeOverrides(profiles, rows, overrides) {
+    if (!overrides) return profiles;
+    Object.keys(overrides).forEach(col => {
+      if (profiles.some(p => p.name === col)) {
+        applyTypeOverride(profiles, rows, col, overrides[col]);
+      }
+    });
+    return profiles;
+  }
+
+  function computeMode(values) {
+    const counts = new Map();
+    let bestVal = '';
+    let bestCount = -1;
+    values.forEach(v => {
+      if (isMissing(v)) return;
+      const s = String(v).trim();
+      const c = (counts.get(s) || 0) + 1;
+      counts.set(s, c);
+      if (c > bestCount) {
+        bestCount = c;
+        bestVal = s;
+      }
+    });
+    return bestCount > 0 ? bestVal : '';
+  }
+
+  function handleMissing(headers, rows, opts) {
+    opts = opts || {};
+    const scope = opts.scope || '__ALL__';
+    const strategy = opts.strategy || 'drop_rows';
+    const targetCols = scope === '__ALL__' ? headers.slice() : [scope].filter(c => headers.includes(c));
+    if (!targetCols.length) {
+      throw new Error('Eksik veri işlemi için geçerli değişken bulunamadı.');
+    }
+
+    if (strategy === 'drop_rows') {
+      const kept = [];
+      let removedCount = 0;
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const hasMiss = targetCols.some(c => isMissing(r[c]));
+        if (hasMiss) removedCount++;
+        else kept.push(Object.assign({}, r));
+      }
+      if (!kept.length) {
+        throw new Error('İşlem sonucunda hiç veri satırı kalmıyor.');
+      }
+      const scopeLabel = scope === '__ALL__' ? 'tüm değişkenler' : scope;
+      return {
+        headers: headers.slice(),
+        rows: kept,
+        removedCount,
+        imputedCount: 0,
+        summaryTR: removedCount > 0
+          ? `Eksik veri silindi (${scopeLabel}): ${removedCount} satır çıkarıldı, ${kept.length} satır kaldı.`
+          : `Eksik veri bulunamadı (${scopeLabel}); satır sayısı değişmedi (${kept.length}).`
+      };
+    }
+
+    const newRows = cloneRows(rows);
+    let imputedCount = 0;
+    const details = [];
+
+    targetCols.forEach(col => {
+      const missingIndices = [];
+      for (let i = 0; i < newRows.length; i++) {
+        if (isMissing(newRows[i][col])) missingIndices.push(i);
+      }
+      if (!missingIndices.length) return;
+
+      let fillVal = null;
+      if (strategy === 'mean' || strategy === 'median') {
+        const nums = [];
+        for (let i = 0; i < newRows.length; i++) {
+          const x = parseNumTR(newRows[i][col]);
+          if (Number.isFinite(x)) nums.push(x);
+        }
+        if (!nums.length) return;
+        const stat = strategy === 'mean'
+          ? (desc ? desc.mean(nums) : nums.reduce((a, b) => a + b, 0) / nums.length)
+          : (desc ? desc.median(nums) : nums.slice().sort((a, b) => a - b)[Math.floor(nums.length / 2)]);
+        fillVal = fmtCleanNum(stat, 4);
+      } else if (strategy === 'mode') {
+        const m = computeMode(newRows.map(r => r[col]));
+        if (m === '') return;
+        fillVal = m;
+      } else {
+        throw new Error('Desteklenmeyen eksik veri stratejisi.');
+      }
+
+      missingIndices.forEach(idx => {
+        newRows[idx][col] = fillVal;
+        imputedCount++;
+      });
+      details.push(`${col} (${missingIndices.length} → ${fillVal})`);
+    });
+
+    const stratLabel = strategy === 'mean' ? 'ortalama' : strategy === 'median' ? 'medyan' : 'mod';
+    return {
+      headers: headers.slice(),
+      rows: newRows,
+      removedCount: 0,
+      imputedCount,
+      summaryTR: imputedCount > 0
+        ? `Eksik veriler ${stratLabel} ile dolduruldu: ${imputedCount} hücre (${details.slice(0, 4).join(', ')}${details.length > 4 ? '…' : ''}).`
+        : `Seçilen kapsamda doldurulacak eksik sayısal/kategorik hücre bulunamadı.`
+    };
+  }
+
+  function filterRows(headers, rows, rule) {
+    rule = rule || {};
+    const col = rule.col;
+    const op = rule.op || 'eq';
+    const rawTarget = rule.value !== undefined && rule.value !== null ? String(rule.value).trim() : '';
+
+    if (!col || !headers.includes(col)) {
+      throw new Error('Filtreleme için geçerli bir sütun seçin.');
+    }
+    if (op !== 'not_empty' && rawTarget === '') {
+      throw new Error('Filtre değerini girin.');
+    }
+
+    const numTarget = parseNumTR(rawTarget);
+    const foldTarget = rawTarget.toLocaleLowerCase('tr-TR');
+
+    const filtered = rows.filter(r => {
+      const cell = r[col];
+      if (op === 'not_empty') return !isMissing(cell);
+      if (isMissing(cell)) return false;
+
+      const cellNum = parseNumTR(cell);
+      const bothNum = Number.isFinite(cellNum) && Number.isFinite(numTarget);
+      const cellStr = String(cell).trim().toLocaleLowerCase('tr-TR');
+
+      if (op === 'eq') return bothNum ? cellNum === numTarget : cellStr === foldTarget;
+      if (op === 'neq') return bothNum ? cellNum !== numTarget : cellStr !== foldTarget;
+      if (op === 'gt') return bothNum ? cellNum > numTarget : cellStr > foldTarget;
+      if (op === 'gte') return bothNum ? cellNum >= numTarget : cellStr >= foldTarget;
+      if (op === 'lt') return bothNum ? cellNum < numTarget : cellStr < foldTarget;
+      if (op === 'lte') return bothNum ? cellNum <= numTarget : cellStr <= foldTarget;
+      if (op === 'contains') return cellStr.includes(foldTarget);
+      throw new Error('Bilinmeyen filtre operatörü.');
+    }).map(r => Object.assign({}, r));
+
+    if (!filtered.length) {
+      throw new Error('Filtre koşuluna uyan gözlem bulunamadı.');
+    }
+
+    const opLabels = {
+      eq: '=', neq: '≠', gt: '>', gte: '≥', lt: '<', lte: '≤',
+      contains: 'içerir', not_empty: 'boş değil'
+    };
+    const expr = op === 'not_empty' ? `${col} boş değil` : `${col} ${opLabels[op] || op} "${rawTarget}"`;
+    return {
+      headers: headers.slice(),
+      rows: filtered,
+      beforeCount: rows.length,
+      afterCount: filtered.length,
+      summaryTR: `Filtre uygulandı (${expr}): ${rows.length} → ${filtered.length} gözlem.`
+    };
+  }
+
+  function transformColumn(headers, rows, opts) {
+    opts = opts || {};
+    const col = opts.col;
+    const fn = opts.fn || 'log10';
+    const mode = opts.mode || 'new_col';
+
+    if (!col || !headers.includes(col)) {
+      throw new Error('Dönüşüm için geçerli bir sütun seçin.');
+    }
+    if (!['log10', 'ln', 'sqrt', 'zscore'].includes(fn)) {
+      throw new Error('Geçersiz dönüşüm fonksiyonu seçildi.');
+    }
+
+    const parsed = rows.map(r => parseNumTR(r[col]));
+    const finiteVals = parsed.filter(Number.isFinite);
+    if (finiteVals.length < 2) {
+      throw new Error(`"${col}" sütununda dönüşüm için yeterli sayısal değer bulunamadı.`);
+    }
+
+    let meanVal = 0;
+    let sdVal = 1;
+    if (fn === 'zscore') {
+      meanVal = finiteVals.reduce((a, b) => a + b, 0) / finiteVals.length;
+      const v = finiteVals.reduce((a, b) => a + (b - meanVal) * (b - meanVal), 0) / (finiteVals.length - 1);
+      sdVal = Math.sqrt(v);
+      if (!Number.isFinite(sdVal) || sdVal === 0) {
+        throw new Error(`"${col}" sütununun standart sapması 0 olduğu için Z-skoru hesaplanamıyor.`);
+      }
+    }
+
+    const suffix = fn === 'zscore' ? 'z' : fn;
+    const nextHeaders = headers.slice();
+    const targetCol = mode === 'replace' ? col : uniqueColName(nextHeaders, `${col}_${suffix}`);
+    if (mode !== 'replace') nextHeaders.push(targetCol);
+
+    let validCount = 0;
+    let skippedCount = 0;
+    const nextRows = rows.map((r, i) => {
+      const copy = Object.assign({}, r);
+      const x = parsed[i];
+      if (!Number.isFinite(x)) {
+        copy[targetCol] = '';
+        skippedCount++;
+        return copy;
+      }
+      let out = NaN;
+      if (fn === 'log10') out = x > 0 ? Math.log10(x) : NaN;
+      else if (fn === 'ln') out = x > 0 ? Math.log(x) : NaN;
+      else if (fn === 'sqrt') out = x >= 0 ? Math.sqrt(x) : NaN;
+      else if (fn === 'zscore') out = (x - meanVal) / sdVal;
+
+      if (Number.isFinite(out)) {
+        copy[targetCol] = fmtCleanNum(out, 4);
+        validCount++;
+      } else {
+        copy[targetCol] = '';
+        skippedCount++;
+      }
+      return copy;
+    });
+
+    if (validCount < 1) {
+      throw new Error(`"${col}" sütununda ${fn} dönüşümüne uygun (pozitif / negatif olmayan) değer yok.`);
+    }
+
+    const fnLabels = { log10: 'log₁₀', ln: 'ln', sqrt: '√', zscore: 'Z-skoru' };
+    return {
+      headers: nextHeaders,
+      rows: nextRows,
+      targetCol,
+      validCount,
+      skippedCount,
+      summaryTR: `${fnLabels[fn]} dönüşümü (${col} → ${targetCol}): ${validCount} değer üretildi${skippedCount ? `, ${skippedCount} boş/uygunsuz atlandı` : ''}.`
+    };
+  }
+
+  return {
+    VALID_TYPES,
+    cloneRows,
+    isMissing,
+    parseNumTR,
+    fmtCleanNum,
+    applyTypeOverride,
+    applyAllTypeOverrides,
+    handleMissing,
+    filterRows,
+    transformColumn
   };
 });
 
@@ -13431,10 +14235,10 @@ tr.sig-row { background: var(--surface-2); }
     return { inner, leg: [{ label: `${b.xCol} (n=${pts.length})`, color: '#4A8B8C' }] };
   }
 
-  function renderChartCore(item, isFull, overrideSampleKey) {
+  function renderChartCore(item, isFull, overrideSampleKey, colOverrides) {
     const adapter = getAdapter();
     if (!adapter) return '<svg viewBox="0 0 360 230"></svg>';
-    const b = adapter.resolveBinding(item, overrideSampleKey);
+    const b = adapter.resolveBinding(item, overrideSampleKey, colOverrides);
     const w = isFull ? 920 : 360;
     const h = isFull ? 520 : 230;
     const pad = isFull ? { t: 48, r: 28, b: 46, l: 64 } : { t: 16, r: 14, b: 24, l: 34 };
@@ -13480,8 +14284,8 @@ tr.sig-row { background: var(--surface-2); }
     return renderChartCore(item, false, overrideSampleKey);
   }
 
-  function renderFullChartSVG(item, overrideSampleKey) {
-    return renderChartCore(item, true, overrideSampleKey);
+  function renderFullChartSVG(item, overrideSampleKey, colOverrides) {
+    return renderChartCore(item, true, overrideSampleKey, colOverrides);
   }
 
   function attachStageBehavior(stageBox, item) {
@@ -13534,18 +14338,22 @@ tr.sig-row { background: var(--surface-2); }
     };
   }
 
-  function resolveSvgVariables(svgStr) {
-    const isLight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light';
+  function resolveSvgVariables(svgStr, forceLight) {
+    const isLight = forceLight === true
+      ? true
+      : (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light');
     const map = {
       'var(--d3-bg, #13161A)': isLight ? '#FFFFFF' : '#13161A',
       'var(--d3-border, #232830)': isLight ? '#DCDCD4' : '#232830',
       'var(--d3-border, #2C333D)': isLight ? '#DCDCD4' : '#2C333D',
       'var(--d3-grid, #1E242C)': isLight ? '#EAEAE4' : '#1E242C',
+      'var(--d3-axis, #3A424F)': isLight ? '#9AA1AC' : '#3A424F',
       'var(--d3-ink, #F2F2EE)': isLight ? '#0A0C0E' : '#F2F2EE',
       'var(--d3-muted, #8B929B)': isLight ? '#525A65' : '#8B929B'
     };
     let out = String(svgStr || '');
     Object.keys(map).forEach(k => { out = out.split(k).join(map[k]); });
+    out = out.replace(/var\(--d3-[a-z0-9-]+,\s*([^)]+)\)/gi, '$1');
     return out;
   }
 
@@ -14511,6 +15319,377 @@ tr.sig-row { background: var(--surface-2); }
 </script>
   <script>
 /* ============================================================================
+ * Kamgouz — Özel Akademik Özet Tablo Kurucu (APA 7. Sürüm Tablo 1)
+ * ----------------------------------------------------------------------------
+ * Seçilen gruplama değişkenine göre Ortalama ± SS, Medyan (ÇAG) ve n (%)
+ * değerlerini otomatik normallik/homojenlik seçimli p-değerleriyle üretir.
+ * Saf JavaScript (CommonJS + globalThis.IAYB.tableBuilder).
+ * ============================================================================ */
+(function (root, factory) {
+  let dist, desc, assumptions, tests, profiler;
+  if (typeof module === 'object' && module.exports) {
+    dist = require('../core/distributions.js');
+    desc = require('../core/descriptive.js');
+    assumptions = require('../core/assumptions.js');
+    tests = require('../core/tests.js');
+    profiler = require('../engine/profiler.js');
+  } else {
+    const I = root.IAYB || {};
+    dist = I.dist;
+    desc = I.desc;
+    assumptions = I.assumptions;
+    tests = I.tests;
+    profiler = I.profiler;
+  }
+  const api = factory(dist, desc, assumptions, tests, profiler);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.IAYB = root.IAYB || {};
+  root.IAYB.tableBuilder = api;
+  root.Kamgouz = root.IAYB;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (dist, desc, assumptions, tests, profiler) {
+  'use strict';
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function isMiss(v) {
+    if (v === null || v === undefined) return true;
+    const s = String(v).trim();
+    return s === '' || /^(na|nan|null|n\/a|-)$/i.test(s);
+  }
+
+  function fmtNum(x, digits) {
+    if (!Number.isFinite(x)) return '—';
+    return dist && typeof dist.fmtTR === 'function' ? dist.fmtTR(x, digits) : x.toFixed(digits).replace('.', ',');
+  }
+
+  function fmtP(p) {
+    if (p === null || p === undefined || !Number.isFinite(p)) return '—';
+    return dist && typeof dist.fmtP === 'function' ? dist.fmtP(p) : p.toFixed(3);
+  }
+
+  function fmtMeanSd(vals) {
+    const nums = desc.cleanNumeric(vals).values;
+    if (!nums.length) return '—';
+    const s = desc.summary(nums);
+    if (!Number.isFinite(s.mean)) return '—';
+    const sdTxt = Number.isFinite(s.sd) ? fmtNum(s.sd, 2) : '—';
+    return `${fmtNum(s.mean, 2)} ± ${sdTxt}`;
+  }
+
+  function fmtMedianIqr(vals) {
+    const nums = desc.cleanNumeric(vals).values;
+    if (!nums.length) return '—';
+    const s = desc.summary(nums);
+    if (!Number.isFinite(s.median)) return '—';
+    const iqrTxt = Number.isFinite(s.iqr) ? fmtNum(s.iqr, 2) : '—';
+    return `${fmtNum(s.median, 2)} (${iqrTxt})`;
+  }
+
+  function testNumericAcrossGroups(groupItems, alpha) {
+    const valid = groupItems.filter(g => desc.cleanNumeric(g.values).values.length >= 2);
+    if (valid.length < 2) return { p: null, testName: '' };
+
+    const normOk = valid.every(g => {
+      const nums = desc.cleanNumeric(g.values).values;
+      if (nums.length < 3) return false;
+      try {
+        const sw = assumptions.shapiroWilk(nums, alpha);
+        return sw && sw.passed === true;
+      } catch {
+        return false;
+      }
+    });
+
+    try {
+      if (valid.length === 2) {
+        const v1 = desc.cleanNumeric(valid[0].values).values;
+        const v2 = desc.cleanNumeric(valid[1].values).values;
+        if (normOk) {
+          let eqVar = false;
+          try {
+            const lev = assumptions.leveneTest([v1, v2], 'median', alpha);
+            eqVar = Boolean(lev && lev.passed === true);
+          } catch {}
+          const r = tests.twoSampleTTest(v1, v2, { equalVar: eqVar, alpha });
+          return { p: r.p, testName: eqVar ? 'Student t' : 'Welch t' };
+        }
+        const r = tests.mannWhitneyU(v1, v2, { alpha });
+        return { p: r.p, testName: 'Mann–Whitney U' };
+      }
+
+      const cleanObjs = valid.map(g => ({ label: g.label, values: desc.cleanNumeric(g.values).values }));
+      const cleanArrs = cleanObjs.map(g => g.values);
+      if (normOk) {
+        let eqVar = false;
+        try {
+          const lev = assumptions.leveneTest(cleanArrs, 'median', alpha);
+          eqVar = Boolean(lev && lev.passed === true);
+        } catch {}
+        if (eqVar) {
+          const r = tests.oneWayAnova(cleanObjs, alpha);
+          return { p: r.p, testName: 'Tek yönlü ANOVA' };
+        }
+        const r = tests.welchAnova(cleanObjs, alpha);
+        return { p: r.p, testName: 'Welch ANOVA' };
+      }
+      const r = tests.kruskalWallis(cleanObjs, alpha);
+      return { p: r.p, testName: 'Kruskal–Wallis' };
+    } catch {
+      return { p: null, testName: '' };
+    }
+  }
+
+  function testCategoricalAcrossGroups(rows, varCol, groupCol, alpha) {
+    const a = [];
+    const b = [];
+    rows.forEach(r => {
+      if (!isMiss(r[varCol]) && !isMiss(r[groupCol])) {
+        a.push(String(r[varCol]).trim());
+        b.push(String(r[groupCol]).trim());
+      }
+    });
+    if (a.length < 2) return { p: null, testName: '' };
+    try {
+      const ct = desc.buildContingencyTable(a, b);
+      if (ct.rowLabels.length < 2 || ct.colLabels.length < 2) return { p: null, testName: '' };
+      const chk = assumptions.checkContingencyAssumptions(ct.matrix);
+      const is2x2 = ct.rowLabels.length === 2 && ct.colLabels.length === 2;
+      if (is2x2 && chk && !chk.passed) {
+        const r = tests.fisherExactTest(ct, alpha);
+        return { p: r.p, testName: 'Fisher kesin' };
+      }
+      const r = tests.chiSquareIndependence(ct, { alpha });
+      return { p: r.p, testName: 'Ki-kare' };
+    } catch {
+      return { p: null, testName: '' };
+    }
+  }
+
+  function buildApaTable1(opts) {
+    opts = opts || {};
+    const rows = opts.rows || [];
+    const profiles = opts.profiles || (profiler ? profiler.profileDataset(opts.headers || [], rows) : []);
+    const allHeaders = opts.headers || profiles.map(p => p.name);
+    const rawGroup = opts.groupCol || '';
+    const hasGroup = Boolean(rawGroup && !rawGroup.startsWith('(Grupsuz') && allHeaders.includes(rawGroup));
+    const groupCol = hasGroup ? rawGroup : null;
+    const numericFormat = opts.numericFormat || 'auto';
+    const includeP = hasGroup && opts.includeP !== false;
+    const alpha = typeof opts.alpha === 'number' ? opts.alpha : 0.05;
+
+    let selectedCols = Array.isArray(opts.selectedCols) && opts.selectedCols.length
+      ? opts.selectedCols.filter(c => allHeaders.includes(c) && c !== groupCol)
+      : profiles.filter(p => !p.isIdLike && p.name !== groupCol).slice(0, 8).map(p => p.name);
+
+    if (!selectedCols.length) {
+      throw new Error('Tablo 1 için en az bir değişken seçin.');
+    }
+
+    // Gruplama
+    const groupOrder = [];
+    const groupBuckets = new Map();
+    if (groupCol) {
+      rows.forEach(r => {
+        if (isMiss(r[groupCol])) return;
+        const g = String(r[groupCol]).trim();
+        if (!groupBuckets.has(g)) {
+          groupOrder.push(g);
+          groupBuckets.set(g, []);
+        }
+        groupBuckets.get(g).push(r);
+      });
+    }
+    const useGroups = hasGroup && groupOrder.length >= 2 && groupOrder.length <= 12;
+    const usedGroupList = useGroups ? groupOrder : [];
+    const totalN = useGroups ? usedGroupList.reduce((s, g) => s + groupBuckets.get(g).length, 0) : rows.length;
+    const showP = useGroups && includeP;
+
+    const headers = ['Değişken', `Tüm Örneklem (N = ${totalN})`];
+    usedGroupList.forEach(g => headers.push(`${g} (n = ${groupBuckets.get(g).length})`));
+    if (showP) headers.push('p-değeri');
+
+    const tableRows = [];
+    const usedTests = new Set();
+
+    selectedCols.forEach(col => {
+      const prof = profiles.find(p => p.name === col);
+      const isNum = prof ? Boolean(prof.isNumeric) : false;
+
+      if (isNum) {
+        const allVals = rows.map(r => r[col]);
+        const groupVals = usedGroupList.map(g => ({ label: g, values: groupBuckets.get(g).map(r => r[col]) }));
+        let pVal = null;
+        let testName = '';
+        if (showP) {
+          const tRes = testNumericAcrossGroups(groupVals, alpha);
+          pVal = tRes.p;
+          testName = tRes.testName;
+          if (testName) usedTests.add(testName);
+        }
+
+        let fmt = numericFormat;
+        if (fmt === 'auto') {
+          const cleanAll = desc.cleanNumeric(allVals).values;
+          let isNorm = false;
+          if (cleanAll.length >= 3) {
+            try {
+              const sw = assumptions.shapiroWilk(cleanAll, alpha);
+              isNorm = Boolean(sw && sw.passed === true);
+            } catch {}
+          }
+          fmt = isNorm ? 'mean_sd' : 'median_iqr';
+        }
+
+        if (fmt === 'both') {
+          const cells1 = [`${col}, Ort. ± SS`, fmtMeanSd(allVals)];
+          usedGroupList.forEach((_, gi) => cells1.push(fmtMeanSd(groupVals[gi].values)));
+          if (showP) cells1.push(pVal !== null ? fmtP(pVal) : '—');
+          tableRows.push({ cells: cells1, highlight: pVal !== null && pVal < alpha });
+
+          const cells2 = [`${col}, Medyan (ÇAG)`, fmtMedianIqr(allVals)];
+          usedGroupList.forEach((_, gi) => cells2.push(fmtMedianIqr(groupVals[gi].values)));
+          if (showP) cells2.push('');
+          tableRows.push({ cells: cells2, isSubRow: true });
+        } else {
+          const useMean = fmt === 'mean_sd';
+          const labelSuffix = useMean ? 'Ort. ± SS' : 'Medyan (ÇAG)';
+          const fn = useMean ? fmtMeanSd : fmtMedianIqr;
+          const cells = [`${col}, ${labelSuffix}`, fn(allVals)];
+          usedGroupList.forEach((_, gi) => cells.push(fn(groupVals[gi].values)));
+          if (showP) cells.push(pVal !== null ? fmtP(pVal) : '—');
+          tableRows.push({ cells, highlight: pVal !== null && pVal < alpha });
+        }
+      } else {
+        // Kategorik değişken: başlık satırı + girintili düzeyler
+        const validRowsAll = rows.filter(r => !isMiss(r[col]));
+        const levels = Array.from(new Set(validRowsAll.map(r => String(r[col]).trim())));
+        levels.sort((a, b) => a.localeCompare(b, 'tr-TR'));
+
+        let pVal = null;
+        if (showP) {
+          const tRes = testCategoricalAcrossGroups(rows, col, groupCol, alpha);
+          pVal = tRes.p;
+          if (tRes.testName) usedTests.add(tRes.testName);
+        }
+
+        const headCells = [`${col}, n (%)`, ''];
+        usedGroupList.forEach(() => headCells.push(''));
+        if (showP) headCells.push(pVal !== null ? fmtP(pVal) : '—');
+        tableRows.push({ cells: headCells, isCategoryHeader: true, highlight: pVal !== null && pVal < alpha });
+
+        levels.slice(0, 12).forEach(lvl => {
+          const allCount = validRowsAll.filter(r => String(r[col]).trim() === lvl).length;
+          const allPct = validRowsAll.length ? (allCount / validRowsAll.length) * 100 : 0;
+          const cells = [lvl, `${allCount} (%${fmtNum(allPct, 1)})`];
+          usedGroupList.forEach(g => {
+            const gValid = groupBuckets.get(g).filter(r => !isMiss(r[col]));
+            const gCnt = gValid.filter(r => String(r[col]).trim() === lvl).length;
+            const gPct = gValid.length ? (gCnt / gValid.length) * 100 : 0;
+            cells.push(`${gCnt} (%${fmtNum(gPct, 1)})`);
+          });
+          if (showP) cells.push('');
+          tableRows.push({ cells, isSubRow: true });
+        });
+      }
+    });
+
+    const title = (opts.title || '').trim() || (groupCol
+      ? `Tablo 1. ${groupCol} Gruplarına Göre Demografik ve Betimsel Özellikler`
+      : 'Tablo 1. Örneklem Betimsel Özellikleri');
+
+    const footParts = ['Sayısal değişkenler ortalama ± standart sapma (Ort. ± SS) veya medyan (çeyrekler arası genişlik, ÇAG); kategorik değişkenler frekans (%) olarak özetlenmiştir.'];
+    if (showP && usedTests.size) {
+      footParts.push(`Uygulanan karşılaştırma testleri: ${Array.from(usedTests).join(', ')} (α = ${fmtNum(alpha, 2)}).`);
+    }
+    const footnote = footParts.join(' ');
+
+    const colVecR = selectedCols.map(c => `"${c}"`).join(', ');
+    const rCode = [
+      `# Kamgouz — ${title}`,
+      'library(gtsummary)',
+      `vars <- c(${colVecR})`,
+      groupCol
+        ? `tbl_summary(veri[, c(vars, "${groupCol}")], by = "${groupCol}") %>% add_p() %>% add_overall()`
+        : 'tbl_summary(veri[, vars])'
+    ].join('\n');
+
+    const pyCode = [
+      `# Kamgouz — ${title}`,
+      'import pandas as pd',
+      `cols = [${colVecR}]`,
+      groupCol
+        ? `print(veri.groupby("${groupCol}")[cols].describe(include="all"))`
+        : 'print(veri[cols].describe(include="all"))'
+    ].join('\n');
+
+    return {
+      isApaTable1: true,
+      title,
+      groupCol: groupCol || '',
+      numericFormat,
+      includeP: showP,
+      selectedCols,
+      headers,
+      rows: tableRows,
+      footnote,
+      rCode,
+      pyCode
+    };
+  }
+
+  function renderApaTableHTML(tbl) {
+    if (!tbl) return '';
+    const head = tbl.headers.map((h, idx) =>
+      `<th class="${idx === 0 ? 'apa-left' : 'apa-num'}">${esc(h)}</th>`
+    ).join('');
+    const body = tbl.rows.map(r => {
+      const cls = [
+        r.isCategoryHeader ? 'apa-cat-head' : '',
+        r.isSubRow ? 'apa-subrow' : '',
+        r.highlight ? 'apa-sig' : ''
+      ].filter(Boolean).join(' ');
+      const tds = r.cells.map((c, idx) =>
+        `<td class="${idx === 0 ? 'apa-left' : 'apa-num'}">${esc(c)}</td>`
+      ).join('');
+      return `<tr class="${cls}">${tds}</tr>`;
+    }).join('');
+    return `
+      <div class="apa-table-block">
+        <div class="apa-table-title">${esc(tbl.title)}</div>
+        <div class="table-wrap">
+          <table class="apa-table rpt-table">
+            <thead><tr>${head}</tr></thead>
+            <tbody>${body}</tbody>
+          </table>
+        </div>
+        ${tbl.footnote ? `<div class="apa-table-note"><em>Not.</em> ${esc(tbl.footnote)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function tableToTSV(tbl) {
+    if (!tbl) return '';
+    const lines = [tbl.title, tbl.headers.join('\t')];
+    tbl.rows.forEach(r => lines.push(r.cells.join('\t')));
+    if (tbl.footnote) lines.push(`Not. ${tbl.footnote}`);
+    return lines.join('\n');
+  }
+
+  return {
+    buildApaTable1,
+    renderApaTableHTML,
+    tableToTSV
+  };
+});
+
+</script>
+  <script>
+/* ============================================================================
  * Kamgouz — Birleşik Çoklu-Test & Çoklu-Grafik Akademik Rapor Üretici (v2)
  * ----------------------------------------------------------------------------
  * Rapor Şeması:
@@ -15126,6 +16305,8 @@ tr.sig-row { background: var(--surface-2); }
       dictTable,
       numSummaryTable,
       catSummaryTable,
+      customTables: Array.isArray(bundle.customTables) ? bundle.customTables : [],
+      dataPrepOps: Array.isArray(bundle.dataPrepOps) ? bundle.dataPrepOps : [],
       edaCharts,
       planTable,
       problems,
@@ -15164,6 +16345,27 @@ tr.sig-row { background: var(--surface-2); }
         <thead><tr>${tbl.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
         <tbody>${tbl.rows.map(r => `<tr class="${r.highlight ? 'rpt-hi' : ''}">${r.cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
       </table>
+    </div>`;
+  }
+
+  function renderApaTableInline(tbl) {
+    if (!tbl) return '';
+    const head = (tbl.headers || []).map((h, i) => `<th class="${i === 0 ? 'apa-left' : 'apa-num'}">${esc(h)}</th>`).join('');
+    const body = (tbl.rows || []).map(r => {
+      const cls = [
+        r.isCategoryHeader ? 'apa-cat-head' : '',
+        r.isSubRow ? 'apa-subrow' : '',
+        r.highlight ? 'apa-sig' : ''
+      ].filter(Boolean).join(' ');
+      return `<tr class="${cls}">${(r.cells || []).map((c, i) => `<td class="${i === 0 ? 'apa-left' : 'apa-num'}">${esc(c)}</td>`).join('')}</tr>`;
+    }).join('');
+    return `<div class="apa-table-block">
+      <div class="apa-table-title">${esc(tbl.title)}</div>
+      <table class="apa-table rpt-table">
+        <thead><tr>${head}</tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+      ${tbl.footnote ? `<div class="apa-table-note"><em>Not.</em> ${esc(tbl.footnote)}</div>` : ''}
     </div>`;
   }
 
@@ -15238,9 +16440,11 @@ tr.sig-row { background: var(--surface-2); }
       <section class="rpt-sec" id="sec-2">
         <h2>2. Veri İnceleme</h2>
         <p class="rpt-justify">İncelenen <strong>${esc(uModel.datasetName)}</strong> veri setinde toplam <strong>${uModel.rowCount}</strong> gözlem ve <strong>${uModel.colCount}</strong> değişken yer almaktadır. Değişkenlerin ölçme düzeyleri, eksik değer durumları ve genel dağılım istatistikleri aşağıda sunulmuştur.</p>
+        ${(uModel.dataPrepOps && uModel.dataPrepOps.length) ? `<p class="rpt-justify"><strong>Veri Ön-İşleme Adımları:</strong> ${uModel.dataPrepOps.map(op => esc(op.summaryTR || op)).join(' · ')}</p>` : ''}
         ${renderHtmlTable(uModel.dictTable)}
         ${uModel.numSummaryTable ? renderHtmlTable(uModel.numSummaryTable) : ''}
         ${uModel.catSummaryTable ? renderHtmlTable(uModel.catSummaryTable) : ''}
+        ${(uModel.customTables || []).map(ct => renderApaTableInline(ct)).join('')}
         ${uModel.edaCharts.length ? `<div class="rpt-subhead">Veri İnceleme Grafikleri</div>${renderFigGrid(uModel.edaCharts, imgMap)}` : ''}
       </section>
 
@@ -15296,6 +16500,17 @@ tr.sig-row { background: var(--surface-2); }
     .rpt-table th,.rpt-table td{border:1px solid ${p.border};padding:5px 7px;text-align:left;}
     .rpt-table th{background:${p.primary};font-weight:700;color:#fff;}
     .rpt-table tr.rpt-hi td{background:${p.hiBg};color:${p.hiText};font-weight:600;}
+    .apa-table-block{margin:14px 0;}
+    .apa-table-title{font-family:-apple-system,Arial,sans-serif;font-size:12px;font-weight:700;color:${p.dark};margin-bottom:5px;}
+    table.apa-table{width:100%;border-collapse:collapse;border-top:2px solid ${p.dark};border-bottom:2px solid ${p.dark};font-family:-apple-system,Arial,sans-serif;font-size:11.5px;}
+    table.apa-table th,table.apa-table td{border:none;padding:5px 8px;background:transparent;color:${p.dark};}
+    table.apa-table thead th{border-bottom:1px solid ${p.dark};background:transparent;color:${p.dark};font-weight:700;}
+    table.apa-table .apa-left{text-align:left;}
+    table.apa-table .apa-num{text-align:right;white-space:nowrap;}
+    table.apa-table tr.apa-cat-head td{font-weight:700;padding-top:8px;}
+    table.apa-table tr.apa-subrow td.apa-left{padding-left:20px;color:#334155;}
+    table.apa-table tr.apa-sig td:last-child{font-weight:700;color:${p.primary};}
+    .apa-table-note{font-family:-apple-system,Arial,sans-serif;font-size:10.5px;color:#475569;margin-top:4px;line-height:1.4;}
     .rpt-fig-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0;}
     .rpt-fig-grid.rpt-fig-single{grid-template-columns:1fr;max-width:560px;margin:8px auto;}
     .rpt-fig{margin:0;border:1px solid ${p.border};padding:8px;border-radius:4px;background:#fff;page-break-inside:avoid;}
@@ -15342,6 +16557,13 @@ tr.sig-row { background: var(--surface-2); }
   table.rpt-table{width:100%;border-collapse:collapse;font-size:9pt;margin:5pt 0;}
   table.rpt-table th, table.rpt-table td{border:0.75pt solid ${pal.border};padding:3.5pt 5pt;}
   table.rpt-table th{background:${pal.primary};color:#fff;font-weight:bold;}
+  table.apa-table{border-top:1.5pt solid ${pal.dark};border-bottom:1.5pt solid ${pal.dark};border-left:none;border-right:none;}
+  table.apa-table th, table.apa-table td{border:none;background:transparent;color:${pal.dark};}
+  table.apa-table thead th{border-bottom:0.75pt solid ${pal.dark};font-weight:bold;color:${pal.dark};background:transparent;}
+  table.apa-table .apa-num{text-align:right;}
+  table.apa-table tr.apa-cat-head td{font-weight:bold;}
+  table.apa-table tr.apa-subrow td.apa-left{padding-left:14pt;}
+  .apa-table-note{font-size:8.5pt;color:#475569;margin-top:3pt;}
   tr.rpt-hi td{background:${pal.hiBg};color:${pal.hiText};font-weight:bold;}
   .rpt-finding,.rpt-conclusion{background:${pal.softBg};border-left:4pt solid ${pal.primary};padding:6pt 9pt;margin:6pt 0;}
   .rpt-badge{font-weight:bold;color:${pal.primary};font-size:9pt;}
@@ -15363,6 +16585,11 @@ tr.sig-row { background: var(--surface-2); }
       'summary(veri)',
       ''
     ];
+    if ((uModel.customTables || []).length) {
+      parts.push('# --- Özel APA Tablo 1 ---');
+      uModel.customTables.forEach(ct => { if (ct.rCode) parts.push(ct.rCode); });
+      parts.push('');
+    }
     if (uModel.edaCharts.length) {
       parts.push('# --- Veri İnceleme Grafikleri ---');
       uModel.edaCharts.forEach(f => { if (f.rCode) parts.push(`# Şekil ${f.figNumber}: ${f.title}\n${f.rCode}`); });
@@ -15389,6 +16616,11 @@ tr.sig-row { background: var(--surface-2); }
       'print(veri.describe(include="all"))',
       ''
     ];
+    if ((uModel.customTables || []).length) {
+      parts.push('# --- Özel APA Tablo 1 ---');
+      uModel.customTables.forEach(ct => { if (ct.pyCode) parts.push(ct.pyCode); });
+      parts.push('');
+    }
     if (uModel.edaCharts.length) {
       parts.push('# --- Veri İnceleme Grafikleri ---');
       uModel.edaCharts.forEach(f => { if (f.pyCode) parts.push(`# Şekil ${f.figNumber}: ${f.title}\n${f.pyCode}`); });
@@ -15447,6 +16679,7 @@ Veri seti: **${uModel.datasetName}** ($N = ${uModel.rowCount}$ gözlem, ${uModel
 \`\`\`{r}
 # veri <- read.csv("veri.csv")
 summary(veri)
+${(uModel.customTables || []).filter(ct => ct.rCode).map(ct => ct.rCode).join('\n')}
 ${uModel.edaCharts.filter(f => f.rCode).map(f => f.rCode).join('\n')}
 \`\`\`
 
@@ -15473,10 +16706,12 @@ ${uModel.meta.notes ? `\n> **Ek Değerlendirme:** ${uModel.meta.notes}\n` : ''}
       blocks.push(t.title);
       blocks.push(t.headers.join('\t'));
       t.rows.forEach(r => blocks.push(r.cells.join('\t')));
+      if (t.footnote) blocks.push(`Not. ${t.footnote}`);
       blocks.push('');
     };
     dump(uModel.dictTable);
     dump(uModel.numSummaryTable);
+    (uModel.customTables || []).forEach(dump);
     dump(uModel.planTable);
     uModel.problems.forEach(p => {
       blocks.push(`=== PROBLEM ${p.number}: ${p.title} ===`);
@@ -15595,6 +16830,21 @@ ${uModel.meta.notes ? `\n> **Ek Değerlendirme:** ${uModel.meta.notes}\n` : ''}
         `Veri seti: ${uModel.datasetName} (N = ${uModel.rowCount}, ${uModel.colCount} değişken)`,
         `Toplam ${uModel.problemCount} istatistiksel problem ve ${uModel.figureCount} grafik incelenmiştir.`
       ]
+    });
+
+    // 2B. Özel APA Tablo 1 Özetleri (varsa)
+    (uModel.customTables || []).forEach((ct, ti) => {
+      slides.push({
+        kind: 'content',
+        section: '2 · APA TABLO 1 ÖZETİ',
+        title: ct.title || `APA Tablo 1 (${ti + 1})`,
+        table: {
+          title: ct.title,
+          headers: ct.headers,
+          rows: (ct.rows || []).slice(0, 12).map(r => ({ cells: r.cells, highlight: r.highlight }))
+        },
+        bullets: ct.footnote ? [ct.footnote] : []
+      });
     });
 
     // 3. Veri İnceleme Grafikleri (varsa 2'şerli slaytlar)
@@ -17288,6 +18538,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
   let activeChartId = null;
   let activeCodeLang = 'r';
   let activeSampleOverride = null;
+  let activeColOverrides = { x: '', y: '', g: '' };
 
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -17442,6 +18693,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       card.addEventListener('click', () => {
         activeChartId = card.dataset.d3Id;
         activeSampleOverride = null;
+        activeColOverrides = { x: '', y: '', g: '' };
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -17449,7 +18701,15 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
   }
 
   function renderDetail(mount, data, adapter, rend, item) {
-    const b = adapter ? adapter.resolveBinding(item, activeSampleOverride) : null;
+    const activeDs = (globalThis.IAYB && typeof globalThis.IAYB.getActiveDataset === 'function')
+      ? globalThis.IAYB.getActiveDataset()
+      : null;
+    if (activeSampleOverride === null && activeDs && activeDs.isCustom) {
+      activeSampleOverride = '__ACTIVE__';
+    }
+
+    const colOv = activeSampleOverride === '__ACTIVE__' ? activeColOverrides : null;
+    const b = adapter ? adapter.resolveBinding(item, activeSampleOverride, colOv) : null;
     const compat = adapter ? adapter.getCompatibleDatasets(item) : [];
     const codeObj = (adapter && b)
       ? adapter.generateRealChartCode(item, b)
@@ -17460,10 +18720,26 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       `<option value="${esc(ds.key)}" ${b && ds.key === b.sampleKey ? 'selected' : ''}>${esc(ds.title)} (n=${ds.n})</option>`
     ).join('');
 
+    const colSelectorsHtml = (b && b.sampleKey === '__ACTIVE__' && Array.isArray(b.headers) && b.headers.length) ? `
+      <div class="d3-col-map-bar">
+        <div class="d3-col-field">
+          <label for="d3-col-x">X Ekseni</label>
+          <select id="d3-col-x" class="k-input">${b.headers.map(h => `<option value="${esc(h)}" ${h === b.xCol ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
+        </div>
+        <div class="d3-col-field">
+          <label for="d3-col-y">Y / Değer</label>
+          <select id="d3-col-y" class="k-input">${b.headers.map(h => `<option value="${esc(h)}" ${h === b.yCol ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
+        </div>
+        <div class="d3-col-field">
+          <label for="d3-col-g">Grup / Kategori</label>
+          <select id="d3-col-g" class="k-input">${b.headers.map(h => `<option value="${esc(h)}" ${h === b.gCol ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
+        </div>
+      </div>` : '';
+
     const previewTable = (b && b.previewRows && b.previewRows.length) ? `
       <div class="d3-sample-preview">
         <div class="d3-preview-head">
-          <span>KULLANILAN ÖRNEK VERİ ÖNİZLEMESİ (İLK ${b.previewRows.length} / ${b.n} SATIR)</span>
+          <span>${b.sampleKey === '__ACTIVE__' ? 'AKTİF YÜKLENEN VERİ ÖNİZLEMESİ' : 'KULLANILAN ÖRNEK VERİ ÖNİZLEMESİ'} (İLK ${b.previewRows.length} / ${b.n} SATIR)</span>
           <span>${esc(b.colsSummary)}</span>
         </div>
         <div class="table-wrap">
@@ -17481,6 +18757,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
           <button type="button" class="k-btn k-btn-ghost" id="d3-back-btn">← Galeriye Dön</button>
           <div class="d3-detail-actions">
             <a href="#d3-code-section" class="k-btn k-btn-ghost" id="d3-scroll-code">↓ Koda İn (R / Python)</a>
+            <button type="button" class="k-btn k-btn-teal" id="d3-add-to-report-btn">Rapora Görsel Olarak Ekle</button>
             <button type="button" class="k-btn k-btn-primary" id="d3-dl-svg-btn">SVG İndir</button>
           </div>
         </div>
@@ -17508,10 +18785,11 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
             <select id="d3-dataset-select" class="k-input">${dsOptions}</select>
           </div>
           <button type="button" class="k-btn k-btn-ghost k-btn-sm" id="d3-open-analysis-btn">Analiz Aracında Aç →</button>
-        </div>` : ''}
+        </div>
+        ${colSelectorsHtml}` : ''}
 
         <div class="d3-stage" id="d3-detail-svg-box">
-          ${rend.renderFullChartSVG(item, activeSampleOverride)}
+          ${rend.renderFullChartSVG(item, activeSampleOverride, colOv)}
         </div>
 
         ${previewTable}
@@ -17539,14 +18817,54 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     if (dsSelect) {
       dsSelect.addEventListener('change', e => {
         activeSampleOverride = e.target.value;
+        activeColOverrides = { x: '', y: '', g: '' };
         renderDetail(mount, data, adapter, rend, item);
+      });
+    }
+
+    ['x', 'y', 'g'].forEach(axis => {
+      const sel = mount.querySelector(`#d3-col-${axis}`);
+      if (sel) {
+        sel.addEventListener('change', e => {
+          activeColOverrides[axis] = e.target.value;
+          renderDetail(mount, data, adapter, rend, item);
+        });
+      }
+    });
+
+    const addReportBtn = mount.querySelector('#d3-add-to-report-btn');
+    if (addReportBtn) {
+      addReportBtn.addEventListener('click', () => {
+        const svg = mount.querySelector('#d3-detail-svg-box svg');
+        if (!svg) return;
+        const resolvedSvg = typeof rend.resolveSvgVariables === 'function'
+          ? rend.resolveSvgVariables(svg.outerHTML, true)
+          : svg.outerHTML;
+        const dsLabel = b ? `${b.shortTitle} (n=${b.n})` : 'D3';
+        if (globalThis.IAYB && typeof globalThis.IAYB.addD3ChartToReport === 'function') {
+          globalThis.IAYB.addD3ChartToReport({
+            chartId: item.id,
+            title: `${item.titleTR} — ${dsLabel}`,
+            caption: `${item.titleTR} (${item.title}) · ${dsLabel}`,
+            svg: resolvedSvg,
+            rCode: codeObj.rCode || '',
+            pyCode: codeObj.pyCode || '',
+            target: 'eda'
+          });
+          addReportBtn.textContent = 'Rapora Eklendi';
+          setTimeout(() => { addReportBtn.textContent = 'Rapora Görsel Olarak Ekle'; }, 1600);
+        }
       });
     }
 
     const openAnalysisBtn = mount.querySelector('#d3-open-analysis-btn');
     if (openAnalysisBtn && b) {
       openAnalysisBtn.addEventListener('click', () => {
-        if (globalThis.IAYB && typeof globalThis.IAYB.openSampleInAnalysis === 'function') {
+        if (b.sampleKey === '__ACTIVE__') {
+          if (globalThis.IAYB && typeof globalThis.IAYB.navigate === 'function') {
+            globalThis.IAYB.navigate('analysis');
+          }
+        } else if (globalThis.IAYB && typeof globalThis.IAYB.openSampleInAnalysis === 'function') {
           globalThis.IAYB.openSampleInAnalysis(b.sampleKey);
         }
       });
@@ -17569,6 +18887,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     mount.querySelector('#d3-back-btn').addEventListener('click', () => {
       activeChartId = null;
       activeSampleOverride = null;
+      activeColOverrides = { x: '', y: '', g: '' };
       render();
     });
 
@@ -17582,9 +18901,9 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     mount.querySelector('#d3-copy-code-btn').addEventListener('click', () => {
       const code = activeCodeLang === 'py' ? codeObj.pyCode : codeObj.rCode;
       if (navigator.clipboard) navigator.clipboard.writeText(code);
-      const b = mount.querySelector('#d3-copy-code-btn');
-      b.textContent = 'Kopyalandı';
-      setTimeout(() => { b.textContent = 'Kodu Kopyala'; }, 1400);
+      const btn = mount.querySelector('#d3-copy-code-btn');
+      btn.textContent = 'Kopyalandı';
+      setTimeout(() => { btn.textContent = 'Kodu Kopyala'; }, 1400);
     });
 
     mount.querySelector('#d3-dl-svg-btn').addEventListener('click', () => {
@@ -17603,6 +18922,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
 
   function openChart(id) {
     activeChartId = id;
+    activeColOverrides = { x: '', y: '', g: '' };
     render();
   }
 
@@ -18334,6 +19654,8 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
   const samples = I.samples;
   const report = I.report;
   const slides = I.slides;
+  const dataPrep = I.dataPrep;
+  const tableBuilder = I.tableBuilder;
 
   const state = {
     page: 'home',
@@ -18343,7 +19665,11 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     sampleKey: 'birthwt',
     headers: [],
     rows: [],
+    rawHeaders: [],
+    rawRows: [],
     profiles: [],
+    typeOverrides: {},
+    dataPrepOps: [],
     goal: 'compare_k_indep',
     vars: {},
     alpha: 0.05,
@@ -18358,11 +19684,13 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     anCodeLang: 'r',
     rptCodeLang: 'r',
     cgCodeLang: 'r',
-    // v2 Çoklu Problem & Özel Grafik Kuyruğu
+    // v2 Çoklu Problem & Özel Grafik Kuyruğu + v6 Özel APA Tablo 1
     reportQueue: [],
     customCharts: [],
+    customTables: [],
     probSeq: 1,
     chartSeq: 1,
+    tableSeq: 1,
     reportModel: null,
     slideDeck: null,
     slideIdx: 0
@@ -18731,6 +20059,8 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       updateQueueBadge();
       refreshCustomChartTargetSelect();
       renderCustomChartControls();
+      renderTable1Controls();
+      renderCustomTablesList();
       renderQueuePanel();
       renderReportViews();
       activateTab(state.reportTab, $('reportTabs'));
@@ -18778,6 +20108,36 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       loadSample(sampleKey);
     }
     setPage('analysis');
+  };
+  I.getActiveDataset = function () {
+    return {
+      key: '__ACTIVE__',
+      sampleKey: state.sampleKey,
+      isCustom: !state.sampleKey || (state.dataPrepOps && state.dataPrepOps.length > 0),
+      title: state.datasetName || 'Aktif Veri',
+      headers: state.headers,
+      rows: state.rows,
+      profiles: state.profiles
+    };
+  };
+  I.addD3ChartToReport = function (payload) {
+    if (!payload || !payload.svg) return;
+    state.customCharts.push({
+      id: `d3chart_${state.chartSeq++}`,
+      target: payload.target || 'eda',
+      chartType: payload.chartId || 'd3-gallery',
+      isD3Gallery: true,
+      spec: null,
+      title: payload.title || 'D3 Grafik',
+      caption: payload.caption || payload.title || 'D3 Grafik',
+      svg: payload.svg,
+      rCode: payload.rCode || '',
+      pyCode: payload.pyCode || ''
+    });
+    updateQueueBadge();
+    renderQueuePanel();
+    renderReportViews();
+    showToast(`"${payload.title || 'D3 Grafik'}" rapor kuyruğuna eklendi`);
   };
 
   const TEST_PRESETS = {
@@ -18830,15 +20190,21 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       state.goal = preset.goal;
       if ($('goalSelect')) $('goalSelect').value = preset.goal;
       state.datasetName = s.title;
-      state.headers = s.headers;
-      state.rows = s.rows;
-      state.profiles = profiler.profileDataset(s.headers, s.rows);
+      state.headers = s.headers.slice();
+      state.rows = dataPrep ? dataPrep.cloneRows(s.rows) : s.rows;
+      state.rawHeaders = s.headers.slice();
+      state.rawRows = dataPrep ? dataPrep.cloneRows(s.rows) : s.rows;
+      state.typeOverrides = {};
+      state.dataPrepOps = [];
+      state.profiles = profiler.profileDataset(state.headers, state.rows);
       state.reportQueue = [];
       state.customCharts = [];
+      state.customTables = [];
       state.probSeq = 1;
       state.chartSeq = 1;
+      state.tableSeq = 1;
       state.slideIdx = 0;
-      if ($('dataChip')) $('dataChip').textContent = `${s.rows.length} satır × ${s.headers.length} sütun`;
+      if ($('dataChip')) $('dataChip').textContent = `${state.rows.length} satır × ${state.headers.length} sütun`;
       renderVarTypes();
       state.vars = JSON.parse(JSON.stringify(preset.vars));
       state.overrideTest = preset.overrideTest || null;
@@ -18846,6 +20212,8 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       runAndRender();
       refreshCustomChartTargetSelect();
       renderCustomChartControls();
+      renderTable1Controls();
+      renderCustomTablesList();
       renderQueuePanel();
       updateQueueBadge();
     } else {
@@ -19273,10 +20641,13 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       btn.addEventListener('click', () => { closeDrawer(); setPage(btn.dataset.drawerPage); });
     });
     if ($('btnDrawerSearch')) $('btnDrawerSearch').addEventListener('click', () => { closeDrawer(); if (I.commandPalette && typeof I.commandPalette.open === 'function') I.commandPalette.open(); });
+    if ($('btnDrawerDataPrep')) $('btnDrawerDataPrep').addEventListener('click', () => { closeDrawer(); openDataPrepDrawer(); });
+    if ($('btnOpenDataPrep')) $('btnOpenDataPrep').addEventListener('click', openDataPrepDrawer);
+    if ($('btnOpenDataPrepTop')) $('btnOpenDataPrepTop').addEventListener('click', openDataPrepDrawer);
     if ($('btnDrawerPaste')) $('btnDrawerPaste').addEventListener('click', () => { closeDrawer(); $('pasteModal').classList.add('open'); });
     if ($('btnDrawerAtlas')) $('btnDrawerAtlas').addEventListener('click', () => { closeDrawer(); $('atlasModal').classList.add('open'); renderAtlas(); });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { closeDrawer(); closeAllMegaMenus(); }
+      if (e.key === 'Escape') { closeDrawer(); closeDataPrepDrawer(); closeAllMegaMenus(); }
     });
 
     // Sayfa navigasyonu & hover mega-menüler (Eğitim, Araçlar)
@@ -19597,6 +20968,8 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     if (I.commandPalette && typeof I.commandPalette.init === 'function') {
       I.commandPalette.init();
     }
+    initDataPrepDrawer();
+    initTable1Builder();
     window.addEventListener('popstate', () => {
       try {
         const p = new URLSearchParams(window.location.search).get('page') || 'home';
@@ -19824,30 +21197,66 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     setDataset(s.title, s.headers, s.rows, s.suggestedVars);
   }
 
-  function setDataset(name, headers, rows, suggestedVars) {
+  function setDataset(name, headers, rows, suggestedVars, opts) {
+    opts = opts || {};
     state.datasetName = name;
-    state.headers = headers;
-    state.rows = rows;
-    state.profiles = profiler.profileDataset(headers, rows);
+    state.headers = headers.slice();
+    state.rows = dataPrep ? dataPrep.cloneRows(rows) : rows;
+    if (!opts.keepRaw) {
+      state.rawHeaders = headers.slice();
+      state.rawRows = dataPrep ? dataPrep.cloneRows(rows) : rows;
+      state.typeOverrides = {};
+      state.dataPrepOps = [];
+      state.customTables = [];
+      state.tableSeq = 1;
+    }
+    state.profiles = profiler.profileDataset(state.headers, state.rows);
+    if (dataPrep && state.typeOverrides) {
+      dataPrep.applyAllTypeOverrides(state.profiles, state.rows, state.typeOverrides);
+    }
     state.overrideTest = null;
-    state.reportQueue = [];
-    state.customCharts = [];
-    state.probSeq = 1;
-    state.chartSeq = 1;
-    state.slideIdx = 0;
-    $('dataChip').textContent = `${rows.length} satır × ${headers.length} sütun`;
+    if (!opts.keepQueue) {
+      state.reportQueue = [];
+      state.customCharts = [];
+      state.probSeq = 1;
+      state.chartSeq = 1;
+      state.slideIdx = 0;
+    }
+    $('dataChip').textContent = `${state.rows.length} satır × ${state.headers.length} sütun`;
     renderVarTypes();
+    renderDataPrepDrawer();
     state.vars = suggestedVars ? JSON.parse(JSON.stringify(suggestedVars)) : getAutoVars();
     renderDynamicVars();
     runAndRender();
     refreshCustomChartTargetSelect();
     renderCustomChartControls();
+    renderTable1Controls();
+    renderCustomTablesList();
     renderQueuePanel();
+    updateQueueBadge();
+  }
+
+  function refreshAfterDataPrep() {
+    state.profiles = profiler.profileDataset(state.headers, state.rows);
+    if (dataPrep) {
+      dataPrep.applyAllTypeOverrides(state.profiles, state.rows, state.typeOverrides);
+    }
+    state.overrideTest = null;
+    if ($('dataChip')) $('dataChip').textContent = `${state.rows.length} satır × ${state.headers.length} sütun`;
+    renderVarTypes();
+    renderDataPrepDrawer();
+    renderDynamicVars();
+    runAndRender();
+    refreshCustomChartTargetSelect();
+    renderCustomChartControls();
+    renderTable1Controls();
+    renderCustomTablesList();
     updateQueueBadge();
   }
 
   function renderVarTypes() {
     const el = $('varTypesList');
+    if (!el) return;
     el.innerHTML = state.profiles.map((p, idx) => `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);">
         <div style="min-width:0;"><div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(p.name)}">${esc(p.name)}</div>
@@ -19856,7 +21265,310 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
           ${Object.entries(profiler.SCALE_LABELS).map(([k, lbl]) => `<option value="${k}" ${p.type === k ? 'selected' : ''}>${lbl}</option>`).join('')}
         </select>
       </div>`).join('');
-    el.querySelectorAll('.ptype-select').forEach(sel => sel.addEventListener('change', () => { state.profiles[Number(sel.dataset.pidx)].type = sel.value; state.overrideTest = null; runAndRender(); }));
+    el.querySelectorAll('.ptype-select').forEach(sel => sel.addEventListener('change', () => {
+      const p = state.profiles[Number(sel.dataset.pidx)];
+      if (!p) return;
+      state.typeOverrides[p.name] = sel.value;
+      if (dataPrep) {
+        dataPrep.applyTypeOverride(state.profiles, state.rows, p.name, sel.value);
+      } else {
+        p.type = sel.value;
+      }
+      state.overrideTest = null;
+      renderDataPrepDrawer();
+      renderDynamicVars();
+      runAndRender();
+      renderCustomChartControls();
+      renderTable1Controls();
+      showToast(`"${p.name}" türü güncellendi: ${profiler.SCALE_LABELS[sel.value] || sel.value}`);
+    }));
+  }
+
+  /* --------------------------------------------------------------------------
+   * Veri Hazırlama & Dönüşüm Çekmecesi (v6.0 Faz 2)
+   * ------------------------------------------------------------------------ */
+  function openDataPrepDrawer() {
+    closeDrawer();
+    closeAllMegaMenus();
+    renderDataPrepDrawer();
+    const dr = $('dataPrepDrawer'), bd = $('dataPrepBackdrop');
+    if (dr) { dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); }
+    if (bd) { bd.classList.add('open'); bd.setAttribute('aria-hidden', 'false'); }
+    if (I.customSelect && typeof I.customSelect.syncAll === 'function') I.customSelect.syncAll();
+  }
+  I.openDataPrepDrawer = openDataPrepDrawer;
+
+  function closeDataPrepDrawer() {
+    const dr = $('dataPrepDrawer'), bd = $('dataPrepBackdrop');
+    if (dr) { dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); }
+    if (bd) { bd.classList.remove('open'); bd.setAttribute('aria-hidden', 'true'); }
+  }
+  I.closeDataPrepDrawer = closeDataPrepDrawer;
+
+  function renderDataPrepDrawer() {
+    const status = $('prepDatasetStatus');
+    if (status) {
+      status.textContent = `${state.datasetName || '—'} · ${state.rows.length} satır × ${state.headers.length} sütun`;
+    }
+    const typesEl = $('prepTypesList');
+    if (typesEl) {
+      typesEl.innerHTML = state.profiles.map((p, idx) => {
+        const isNum = Boolean(p.isNumeric);
+        return `
+          <div class="prep-type-row">
+            <div class="prep-type-info">
+              <strong title="${esc(p.name)}">${esc(p.name)}</strong>
+              <span>n=${p.n}${p.missing ? ` · eksik=${p.missing}` : ''} · ${p.nUnique} tekil</span>
+            </div>
+            <div class="prep-type-controls">
+              <button type="button" class="prep-quick-toggle ${isNum ? 'is-num' : 'is-cat'}" data-prep-flip="${idx}" title="Sayısal / Kategorik geçişi">
+                ${isNum ? 'Sayısal' : 'Kategorik'}
+              </button>
+              <select class="ptype-select prep-type-sel" data-prep-pidx="${idx}" style="width:128px;padding:4px 6px;font-size:11px;">
+                ${Object.entries(profiler.SCALE_LABELS).map(([k, lbl]) => `<option value="${k}" ${p.type === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+              </select>
+            </div>
+          </div>`;
+      }).join('');
+
+      typesEl.querySelectorAll('[data-prep-flip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = state.profiles[Number(btn.dataset.prepFlip)];
+          if (!p) return;
+          const nextType = p.isNumeric ? 'nominal' : 'continuous';
+          state.typeOverrides[p.name] = nextType;
+          if (dataPrep) dataPrep.applyTypeOverride(state.profiles, state.rows, p.name, nextType);
+          else p.type = nextType;
+          state.dataPrepOps.push({ kind: 'type', summaryTR: `"${p.name}" → ${profiler.SCALE_LABELS[nextType] || nextType}` });
+          refreshAfterDataPrep();
+          showToast(`"${p.name}" → ${profiler.SCALE_LABELS[nextType] || nextType}`);
+        });
+      });
+      typesEl.querySelectorAll('.prep-type-sel').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const p = state.profiles[Number(sel.dataset.prepPidx)];
+          if (!p) return;
+          state.typeOverrides[p.name] = sel.value;
+          if (dataPrep) dataPrep.applyTypeOverride(state.profiles, state.rows, p.name, sel.value);
+          else p.type = sel.value;
+          state.dataPrepOps.push({ kind: 'type', summaryTR: `"${p.name}" → ${profiler.SCALE_LABELS[sel.value] || sel.value}` });
+          refreshAfterDataPrep();
+          showToast(`"${p.name}" → ${profiler.SCALE_LABELS[sel.value] || sel.value}`);
+        });
+      });
+    }
+
+    const missScope = $('prepMissingScope');
+    if (missScope) {
+      const prev = missScope.value;
+      missScope.innerHTML = `<option value="__ALL__">Tüm Değişkenler</option>` +
+        state.headers.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+      if (prev && Array.from(missScope.options).some(o => o.value === prev)) missScope.value = prev;
+    }
+    const fCol = $('prepFilterCol');
+    if (fCol) {
+      const prev = fCol.value;
+      fCol.innerHTML = state.headers.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+      if (prev && Array.from(fCol.options).some(o => o.value === prev)) fCol.value = prev;
+    }
+    const tCol = $('prepTransCol');
+    if (tCol) {
+      const prev = tCol.value;
+      const nums = getNumCols();
+      const pool = nums.length ? nums : state.headers;
+      tCol.innerHTML = pool.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+      if (prev && Array.from(tCol.options).some(o => o.value === prev)) tCol.value = prev;
+    }
+    const hist = $('prepHistoryList');
+    if (hist) {
+      hist.innerHTML = state.dataPrepOps.length
+        ? state.dataPrepOps.slice().reverse().map(op => `<li>${esc(op.summaryTR)}</li>`).join('')
+        : '<li>Henüz ön-işleme adımı uygulanmadı.</li>';
+    }
+    if (I.customSelect && typeof I.customSelect.syncAll === 'function') I.customSelect.syncAll();
+  }
+
+  function initDataPrepDrawer() {
+    if ($('btnCloseDataPrep')) $('btnCloseDataPrep').addEventListener('click', closeDataPrepDrawer);
+    if ($('dataPrepBackdrop')) $('dataPrepBackdrop').addEventListener('click', closeDataPrepDrawer);
+    if ($('btnPrepReset')) {
+      $('btnPrepReset').addEventListener('click', () => {
+        if (!state.rawRows.length) return;
+        state.headers = state.rawHeaders.slice();
+        state.rows = dataPrep ? dataPrep.cloneRows(state.rawRows) : state.rawRows.slice();
+        state.typeOverrides = {};
+        state.dataPrepOps = [];
+        refreshAfterDataPrep();
+        showToast('Orijinal veriye sıfırlandı');
+      });
+    }
+    if ($('btnPrepApplyMissing')) {
+      $('btnPrepApplyMissing').addEventListener('click', () => {
+        if (!dataPrep || !state.rows.length) return;
+        try {
+          const res = dataPrep.handleMissing(state.headers, state.rows, {
+            scope: $('prepMissingScope').value,
+            strategy: $('prepMissingStrategy').value
+          });
+          state.headers = res.headers;
+          state.rows = res.rows;
+          state.dataPrepOps.push({ kind: 'missing', summaryTR: res.summaryTR });
+          refreshAfterDataPrep();
+          showToast(res.summaryTR);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+    if ($('btnPrepApplyFilter')) {
+      $('btnPrepApplyFilter').addEventListener('click', () => {
+        if (!dataPrep || !state.rows.length) return;
+        try {
+          const res = dataPrep.filterRows(state.headers, state.rows, {
+            col: $('prepFilterCol').value,
+            op: $('prepFilterOp').value,
+            value: $('prepFilterVal').value
+          });
+          state.headers = res.headers;
+          state.rows = res.rows;
+          state.dataPrepOps.push({ kind: 'filter', summaryTR: res.summaryTR });
+          refreshAfterDataPrep();
+          showToast(res.summaryTR);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+    if ($('btnPrepApplyTrans')) {
+      $('btnPrepApplyTrans').addEventListener('click', () => {
+        if (!dataPrep || !state.rows.length) return;
+        try {
+          const res = dataPrep.transformColumn(state.headers, state.rows, {
+            col: $('prepTransCol').value,
+            fn: $('prepTransFn').value,
+            mode: $('prepTransMode').value
+          });
+          state.headers = res.headers;
+          state.rows = res.rows;
+          state.dataPrepOps.push({ kind: 'transform', summaryTR: res.summaryTR });
+          refreshAfterDataPrep();
+          showToast(res.summaryTR);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+   * Özel Akademik Özet Tablo Kurucu — APA Tablo 1 (v6.0 Faz 2)
+   * ------------------------------------------------------------------------ */
+  function readTable1Options() {
+    const grp = $('t1GroupCol') ? $('t1GroupCol').value : '';
+    const cols = Array.from(document.querySelectorAll('.var-check[data-prefix="t1col"]:checked')).map(c => c.value);
+    return {
+      rows: state.rows,
+      profiles: state.profiles,
+      headers: state.headers,
+      groupCol: grp,
+      selectedCols: cols,
+      numericFormat: $('t1NumFormat') ? $('t1NumFormat').value : 'auto',
+      includeP: $('t1IncludeP') ? $('t1IncludeP').checked : true,
+      alpha: state.alpha,
+      title: $('t1Title') ? $('t1Title').value : ''
+    };
+  }
+
+  function renderTable1Controls() {
+    const gSel = $('t1GroupCol');
+    const vBox = $('t1VarsBox');
+    if (!gSel || !vBox || !state.profiles.length) return;
+    const prevGrp = gSel.value;
+    const cats = getCatCols();
+    const grpOpts = ['(Grupsuz — Genel Özet)'].concat(cats);
+    gSel.innerHTML = grpOpts.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if (prevGrp && Array.from(gSel.options).some(o => o.value === prevGrp)) gSel.value = prevGrp;
+    else if (cats[0]) gSel.value = cats[0];
+
+    const prevChecked = new Set(Array.from(document.querySelectorAll('.var-check[data-prefix="t1col"]:checked')).map(c => c.value));
+    const usable = state.profiles.filter(p => !p.isIdLike).map(p => p.name);
+    const defaultSel = prevChecked.size
+      ? usable.filter(n => prevChecked.has(n))
+      : usable.filter(n => n !== gSel.value).slice(0, 6);
+    vBox.innerHTML = checkList(usable, defaultSel, 't1col');
+    vBox.querySelectorAll('input').forEach(inp => inp.addEventListener('change', previewTable1));
+    if (I.customSelect && typeof I.customSelect.syncAll === 'function') I.customSelect.syncAll();
+    previewTable1();
+  }
+
+  function previewTable1() {
+    const box = $('t1Preview');
+    if (!box || !tableBuilder || !state.rows.length) return;
+    try {
+      const tbl = tableBuilder.buildApaTable1(readTable1Options());
+      state._lastTable1 = tbl;
+      box.innerHTML = tableBuilder.renderApaTableHTML(tbl);
+    } catch (err) {
+      state._lastTable1 = null;
+      box.innerHTML = `<div style="padding:18px;color:var(--danger);font-size:12.5px;">${esc(err.message)}</div>`;
+    }
+  }
+
+  function renderCustomTablesList() {
+    const list = $('customTablesList');
+    if (!list) return;
+    if (!state.customTables.length) {
+      list.innerHTML = `<div style="font-size:12px;color:var(--text-soft);">Henüz rapora APA Tablo 1 eklenmedi. Yukarıdaki ayarlarla önizleyip ekleyebilirsiniz.</div>`;
+      return;
+    }
+    list.innerHTML = state.customTables.map((t, idx) => `
+      <div class="queue-item" style="border-left-color:var(--accent-amber);padding:8px 11px;">
+        <div class="queue-item-head">
+          <span class="badge badge-primary">APA TABLO 1</span>
+          <strong style="flex:1;font-size:12.5px;">${esc(t.title)}</strong>
+          <button type="button" class="btn btn-sm btn-ct-del" data-tidx="${idx}">Sil</button>
+        </div>
+      </div>`).join('');
+    list.querySelectorAll('.btn-ct-del').forEach(b => {
+      b.addEventListener('click', () => {
+        state.customTables.splice(Number(b.dataset.tidx), 1);
+        renderCustomTablesList();
+        renderReportViews();
+      });
+    });
+  }
+
+  function initTable1Builder() {
+    if ($('t1GroupCol')) $('t1GroupCol').addEventListener('change', previewTable1);
+    if ($('t1NumFormat')) $('t1NumFormat').addEventListener('change', previewTable1);
+    if ($('t1IncludeP')) $('t1IncludeP').addEventListener('change', previewTable1);
+    if ($('t1Title')) $('t1Title').addEventListener('input', previewTable1);
+    if ($('btnAddTable1ToReport')) {
+      $('btnAddTable1ToReport').addEventListener('click', () => {
+        if (!tableBuilder || !state.rows.length) return;
+        try {
+          const tbl = tableBuilder.buildApaTable1(readTable1Options());
+          tbl.id = `tbl1_${state.tableSeq++}`;
+          state.customTables.push(tbl);
+          renderCustomTablesList();
+          renderReportViews();
+          showToast('APA Tablo 1 rapora eklendi');
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+    if ($('btnCopyTable1Tsv')) {
+      $('btnCopyTable1Tsv').addEventListener('click', () => {
+        if (!tableBuilder) return;
+        try {
+          const tbl = state._lastTable1 || tableBuilder.buildApaTable1(readTable1Options());
+          copyText(tableBuilder.tableToTSV(tbl), $('btnCopyTable1Tsv'), 'TSV Kopyala');
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
   }
 
   function getNumCols() { return state.profiles.filter(p => p.isNumeric && !p.isIdLike).map(p => p.name); }
@@ -19981,7 +21693,9 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       rows: state.rows,
       profiles: state.profiles,
       problems,
-      customCharts: state.customCharts
+      customCharts: state.customCharts,
+      customTables: state.customTables,
+      dataPrepOps: state.dataPrepOps
     }, getMeta());
 
     state.reportModel = uModel;
@@ -20028,7 +21742,11 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
 
   function renderOfficialTables(uModel) {
     const tbl = t => t ? `<div style="margin-bottom:13px;"><div style="font-size:12.5px;font-weight:700;margin-bottom:4px;color:var(--primary-ink);">${esc(t.title)}</div><div class="table-wrap"><table><thead><tr>${t.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr class="${r.highlight ? 'sig-row' : ''}">${r.cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>` : '';
-    let h = tbl(uModel.dictTable) + tbl(uModel.numSummaryTable) + tbl(uModel.planTable);
+    let h = tbl(uModel.dictTable) + tbl(uModel.numSummaryTable);
+    (uModel.customTables || []).forEach(ct => {
+      h += tableBuilder ? tableBuilder.renderApaTableHTML(ct) : tbl(ct);
+    });
+    h += tbl(uModel.planTable);
     uModel.problems.forEach(p => {
       h += `<h4 style="margin:14px 0 6px 0;color:var(--primary-ink);">4.${p.number}. ${esc(p.title)}</h4>`;
       p.assumptionTables.forEach(t => { h += tbl(t); });
