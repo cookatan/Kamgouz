@@ -1,0 +1,145 @@
+# Kamgouz — Sürüm Geçmişi (`v1.0` → `v6.0`)
+
+> Bu belge, Kamgouz platformunda `v1.0`'dan `v6.0`'a kadar eklenen, güncellenen ve kaldırılan tüm özellikleri kronolojik olarak kayıt altına alır.
+>
+> **Kaynak Notu:** Git depo geçmişi `v4.1` ilk commit'inden (`95c06df`, 2026-12-26) başlamaktadır. `v1.0`–`v4.0` arası sürümler kaynak modül başlıkları ve mimari katmanlardan; `v4.1`–`v6.0` arası sürümler ise doğrudan Git commit ve Pull Request kayıtlarından derlenmiştir.
+
+---
+
+## Sürüm Özet Tablosu
+
+| Sürüm | Tarih / Referans | Öne Çıkan Dönüm Noktası | Kapsam / Modül Sayısı |
+| :--- | :--- | :--- | :--- |
+| **`v6.0`** | 2026-12-27 · PR #1 (`e451415`) | Genel arama (`Ctrl/Cmd+K`), veri ön-işleme, APA Tablo 1, aktif veriyle 174 D3 grafiği, `IndexedDB` Hesabım & favorileme, eğitim çapraz bağlantıları, 29/50 AI prompt görseli | **31 JS modülü** · `kamgouz-pwa-v6.4` |
+| **`v5.0`** | 2026-12-26 / 27 · `a91cd2b`, `3c89642` | 174 D3 grafiğinin tamamının 21 gerçek örnek veriye bağlanması, 50 görsel prompt galerisi (16 gerçek AI render) ve `AGENTS.md` | 27 JS modülü · 21 örnek veri |
+| **`v4.1`** | 2026-12-26 · `95c06df`..`8478b63` | İlk GitHub yayını (52 dosya), GitHub Pages kurulumu (`cookatan.github.io/Kamgouz/`) | 26 JS modülü · GitHub Pages |
+| **`v4.0`** | Mimari dönüm noktası (`v4.1` öncesi) | 174 Observable D3 katalogu, 50 Prismind `/kod` prompt kütüphanesi, 60-30-10 editoryal tema ve çevrimdışı PWA / tek dosya derleyici | 26 JS modülü · 7 HTML sayfası |
+| **`v3.0`** | Mimari dönüm noktası (`v4.0` öncesi) | 8 Hacettepe İstatistik eğitim modülü (20 canlı vaka), çok sayfalı arayüz ve özel açılır menüler | 17+ JS modülü |
+| **`v2.0`** | Mimari dönüm noktası (`v3.0` öncesi) | Çoklu-test akademik rapor üretici (PDF/HTML/Word/Quarto) ve 16:9 saf JS PowerPoint (`.pptx`) dışa aktarıcı | 14+ JS modülü |
+| **`v1.0`** | Mimari dönüm noktası (çekirdek) | Sunucusuz istatistiksel analiz, varsayım denetimi, 31 test, 11 karar şeması, Türkçe yorumlayıcı ve R/Python kod üretici | 11 çekirdek JS modülü |
+
+---
+
+## `v6.0` — Arayüz Bütünlüğü, Veri Hazırlama, APA Tablo 1 ve Sunucusuz Hesap Altyapısı
+**Tarih:** 2026-12-27 · **Birleştirme:** PR #1 (`e451415`) · **Commitler:** `c12631c`, `8287ce2`, `6ed775f`, `324b079`, `61f31b9`
+
+### Faz 1 — Arayüz Bütünlüğü, Akıcılık ve Genel Arama (`c12631c`)
+**Eklenenler**
+- `src/ui/command-palette.js` modülü ile üst bar arama butonu (`#btnTopSearch`) ve `Ctrl+K` / `Cmd+K` klavye kısayoluna bağlı **Genel Komut ve Arama Paleti** eklendi (toplam 263 dizinlenmiş öğe: 8 Eğitim Modülü, 31 İstatistik Testi, 174 D3 Grafiği, 50 Görsel Prompt).
+- Sayfa geçişlerine `140ms` yumuşak geçiş animasyonu eklendi.
+
+**Güncellenenler / Değişenler**
+- `styles/main.css`: Mobil alt sekme çubuğunun (`#mobileTabbar`) geçiş eşiği `900px` / `960px` yerine **`680px`** olarak daraltıldı; yarım ekran masaüstü pencerelerinde üst menü korundu.
+- `Analiz` ve `Raporlama` iç ekranlarının sekme, form ve kart stilleri `Ana Sayfa` ve `Grafikler` editoryal diliyle birleştirildi.
+
+**Düzeltilenler / Kaldırılanlar**
+- `index.html` (`kamgouz-theme`) ve `src/ui/app.js` (`kamgouz_theme`) arasındaki `localStorage` anahtar uyuşmazlığı eşitlendi; sayfa yenilemede oluşan tema kırpışması kaldırıldı.
+
+### Faz 2 — Veri Ön-İşleme, APA Tablo 1 ve Kullanıcı Verisiyle 174 D3 Grafiği (`8287ce2`)
+**Eklenenler**
+- `src/engine/data-prep.js` (`IAYB.dataPrep`) ve `#dataPrepDrawer` çekmecesi: elle değişken tipi değiştirme (`Sayısal ↔ Kategorik`), eksik veri (`NA`) satır silme veya medyan / ortalama / mod ile doldurma, satır filtreleme ve `log10` / `ln` / `sqrt` / `Z-skoru` dönüşümleri.
+- `src/report/table-builder.js` (`IAYB.tableBuilder`): seçilen gruplama değişkenine göre `Ortalama ± SS`, `Medyan (ÇAG)` ve `n (%)` ile varsayım kontrollü otomatik `p`-değerleri üreten **APA 7. Sürüm Tablo 1** kurucu; A4/HTML/Word/QMD/R/Python/TSV ve 16:9 sunum akışlarına entegre edildi.
+- `src/viz/d3-dataset-adapter.js`, `src/viz/d3-gallery-renderers.js` ve `src/ui/charts-gallery.js`: `#d3-dataset-select` seçicisine **"Aktif Yüklenen Verim"** (`__ACTIVE__`) seçeneği, X / Y / Grup sütun eşleyicileri ve **"Rapora Görsel Olarak Ekle"** akışı eklendi.
+
+**Güncellenenler / Değişenler**
+- `src/report/report-builder.js` ve `src/report/slides-builder.js`, özel Tablo 1 ve rapora aktarılan D3 grafiklerini işleyecek şekilde genişletildi.
+
+### Faz 3 — Sunucusuz Hesap Altyapısı, Favorileme (`★`) ve Arşiv (`6ed775f`)
+**Eklenenler**
+- `src/io/storage-manager.js` (`IAYB.storage`): tarayıcı içi **`LocalIndexedDBDriver`** (`kamgouz_v6_db`: `profile`, `favorites`, `reports`, `media` depoları), ileride Supabase vb. bağlamak için hazır **`CloudAuthAdapter`** soketi ve `.kamgouz.json` profil/favori/rapor/medya **Dışa Aktar / İçe Aktar** desteği.
+- 174 D3 grafiği, 50 prompt kartı (lightbox dahil) ve 8 eğitim modülüne tek tıkla favori yıldızı (`★` / `☆`) ve `★ Favorilerim` filtresi.
+- `src/ui/account-panel.js` ve `#accountModal`: 4 sekmeli **Hesabım** paneli (*Favori Grafiklerim*, *Favori Promptlarım*, *Kayıtlı Raporlarım* [yeniden açma / HTML / Word indirme], *Ürettiğim Görseller* [960px JPEG yükleme]).
+- Üst bara `#btnAccountTop` ve raporlama görünümüne `#btnSaveReportTop` ("Arşive Kaydet") düğmeleri eklendi.
+
+**Güncellenenler / Değişenler**
+- `src/ui/app.js`, `src/ui/charts-gallery.js`, `src/ui/prompts-gallery.js` ve `src/ui/education.js` modülleri birleşik kayıt motoru ve favori olaylarıyla senkronize edildi.
+
+### Faz 4 — Eğitim Çapraz Bağlantıları ve Fotogerçekçi Prompt Görselleri (`324b079`, `61f31b9`)
+**Eklenenler**
+- `src/ui/education.js`: 8 eğitim modülünün sonuna ilgili D3 grafiklerine ve analiz araçlarına doğrudan giden **`#edu-cross-links`** bağlantıları (içindekiler listesi entegrasyonuyla birlikte) eklendi.
+- 13 yeni fotogerçekçi `/kod` prompt görseli üretilip `840px` JPEG `q=78` olarak `assets/prompts/pm-XX.jpg` konumuna kaydedildi: `04, 05, 08, 09, 10, 11, 16, 17, 20, 21, 23, 24, 25` (toplam gerçek AI görsel sayısı **16 → 29/50**).
+
+**Güncellenenler / Değişenler**
+- `sw.js` önbellek sürümü `kamgouz-pwa-v6.4` düzeyine yükseltildi (`49` çekirdek varlık, `31` JS modülü); `index.html` ve `src/ui/prompts-gallery.js` varlık sorguları `?v=6.4` yapıldı.
+- `dist/Kamgouz-Mobil-TekDosya.html` yeniden derlendi.
+- `AGENTS.md` içinde kalan gerçek AI görsel üretim sayısı **21** olarak güncellendi.
+
+---
+
+## `v5.0` — Gerçek Örnek Verili 174 D3 Grafiği ve 50 Görselli Prompt Galerisi
+**Tarih:** 2026-12-26 / 2026-12-27 · **Commitler:** `a91cd2b`, `aadfde8`, `3c89642`
+
+**Eklenenler**
+- `src/viz/d3-dataset-adapter.js`: `IAYB.samples` içindeki 21 hazır örnek veri setini 174 Observable `@d3/gallery` grafiğinin tamamına bağlayan veri adaptörü.
+- Grafik detay ekranında canlı **Örnek Veri Seti Seçici** (`#d3-dataset-select`), 5 satırlık gerçek veri önizleme tablosu ve seçili sütun adlarıyla üretilen R / Python kodu.
+- `assets/prompts/pm-01.jpg`..`pm-50.jpg` görsel çıktı altyapısı (ilk **16** gerçek AI render: `01, 02, 03, 06, 07, 12, 13, 14, 15, 18, 19, 22, 36, 37, 42, 47`; kalan 34 slot yüksek çözünürlüklü geçici önizleme) ve tam ekran `#pm-lightbox`.
+- `AGENTS.md`: Proje hafızası, değişmez mimari kurallar ve `v6.0` 4 fazlı yol haritası (`3c89642`).
+
+**Güncellenenler / Değişenler**
+- `src/viz/d3-gallery-renderers.js`, `src/ui/charts-gallery.js`, `src/ui/prompts-gallery.js` ve `styles/main.css` gerçek veri adaptörü ve lightbox deneyimi için yenilendi.
+- `dist/Kamgouz-Mobil-TekDosya.html` ve `sw.js` güncellendi.
+
+**Kaldırılanlar**
+- D3 grafik detaylarındaki sentetik / yer tutucu örnek veriler kaldırılarak tüm 174 grafik gerçek örnek veri akışına geçirildi.
+
+---
+
+## `v4.1` — İlk GitHub Yayını ve GitHub Pages Dağıtımı
+**Tarih:** 2026-12-26 · **Commitler:** `95c06df`, `01725e3`, `8478b63`
+
+**Eklenenler**
+- Kamgouz kaynak kodu (52 dosya, 36.874 satır) `https://github.com/cookatan/Kamgouz` deposunda yayımlandı.
+- GitHub Pages dağıtımı (`https://cookatan.github.io/Kamgouz/`), `.nojekyll` ve `README.md` eklendi.
+
+**Kaldırılanlar**
+- Özel alan adı denemesi için eklenen `CNAME` dosyası (`01725e3`), standart GitHub Pages URL'sine dönülmesi için kaldırıldı (`8478b63`).
+
+---
+
+## `v4.0` — 174 D3 Galeri, 50 Prompt Kütüphanesi, Editoryal Tasarım ve Çevrimdışı PWA
+*(Mimari dönüm noktası — `v4.1` ilk GitHub commit'i öncesinde tamamlandı)*
+
+**Eklenenler**
+- **Observable `@d3/gallery` Kataloğu:** 14 kategori / 174 etkileşimli SVG grafik (`src/viz/d3-gallery-data.js`, `src/viz/d3-gallery-renderers.js`, `src/ui/charts-gallery.js`).
+- **Prismind 50 `/kod` Görsel Prompt Kütüphanesi:** 10 kategori, 5 kombinasyon, 6 değiştirici grubu ve yeniden kullanılabilir şablon (`src/viz/prismind-prompts-data.js`, `src/ui/prompts-gallery.js`).
+- **Editoryal Görsel Sistem:** 60-30-10 Koyu (`#0A0C0E` / `#13161A` / `#4A8B8C` / `#B88A44`) ve Açık (`#F4F4F0` / `#FFFFFF` / `#3A7374` / `#A37632`) tema, MacBook G2 squircle köşe geometrisi (`styles/main.css`), üst bar mega-menüleri.
+- **Çevrimdışı PWA & Mobil Dağıtım:** `sw.js` (network-first Service Worker), `manifest.json`, `icons/*` (SVG/PNG/maskable/apple-touch), `build_portable_html.py` + `dist/Kamgouz-Mobil-TekDosya.html`, `serve_mobile.py`, `telefonda-ac.command` ve `capacitor.config.json`.
+- **Ayrı Giriş Sayfaları:** `index.html`, `egitim.html`, `analiz.html`, `araclar.html`, `grafikler.html`, `promptlar.html`, `raporlama.html`.
+
+---
+
+## `v3.0` — Hacettepe Eğitim Modülleri ve Çok Sayfalı Arayüz
+*(Mimari dönüm noktası — kaynak modül yapısından derlendi)*
+
+**Eklenenler**
+- `src/ui/education.js`: Hacettepe `İST155/156`, `İST347`, `İST373`, `İST377`, `İST432` ders kapsamına dayalı **8 ders modülü** ve **20 canlı vaka**.
+- `src/ui/app.js`: Ana Sayfa, Eğitim, Analiz ve Raporlama arasında gezinme ve çoklu problem/rapor kuyruğu orkestrasyonu.
+- `src/ui/custom-select.js`: Tarayıcı varsayılan `<select>` menüleri yerine temaya uyumlu özel açılır seçici bileşeni.
+
+---
+
+## `v2.0` — Çoklu-Test Akademik Raporlama ve 16:9 PowerPoint Motoru
+*(Mimari dönüm noktası — kaynak modül başlıklarından derlendi)*
+
+**Eklenenler**
+- `src/report/report-builder.js`: 5 bölümlü (Giriş, Veri İnceleme, Yöntem ve Varsayımlar, Bulgular, Sonuç) çoklu-test akademik rapor üretici — PDF (yazdırma), HTML, Word (`.doc`), Quarto (`.qmd`) ve birleşik R / Python betiği çıktısı.
+- `src/report/slides-builder.js`: Tüm rapor bölümlerini ve özel grafikleri 16:9 slaytlara dönüştüren sunum kurucu.
+- `src/report/pptx-exporter.js`: Harici CDN veya sunucu gerektirmeyen saf JavaScript `.pptx` ve SVG → PNG dışa aktarıcı.
+- `src/viz/output-palettes.js`: Site arayüzünden bağımsız grafik, A4 rapor ve sunum renk şeması yöneticisi.
+
+---
+
+## `v1.0` — Sunucusuz İstatistiksel Karar ve Analiz Çekirdeği
+*(Mimari dönüm noktası — kaynak modül başlıklarından derlendi)*
+
+**Eklenenler**
+- **Matematik ve İstatistik Çekirdeği:** `src/core/distributions.js` (olasılık dağılımları), `src/core/descriptive.js` (betimsel ve sağlam istatistikler), `src/core/assumptions.js` (Shapiro–Wilk, Lilliefors, Levene, Bartlett, F, Cochran), `src/core/tests.js` (31 parametrik / parametrik olmayan test), `src/core/multivariate.js` (PCA, Hotelling T² / tek yönlü MANOVA).
+- **Karar, Yorum ve Kod Motoru:** `src/engine/profiler.js` (ölçme düzeyi algılama), `src/engine/decision-tree.js` (11 karar şeması), `src/engine/interpreter.js` (öğretici Türkçe yorumlayıcı), `src/engine/r-codegen.js` (R ve Python kod üretici).
+- **Veri Girişi ve Temel Grafikler:** `src/io/parser.js` (CSV, TSV, TXT, pano ve çevrimdışı XLSX), `src/io/sample-datasets.js` (21 hazır R/Python/Hacettepe veri seti), `src/viz/charts.js` (saf SVG istatistiksel grafikler), `src/viz/flowchart.js` (etkileşimli karar şeması SVG çizici).
+- **Doğrulama:** `tests/verify_against_r.R` (R referans çıktılarıyla çekirdek test doğrulama betiği).
+
+---
+
+## Planlananlar (Sonraki Çalışmalar)
+- **`v6.0` Kalan Prompt Görselleri (İsteğe Bağlı):** Görsel üretim kotası ve kullanıcı onayıyla kalan **21** slot (`26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 38, 39, 40, 41, 43, 44, 45, 46, 48, 49, 50`) için fotogerçekçi `assets/prompts/pm-XX.jpg` görsellerinin üretilmesi.
+- **`v6.2` Küçük İyileştirmeler ve Teknik Borç:** D3 → Ürettiğim Görseller doğrudan kayıt, `localStorage` yedek boyutunun hafifletilmesi, `CloudAuthAdapter` ayar arayüzü, `--embed-prompts` tek dosya modu ve kozmetik başlık/modül sayısı cilası. Detaylar için [AGENTS.md](AGENTS.md) Bölüm 5'e bakın.
