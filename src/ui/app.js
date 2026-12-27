@@ -74,6 +74,7 @@
     clearTimeout(showToast._timer);
     showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
   }
+  I.showToast = showToast;
 
   function showError(msg) {
     const el = $('errorBanner');
@@ -502,6 +503,95 @@
     renderQueuePanel();
     renderReportViews();
     showToast(`"${payload.title || 'D3 Grafik'}" rapor kuyruğuna eklendi`);
+  };
+  I.saveCurrentReportToArchive = function () {
+    if (!I.storage) {
+      showError('Yerel kayıt motoru kullanılamıyor.');
+      return null;
+    }
+    if (!state.reportModel) renderReportViews();
+    if (!state.reportModel) {
+      showError('Kaydedilecek rapor henüz hazır değil.');
+      return null;
+    }
+    const rec = I.storage.saveReport({
+      title: state.reportModel.meta.title,
+      datasetName: state.datasetName || 'Veri Seti',
+      problemCount: state.reportModel.problemCount,
+      figureCount: state.reportModel.figureCount,
+      tableCount: (state.customTables || []).length,
+      payload: {
+        sampleKey: state.sampleKey,
+        datasetName: state.datasetName,
+        headers: state.headers,
+        rows: state.rows,
+        rawHeaders: state.rawHeaders,
+        rawRows: state.rawRows,
+        typeOverrides: state.typeOverrides,
+        dataPrepOps: state.dataPrepOps,
+        meta: getMeta(),
+        reportQueue: state.reportQueue,
+        customCharts: state.customCharts,
+        customTables: state.customTables,
+        goal: state.goal,
+        vars: state.vars,
+        alpha: state.alpha,
+        alternative: state.alternative,
+        reportModelSnapshot: state.reportModel
+      }
+    });
+    showToast(`"${rec.title}" arşive kaydedildi`);
+    return rec;
+  };
+  I.reopenSavedReport = function (rec) {
+    if (!rec || !rec.payload) {
+      showError('Kayıtlı rapor verisi eksik.');
+      return;
+    }
+    const p = rec.payload;
+    if (p.meta) {
+      if ($('metaTitle')) $('metaTitle').value = p.meta.title || '';
+      if ($('metaAuthor')) $('metaAuthor').value = p.meta.author || '';
+      if ($('metaInst')) $('metaInst').value = p.meta.institution || '';
+      if ($('metaIntro')) $('metaIntro').value = p.meta.intro || '';
+      if ($('metaNotes')) $('metaNotes').value = p.meta.notes || '';
+    }
+    state.sampleKey = p.sampleKey || null;
+    state.datasetName = p.datasetName || rec.datasetName || 'Kayıtlı Veri';
+    state.headers = Array.isArray(p.headers) ? p.headers.slice() : state.headers;
+    state.rows = Array.isArray(p.rows) ? (dataPrep ? dataPrep.cloneRows(p.rows) : p.rows) : state.rows;
+    state.rawHeaders = Array.isArray(p.rawHeaders) ? p.rawHeaders.slice() : state.headers.slice();
+    state.rawRows = Array.isArray(p.rawRows) ? (dataPrep ? dataPrep.cloneRows(p.rawRows) : p.rawRows) : state.rows.slice();
+    state.typeOverrides = p.typeOverrides ? Object.assign({}, p.typeOverrides) : {};
+    state.dataPrepOps = Array.isArray(p.dataPrepOps) ? p.dataPrepOps.slice() : [];
+    state.reportQueue = Array.isArray(p.reportQueue) ? p.reportQueue.slice() : [];
+    state.customCharts = Array.isArray(p.customCharts) ? p.customCharts.slice() : [];
+    state.customTables = Array.isArray(p.customTables) ? p.customTables.slice() : [];
+    state.profiles = profiler.profileDataset(state.headers, state.rows);
+    if (dataPrep) dataPrep.applyAllTypeOverrides(state.profiles, state.rows, state.typeOverrides);
+    if (p.goal) { state.goal = p.goal; if ($('goalSelect')) $('goalSelect').value = p.goal; }
+    if (p.vars) state.vars = JSON.parse(JSON.stringify(p.vars));
+    if (p.alpha) { state.alpha = p.alpha; if ($('alphaSelect')) $('alphaSelect').value = String(p.alpha); }
+    if (p.alternative) { state.alternative = p.alternative; if ($('altSelect')) $('altSelect').value = p.alternative; }
+    if ($('dataChip')) $('dataChip').textContent = `${state.rows.length} satır × ${state.headers.length} sütun`;
+    renderVarTypes();
+    renderDataPrepDrawer();
+    renderDynamicVars();
+    runAndRender();
+    state.reportTab = 'tab-rpt-doc';
+    setPage('report');
+    activateTab('tab-rpt-doc', $('reportTabs'));
+    showToast(`"${rec.title}" yeniden açıldı`);
+  };
+  I.exportSavedReportHTML = function (rec) {
+    const uModel = rec && rec.payload && rec.payload.reportModelSnapshot;
+    if (!uModel) { showError('Rapor HTML önbelleği bulunamadı; önce Raporu Aç ile yükleyin.'); return; }
+    downloadBlob(new Blob([report.buildStandaloneReportHTML(uModel)], { type: 'text/html;charset=utf-8' }), `${safeFilename(uModel.meta.title)}_rapor.html`);
+  };
+  I.exportSavedReportWord = async function (rec) {
+    const uModel = rec && rec.payload && rec.payload.reportModelSnapshot;
+    if (!uModel) { showError('Rapor Word önbelleği bulunamadı; önce Raporu Aç ile yükleyin.'); return; }
+    downloadBlob(await report.buildWordDocBlob(uModel), `${safeFilename(uModel.meta.title)}_rapor.doc`);
   };
 
   const TEST_PRESETS = {
@@ -1004,6 +1094,8 @@
     document.querySelectorAll('#drawerGlobalNav [data-drawer-page]').forEach(btn => {
       btn.addEventListener('click', () => { closeDrawer(); setPage(btn.dataset.drawerPage); });
     });
+    if ($('btnAccountTop')) $('btnAccountTop').addEventListener('click', () => { closeDrawer(); if (I.accountPanel) I.accountPanel.open(); });
+    if ($('btnDrawerAccount')) $('btnDrawerAccount').addEventListener('click', () => { closeDrawer(); if (I.accountPanel) I.accountPanel.open(); });
     if ($('btnDrawerSearch')) $('btnDrawerSearch').addEventListener('click', () => { closeDrawer(); if (I.commandPalette && typeof I.commandPalette.open === 'function') I.commandPalette.open(); });
     if ($('btnDrawerDataPrep')) $('btnDrawerDataPrep').addEventListener('click', () => { closeDrawer(); openDataPrepDrawer(); });
     if ($('btnOpenDataPrep')) $('btnOpenDataPrep').addEventListener('click', openDataPrepDrawer);
@@ -1011,7 +1103,7 @@
     if ($('btnDrawerPaste')) $('btnDrawerPaste').addEventListener('click', () => { closeDrawer(); $('pasteModal').classList.add('open'); });
     if ($('btnDrawerAtlas')) $('btnDrawerAtlas').addEventListener('click', () => { closeDrawer(); $('atlasModal').classList.add('open'); renderAtlas(); });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { closeDrawer(); closeDataPrepDrawer(); closeAllMegaMenus(); }
+      if (e.key === 'Escape') { closeDrawer(); closeDataPrepDrawer(); closeAllMegaMenus(); if (I.accountPanel) I.accountPanel.close(); }
     });
 
     // Sayfa navigasyonu & hover mega-menüler (Eğitim, Araçlar)
@@ -1137,6 +1229,7 @@
     if ($('btnQueueAddCurrentTop')) $('btnQueueAddCurrentTop').addEventListener('click', () => addCurrentAnalysisToQueue());
     $('btnAutoBundle').addEventListener('click', fillAutoMultiBundle);
     if ($('btnAutoBundleTop')) $('btnAutoBundleTop').addEventListener('click', fillAutoMultiBundle);
+    if ($('btnSaveReportTop')) $('btnSaveReportTop').addEventListener('click', () => I.saveCurrentReportToArchive());
     if ($('btnTopPrint')) $('btnTopPrint').addEventListener('click', () => { setPage('report', { noScroll: true }); activateTab('tab-rpt-doc', $('reportTabs')); window.print(); });
     if ($('btnTopWord')) $('btnTopWord').addEventListener('click', async () => {
       if (!state.reportModel) renderReportViews();
@@ -1323,6 +1416,16 @@
     initOutputPalettes();
     initPalantirHome();
     initMobilePWA();
+    if (I.storage && typeof I.storage.init === 'function') {
+      I.storage.init();
+      window.addEventListener('kamgouz:storage-changed', ev => {
+        if (ev && ev.detail && ev.detail.reason === 'hydrate') {
+          if (I.chartsGallery && typeof I.chartsGallery.render === 'function' && state.page === 'charts') I.chartsGallery.render();
+          if (I.promptsGallery && typeof I.promptsGallery.render === 'function' && state.page === 'prompts') I.promptsGallery.render();
+          if (state.eduApi && typeof state.eduApi.rerender === 'function' && state.page === 'education') state.eduApi.rerender();
+        }
+      });
+    }
     if (I.chartsGallery && typeof I.chartsGallery.init === 'function') {
       I.chartsGallery.init();
     }
@@ -1331,6 +1434,9 @@
     }
     if (I.commandPalette && typeof I.commandPalette.init === 'function') {
       I.commandPalette.init();
+    }
+    if (I.accountPanel && typeof I.accountPanel.init === 'function') {
+      I.accountPanel.init();
     }
     initDataPrepDrawer();
     initTable1Builder();

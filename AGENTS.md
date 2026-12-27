@@ -53,12 +53,12 @@
 - [x] **Kullanıcı Verisiyle 174 D3 Grafiği:** `src/ui/charts-gallery.js` içindeki `#d3-dataset-select` seçicisine **"Aktif Yüklenen Verim"** seçeneğini ekle; kullanıcının kendi verisiyle çizilen D3 grafiğini **"Rapora Görsel Olarak Ekle"** butonuyla doğrudan rapor kuyruğuna aktar.
 
 ### Faz 3 — Sunucusuz Hesap Altyapısı (`IndexedDB` + Bulut Soketi), Favorileme (`★`) ve Arşiv
-- [ ] **Birleşik Kayıt Motoru (`src/io/storage-manager.js`):**
+- [x] **Birleşik Kayıt Motoru (`src/io/storage-manager.js`):**
   - Varsayılan olarak tarayıcı içi **`LocalIndexedDBDriver`** aktif çalışır (sunucu gerekmez; sayfa kapanınca veriler korunur).
   - İleride Supabase vb. bağlanabilmesi için arayüz kodunu değiştirmeden takılabilen **`CloudAuthAdapter`** soketi hazır tutulur.
   - `.kamgouz.json` formatında profil/favori/rapor arşivi **Dışa Aktar / İçe Aktar** desteği eklenir.
-- [ ] **Favorileme (`★`):** 174 D3 grafiği, 50 prompt kartı ve 8 eğitim modülüne tek tıkla favori yıldızı ekle.
-- [ ] **Hesabım Paneli:** Üst barda profil/giriş butonu; içeride **Favori Grafiklerim**, **Favori Promptlarım**, **Kayıtlı Raporlarım** (tıklayınca raporu yeniden açma/indirme) ve **Ürettiğim Görseller** sekmeleri.
+- [x] **Favorileme (`★`):** 174 D3 grafiği, 50 prompt kartı ve 8 eğitim modülüne tek tıkla favori yıldızı ekle.
+- [x] **Hesabım Paneli:** Üst barda profil/giriş butonu; içeride **Favori Grafiklerim**, **Favori Promptlarım**, **Kayıtlı Raporlarım** (tıklayınca raporu yeniden açma/indirme) ve **Ürettiğim Görseller** sekmeleri.
 
 ### Faz 4 — Kalan 34 Fotogerçekçi Prompt Görseli & Eğitim Çapraz Bağlantıları
 - [ ] Görsel üretim kotası müsait olduğunda ve kullanıcı onayladığında, Bölüm 3'te listelenen 34 slot için `src/viz/prismind-prompts-data.js` metinleriyle `image-generator` görsellerini üret, `sips -Z 840 -s format jpeg -s formatOptions 78` ile `assets/prompts/pm-XX.jpg` olarak kaydet.

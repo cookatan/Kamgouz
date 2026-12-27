@@ -31,7 +31,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles/main.css?v=6.2" />
+  <link rel="stylesheet" href="styles/main.css?v=6.3" />
 </head>
 <body>
   <!-- Yapışkan Siyah Üst Bar (En Üstte Sıfır) -->
@@ -131,6 +131,12 @@
             <line x1="13.2" y1="13.2" x2="17" y2="17" />
           </svg>
         </button>
+        <button type="button" class="joined-btn" id="btnAccountTop" aria-label="Hesabım, favoriler ve arşiv" title="Hesabım, Favoriler ve Arşiv">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="6.8" r="3.2" />
+            <path d="M4 16.6c0-3 2.7-5 6-5s6 2 6 5" />
+          </svg>
+        </button>
         <button type="button" class="joined-btn hamburger-btn" id="btnHamburger" aria-label="Tam ekran navigasyon ve sayfa içeriği menüsünü aç" aria-expanded="false" aria-controls="contentDrawer">
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
             <line x1="3" y1="5" x2="17" y2="5" />
@@ -166,6 +172,7 @@
         </div>
         <div class="drawer-section-title" style="margin-top:28px;">HIZLI ARAÇLAR</div>
         <div class="drawer-list">
+          <button type="button" class="drawer-item" id="btnDrawerAccount">↳ Hesabım, Favoriler &amp; Arşiv</button>
           <button type="button" class="drawer-item" id="btnDrawerSearch">↳ Hızlı Arama Paleti (Ctrl+K)</button>
           <button type="button" class="drawer-item" id="btnDrawerDataPrep">↳ Veri Hazırlama &amp; Dönüşüm</button>
           <button type="button" class="drawer-item" id="btnDrawerPaste">↳ Tablo / Metin Verisi Yapıştır</button>
@@ -694,6 +701,7 @@
           <button type="button" class="btn btn-sm" data-goto-page="analysis">Analiz Sayfasına Dön</button>
           <button type="button" class="btn btn-sm btn-primary" id="btnQueueAddCurrentTop">Aktif Testi Ekle</button>
           <button type="button" class="btn btn-sm btn-accent" id="btnAutoBundleTop">Örnek Paket Doldur</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSaveReportTop">Arşive Kaydet</button>
           <button type="button" class="btn btn-sm btn-teal" id="btnTopPrint">PDF</button>
           <button type="button" class="btn btn-sm btn-teal" id="btnTopWord">Word</button>
           <button type="button" class="btn btn-sm btn-teal" id="btnTopPptx">PPTX</button>
@@ -983,6 +991,45 @@
     </div>
   </div>
 
+  <!-- Hesabım Paneli (IndexedDB + CloudAuthAdapter Soketi · v6.0 Faz 3) -->
+  <div class="modal-backdrop" id="accountModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Hesabım, Favoriler ve Arşiv" style="max-width:860px;">
+      <div class="modal-header">
+        <div>
+          <div class="k-eyebrow">YEREL HESAP &amp; ARŞİV</div>
+          <h3 style="margin:2px 0 0;">Hesabım</h3>
+        </div>
+        <button type="button" class="btn btn-sm" id="closeAccountModal">Kapat ✕</button>
+      </div>
+      <div id="accountBody">
+        <div class="acc-profile-card">
+          <div class="acc-status-row">
+            <span class="badge badge-primary" id="accDriverBadge">LocalIndexedDBDriver Aktif · CloudAuthAdapter Hazır</span>
+            <span style="font-size:11.5px;color:var(--text-muted);">Sunucusuz tarayıcı içi depolama</span>
+          </div>
+          <div class="row-2">
+            <div class="field" style="margin:0;">
+              <label for="accProfileName">Ad / Unvan</label>
+              <input type="text" id="accProfileName" placeholder="Araştırmacı / Öğrenci" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="accProfileInst">Kurum / Bölüm</label>
+              <input type="text" id="accProfileInst" placeholder="Hacettepe Üniversitesi · İstatistik Bölümü" />
+            </div>
+          </div>
+          <div class="acc-archive-bar">
+            <button type="button" class="btn btn-sm btn-primary" id="btnAccSaveProfile">Profili Kaydet</button>
+            <button type="button" class="btn btn-sm btn-teal" id="btnAccExport">.kamgouz.json Dışa Aktar</button>
+            <button type="button" class="btn btn-sm" id="btnAccImport">.kamgouz.json İçe Aktar</button>
+            <input type="file" id="accImportInput" accept=".json,.kamgouz.json,application/json" hidden />
+          </div>
+        </div>
+        <nav class="tabs" id="accTabs" role="tablist" style="margin-bottom:12px;"></nav>
+        <div id="accTabContent"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Veri Hazırlama & Dönüşüm Çekmecesi (v6.0 Faz 2) -->
   <div class="prep-backdrop" id="dataPrepBackdrop" aria-hidden="true"></div>
   <aside class="prep-drawer" id="dataPrepDrawer" role="dialog" aria-modal="true" aria-label="Veri Hazırlama ve Dönüşüm" aria-hidden="true">
@@ -1111,34 +1158,36 @@
     </div>
   </div>
 
-  <script src="src/core/distributions.js?v=6.2"></script>
-  <script src="src/core/descriptive.js?v=6.2"></script>
-  <script src="src/core/assumptions.js?v=6.2"></script>
-  <script src="src/core/tests.js?v=6.2"></script>
-  <script src="src/core/multivariate.js?v=6.2"></script>
-  <script src="src/io/parser.js?v=6.2"></script>
-  <script src="src/io/sample-datasets.js?v=6.2"></script>
-  <script src="src/viz/d3-dataset-adapter.js?v=6.2"></script>
-  <script src="src/engine/profiler.js?v=6.2"></script>
-  <script src="src/engine/data-prep.js?v=6.2"></script>
-  <script src="src/engine/decision-tree.js?v=6.2"></script>
-  <script src="src/engine/interpreter.js?v=6.2"></script>
-  <script src="src/engine/r-codegen.js?v=6.2"></script>
-  <script src="src/viz/flowchart.js?v=6.2"></script>
-  <script src="src/viz/output-palettes.js?v=6.2"></script>
-  <script src="src/viz/charts.js?v=6.2"></script>
-  <script src="src/viz/d3-gallery-data.js?v=6.2"></script>
-  <script src="src/viz/d3-gallery-renderers.js?v=6.2"></script>
-  <script src="src/viz/prismind-prompts-data.js?v=6.2"></script>
-  <script src="src/report/pptx-exporter.js?v=6.2"></script>
-  <script src="src/report/table-builder.js?v=6.2"></script>
-  <script src="src/report/report-builder.js?v=6.2"></script>
-  <script src="src/report/slides-builder.js?v=6.2"></script>
-  <script src="src/ui/custom-select.js?v=6.2"></script>
-  <script src="src/ui/education.js?v=6.2"></script>
-  <script src="src/ui/charts-gallery.js?v=6.2"></script>
-  <script src="src/ui/prompts-gallery.js?v=6.2"></script>
-  <script src="src/ui/command-palette.js?v=6.2"></script>
-  <script src="src/ui/app.js?v=6.2"></script>
+  <script src="src/core/distributions.js?v=6.3"></script>
+  <script src="src/core/descriptive.js?v=6.3"></script>
+  <script src="src/core/assumptions.js?v=6.3"></script>
+  <script src="src/core/tests.js?v=6.3"></script>
+  <script src="src/core/multivariate.js?v=6.3"></script>
+  <script src="src/io/parser.js?v=6.3"></script>
+  <script src="src/io/sample-datasets.js?v=6.3"></script>
+  <script src="src/io/storage-manager.js?v=6.3"></script>
+  <script src="src/viz/d3-dataset-adapter.js?v=6.3"></script>
+  <script src="src/engine/profiler.js?v=6.3"></script>
+  <script src="src/engine/data-prep.js?v=6.3"></script>
+  <script src="src/engine/decision-tree.js?v=6.3"></script>
+  <script src="src/engine/interpreter.js?v=6.3"></script>
+  <script src="src/engine/r-codegen.js?v=6.3"></script>
+  <script src="src/viz/flowchart.js?v=6.3"></script>
+  <script src="src/viz/output-palettes.js?v=6.3"></script>
+  <script src="src/viz/charts.js?v=6.3"></script>
+  <script src="src/viz/d3-gallery-data.js?v=6.3"></script>
+  <script src="src/viz/d3-gallery-renderers.js?v=6.3"></script>
+  <script src="src/viz/prismind-prompts-data.js?v=6.3"></script>
+  <script src="src/report/pptx-exporter.js?v=6.3"></script>
+  <script src="src/report/table-builder.js?v=6.3"></script>
+  <script src="src/report/report-builder.js?v=6.3"></script>
+  <script src="src/report/slides-builder.js?v=6.3"></script>
+  <script src="src/ui/custom-select.js?v=6.3"></script>
+  <script src="src/ui/education.js?v=6.3"></script>
+  <script src="src/ui/charts-gallery.js?v=6.3"></script>
+  <script src="src/ui/prompts-gallery.js?v=6.3"></script>
+  <script src="src/ui/command-palette.js?v=6.3"></script>
+  <script src="src/ui/account-panel.js?v=6.3"></script>
+  <script src="src/ui/app.js?v=6.3"></script>
 </body>
 </html>

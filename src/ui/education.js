@@ -600,17 +600,40 @@
         navEl.innerHTML = `<div style="font-size:12px;color:var(--text-soft);padding:12px;">Aramanızla eşleşen modül bulunamadı.</div>`;
         return;
       }
-      navEl.innerHTML = filtered.map(m => `
-        <button type="button" class="edu-nav-item ${m.id === eduState.moduleId ? 'active' : ''}" data-mod-id="${m.id}">
+      const st = globalThis.IAYB && globalThis.IAYB.storage;
+      navEl.innerHTML = filtered.map(m => {
+        const isFav = Boolean(st && st.isFavorite('education', m.id));
+        return `
+        <div class="edu-nav-item ${m.id === eduState.moduleId ? 'active' : ''}" role="button" tabindex="0" data-mod-id="${m.id}">
           <span class="edu-nav-num">${m.order}</span>
           <span class="edu-nav-meta">
             <strong>${esc(m.shortTitle)}</strong>
             <small>${esc(m.sources.join(' · '))}</small>
           </span>
-        </button>
-      `).join('');
+          <button type="button" class="fav-star-btn ${isFav ? 'is-fav' : ''}" data-fav-edu="${esc(m.id)}" aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${esc(m.shortTitle)} favorilere ${isFav ? 'çıkar' : 'ekle'}" title="${isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}" style="margin-left:auto;flex-shrink:0;">${isFav ? '★' : '☆'}</button>
+        </div>
+      `;
+      }).join('');
+      navEl.querySelectorAll('[data-fav-edu]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const mid = btn.dataset.favEdu;
+          const m = MODULES.find(x => x.id === mid);
+          if (!st || !m) return;
+          const added = st.toggleFavorite('education', mid, { title: m.shortTitle, subtitle: m.sources.join(' · ') });
+          if (typeof globalThis.IAYB.showToast === 'function') {
+            globalThis.IAYB.showToast(added ? `"${m.shortTitle}" favorilere eklendi` : `"${m.shortTitle}" favorilerden çıkarıldı`);
+          }
+          renderNav();
+          renderModule();
+        });
+      });
       navEl.querySelectorAll('.edu-nav-item').forEach(btn => {
         btn.addEventListener('click', () => openModule(btn.dataset.modId));
+        btn.addEventListener('keydown', e => {
+          if (e.target.closest('.fav-star-btn')) return;
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModule(btn.dataset.modId); }
+        });
       });
     }
 
@@ -738,11 +761,15 @@
         ? `<div class="charts-grid">${run.figs.slice(0, 4).map(f => `<div class="chart-card">${f.svg}<div class="edu-fig-cap">${esc(f.caption)}</div><div class="chart-meta-box"><div><strong>Açıklama:</strong> ${esc(f.desc || f.caption)}</div><div><strong>Önerilen Veri Türü:</strong> ${esc(f.recommendedData || 'Tablosal Veri')}</div></div></div>`).join('')}</div>`
         : `<div class="callout"><p>Bu örnek için üretilecek grafik bulunamadı.</p></div>`;
 
+      const stEdu = globalThis.IAYB && globalThis.IAYB.storage;
+      const modIsFav = Boolean(stEdu && stEdu.isFavorite('education', mod.id));
+
       contentEl.innerHTML = `
         <div class="edu-hero">
-          <div class="edu-source-row">
+          <div class="edu-source-row" style="align-items:center;">
             <span class="badge badge-primary">Modül ${mod.order} / ${MODULES.length}</span>
             ${mod.sources.map(src => `<span class="badge badge-info">${esc(src)}</span>`).join('')}
+            <button type="button" class="btn btn-sm fav-edu-head-btn ${modIsFav ? 'is-fav' : ''}" id="btnEduFavModule" aria-pressed="${modIsFav ? 'true' : 'false'}" style="margin-left:auto;">${modIsFav ? '★ Favorilerde' : '☆ Modülü Favorile'}</button>
           </div>
           <h2>${esc(mod.title)}</h2>
           <p>${esc(mod.summary)}</p>
@@ -828,6 +855,17 @@
       `;
 
       // Olay bağlama
+      const eduFavHead = document.getElementById('btnEduFavModule');
+      if (eduFavHead && stEdu) {
+        eduFavHead.addEventListener('click', () => {
+          const added = stEdu.toggleFavorite('education', mod.id, { title: mod.shortTitle, subtitle: mod.sources.join(' · ') });
+          if (typeof globalThis.IAYB.showToast === 'function') {
+            globalThis.IAYB.showToast(added ? `"${mod.shortTitle}" favorilere eklendi` : `"${mod.shortTitle}" favorilerden çıkarıldı`);
+          }
+          renderNav();
+          renderModule();
+        });
+      }
       contentEl.querySelectorAll('.edu-case-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           eduState.caseIdx = Number(btn.dataset.cidx);

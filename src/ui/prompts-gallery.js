@@ -30,8 +30,13 @@
     const data = globalThis.IAYB && globalThis.IAYB.prismindPromptsData;
     if (!mount || !data) return;
 
+    const st = globalThis.IAYB && globalThis.IAYB.storage;
+    const favIds = new Set((st ? st.listFavorites('prompt') : []).map(f => f.id));
     const q = searchQuery.trim().toLowerCase();
-    const list = data.getByCategory(activeCat).filter(item => {
+    const basePool = activeCat === 'FAV'
+      ? data.PROMPTS.filter(item => favIds.has(item.id))
+      : data.getByCategory(activeCat);
+    const list = basePool.filter(item => {
       if (!q) return true;
       return item.code.toLowerCase().includes(q) ||
         item.catLabel.toLowerCase().includes(q) ||
@@ -41,15 +46,18 @@
 
     const catPills = [
       `<button type="button" class="k-pill ${activeCat === 'ALL' ? 'active' : ''}" data-pm-cat="ALL">Tümü (${data.PROMPTS.length})</button>`,
+      `<button type="button" class="k-pill fav-filter-pill ${activeCat === 'FAV' ? 'active' : ''}" data-pm-cat="FAV">★ Favorilerim (${favIds.size})</button>`,
       ...data.CATEGORIES.map(c =>
         `<button type="button" class="k-pill ${activeCat === c.id ? 'active' : ''}" data-pm-cat="${esc(c.id)}">${esc(c.label)} (${c.count})</button>`
       )
     ].join('');
 
-    const cardsHtml = list.map(item => `
+    const cardsHtml = list.map(item => {
+      const isFav = favIds.has(item.id);
+      return `
       <article class="pm-card">
         <div class="pm-thumb" data-pm-zoom="${esc(item.id)}" role="button" tabindex="0" aria-label="${esc(item.code)} görselini büyüt">
-          <img src="${esc(item.image)}?v=6.0" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
+          <img src="${esc(item.image)}?v=6.3" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
           <span class="pm-thumb-code">${esc(item.code)}</span>
           <span class="pm-thumb-fmt">${esc(item.format)}</span>
         </div>
@@ -57,13 +65,15 @@
           <div class="pm-meta">
             <span class="pm-code">${esc(item.code)}</span>
             <span class="pm-tag">${esc(item.catLabel)}</span>
+            <button type="button" class="fav-star-btn ${isFav ? 'is-fav' : ''}" data-fav-prompt="${esc(item.id)}" aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${esc(item.code)} favorilere ${isFav ? 'çıkar' : 'ekle'}" title="${isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}" style="margin-left:auto;">${isFav ? '★' : '☆'}</button>
           </div>
           <p class="pm-desc">${esc(item.desc)}</p>
           <pre class="pm-prompt">${esc(item.prompt)}</pre>
           <button type="button" class="pm-copy" data-pm-copy="${esc(item.id)}">Prompt'u Kopyala</button>
         </div>
       </article>
-    `).join('');
+    `;
+    }).join('');
 
     const combosHtml = data.COMBINATIONS.map(c => `
       <div class="pm-ref-item">
@@ -78,6 +88,10 @@
         <div class="pm-mod-pills">${m.items.map(it => `<span>${esc(it)}</span>`).join('')}</div>
       </div>
     `).join('');
+
+    const emptyMsg = activeCat === 'FAV'
+      ? '<p class="k-muted">Henüz favori prompt eklenmedi. Kartların sağ üstündeki ☆ yıldızına tıklayarak kaydedebilirsiniz.</p>'
+      : '<p class="k-muted">Aramanızla eşleşen prompt bulunamadı.</p>';
 
     mount.innerHTML = `
       <div class="subworkspace-bar" role="navigation" aria-label="Araçlar alt bölümleri">
@@ -108,7 +122,7 @@
 
       <div class="d3-cat-bar">${catPills}</div>
       <div class="d3-count-line">Gösterilen: <strong>${list.length}</strong> / ${data.PROMPTS.length} görsel prompt</div>
-      <div class="pm-grid">${cardsHtml || '<p class="k-muted">Aramanızla eşleşen prompt bulunamadı.</p>'}</div>
+      <div class="pm-grid">${cardsHtml || emptyMsg}</div>
 
       <section class="pm-ref">
         <div class="pm-two">
@@ -136,6 +150,7 @@
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <span class="pm-code" id="pm-lb-code"></span>
               <span class="pm-tag" id="pm-lb-cat"></span>
+              <button type="button" class="fav-star-btn" id="pm-lb-fav" aria-label="Favorilere ekle">☆</button>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
               <button type="button" class="k-btn k-btn-ghost k-btn-sm" id="pm-lb-prev">← Önceki</button>
@@ -179,6 +194,20 @@
       });
     });
 
+    mount.querySelectorAll('[data-fav-prompt]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const pid = btn.dataset.favPrompt;
+        const item = data.PROMPTS.find(x => x.id === pid);
+        if (!st || !item) return;
+        const added = st.toggleFavorite('prompt', pid, { title: `${item.code} — ${item.catLabel}`, subtitle: item.desc });
+        if (typeof globalThis.IAYB.showToast === 'function') {
+          globalThis.IAYB.showToast(added ? `${item.code} favorilere eklendi` : `${item.code} favorilerden çıkarıldı`);
+        }
+        render();
+      });
+    });
+
     mount.querySelectorAll('[data-pm-copy]').forEach(btn => {
       btn.addEventListener('click', () => {
         const item = data.PROMPTS.find(x => x.id === btn.dataset.pmCopy);
@@ -203,6 +232,14 @@
     }
 
     const lb = mount.querySelector('#pm-lightbox');
+    function syncLbFav(item) {
+      const fBtn = lb && lb.querySelector('#pm-lb-fav');
+      if (!fBtn || !item) return;
+      const isF = Boolean(st && st.isFavorite('prompt', item.id));
+      fBtn.classList.toggle('is-fav', isF);
+      fBtn.textContent = isF ? '★' : '☆';
+      fBtn.setAttribute('aria-pressed', isF ? 'true' : 'false');
+    }
     function openLightbox(id) {
       const idx = list.findIndex(x => x.id === id);
       const item = idx >= 0 ? list[idx] : data.PROMPTS.find(x => x.id === id);
@@ -211,10 +248,11 @@
       lb.querySelector('#pm-lb-code').textContent = `${item.code} (${item.format})`;
       lb.querySelector('#pm-lb-cat').textContent = item.catLabel;
       const img = lb.querySelector('#pm-lb-img');
-      img.src = `${item.image}?v=6.0`;
+      img.src = `${item.image}?v=6.3`;
       img.alt = `${item.code} — ${item.desc}`;
       lb.querySelector('#pm-lb-desc').textContent = item.desc;
       lb.querySelector('#pm-lb-prompt').textContent = item.prompt;
+      syncLbFav(item);
       lb.classList.add('open');
       lb.setAttribute('aria-hidden', 'false');
     }
@@ -243,6 +281,27 @@
       lb.querySelector('#pm-lb-close').addEventListener('click', closeLightbox);
       lb.querySelector('#pm-lb-prev').addEventListener('click', () => stepLightbox(-1));
       lb.querySelector('#pm-lb-next').addEventListener('click', () => stepLightbox(1));
+      const lbFavBtn = lb.querySelector('#pm-lb-fav');
+      if (lbFavBtn) {
+        lbFavBtn.addEventListener('click', () => {
+          const item = data.PROMPTS.find(x => x.id === lightboxId);
+          if (!st || !item) return;
+          const added = st.toggleFavorite('prompt', item.id, { title: `${item.code} — ${item.catLabel}`, subtitle: item.desc });
+          syncLbFav(item);
+          if (typeof globalThis.IAYB.showToast === 'function') {
+            globalThis.IAYB.showToast(added ? `${item.code} favorilere eklendi` : `${item.code} favorilerden çıkarıldı`);
+          }
+          // Kart ve sayaç durumunu lightbox kapatmadan güncelle
+          const cardStar = mount.querySelector(`[data-fav-prompt="${item.id}"]`);
+          if (cardStar) {
+            cardStar.classList.toggle('is-fav', added);
+            cardStar.textContent = added ? '★' : '☆';
+            cardStar.setAttribute('aria-pressed', added ? 'true' : 'false');
+          }
+          const favPill = mount.querySelector('[data-pm-cat="FAV"]');
+          if (favPill) favPill.textContent = `★ Favorilerim (${st.listFavorites('prompt').length})`;
+        });
+      }
       lb.querySelector('#pm-lb-copy').addEventListener('click', () => {
         const item = data.PROMPTS.find(x => x.id === lightboxId);
         if (!item) return;
