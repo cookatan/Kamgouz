@@ -33,9 +33,9 @@
 - [x] **Eğitim:** 8 ders modülü ve 20 canlı vaka (`src/ui/education.js`).
 - [x] **174 Gerçek Örnek Verili Observable `@d3/gallery` Grafiği:** `src/viz/d3-dataset-adapter.js` + `src/viz/d3-gallery-renderers.js` + `src/ui/charts-gallery.js`. Tüm grafikler gerçek örnek verilerden çizilir; detay ekranında canlı **Örnek Veri Seti Seçici** (`#d3-dataset-select`), 5 satırlık veri önizleme tablosu ve gerçek sütun adlı R/Python kodu bulunur.
 - [x] **50 `/kod` Prompt Galerisi & Tam Ekran Lightbox:** `src/viz/prismind-prompts-data.js` + `src/ui/prompts-gallery.js` + `#pm-lightbox`.
-  - Gerçek AI render'ı tamamlanan **16** slot (`assets/prompts/pm-XX.jpg`): `01, 02, 03, 06, 07, 12, 13, 14, 15, 18, 19, 22, 36, 37, 42, 47`.
-  - Geçici yüksek çözünürlüklü önizleme ile doldurulmuş, gerçek AI render'ı **bekleyen 34** slot (tam promptlar `src/viz/prismind-prompts-data.js` içinde): `04, 05, 08, 09, 10, 11, 16, 17, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 38, 39, 40, 41, 43, 44, 45, 46, 48, 49, 50`.
-- [x] **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v5.0`), `manifest.json`, `icons/*.png`, `dist/Kamgouz-Mobil-TekDosya.html`, GitHub Pages (`cookatan/Kamgouz`).
+  - Gerçek AI render'ı tamamlanan **29** slot (`assets/prompts/pm-XX.jpg`): `01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 36, 37, 42, 47`.
+  - Geçici yüksek çözünürlüklü önizleme ile doldurulmuş, gerçek AI render'ı **bekleyen 21** slot (tam promptlar `src/viz/prismind-prompts-data.js` içinde): `26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 38, 39, 40, 41, 43, 44, 45, 46, 48, 49, 50`.
+- [x] **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v6.4`), `manifest.json`, `icons/*.png`, `dist/Kamgouz-Mobil-TekDosya.html`, GitHub Pages (`cookatan/Kamgouz`).
 
 ---
 
@@ -60,6 +60,6 @@
 - [x] **Favorileme (`★`):** 174 D3 grafiği, 50 prompt kartı ve 8 eğitim modülüne tek tıkla favori yıldızı ekle.
 - [x] **Hesabım Paneli:** Üst barda profil/giriş butonu; içeride **Favori Grafiklerim**, **Favori Promptlarım**, **Kayıtlı Raporlarım** (tıklayınca raporu yeniden açma/indirme) ve **Ürettiğim Görseller** sekmeleri.
 
-### Faz 4 — Kalan 34 Fotogerçekçi Prompt Görseli & Eğitim Çapraz Bağlantıları
-- [ ] Görsel üretim kotası müsait olduğunda ve kullanıcı onayladığında, Bölüm 3'te listelenen 34 slot için `src/viz/prismind-prompts-data.js` metinleriyle `image-generator` görsellerini üret, `sips -Z 840 -s format jpeg -s formatOptions 78` ile `assets/prompts/pm-XX.jpg` olarak kaydet.
-- [ ] `src/ui/education.js` modüllerinin sonuna ilgili D3 grafiklerine ve araçlara giden çapraz bağlantılar ekle.
+### Faz 4 — Kalan 21 Fotogerçekçi Prompt Görseli & Eğitim Çapraz Bağlantıları
+- [ ] Görsel üretim kotası müsait olduğunda ve kullanıcı onayladığında, Bölüm 3'te listelenen kalan **21** slot (`26–35, 38–41, 43–46, 48–50`) için `src/viz/prismind-prompts-data.js` metinleriyle `image-generator` görsellerini üret, maks. `840px` JPEG `q=78` ile `assets/prompts/pm-XX.jpg` olarak kaydet. *(13 görsel bu oturumda üretildi: `04, 05, 08, 09, 10, 11, 16, 17, 20, 21, 23, 24, 25`; toplam 29/50 tamamlandı, `gemini-nano-banana-3` kotası ~4s57dk sonra yenilenecek.)*
+- [x] `src/ui/education.js` modüllerinin sonuna ilgili D3 grafiklerine ve araçlara giden çapraz bağlantılar ekle.
