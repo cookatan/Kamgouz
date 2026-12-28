@@ -280,7 +280,9 @@
           <button type="button" class="k-btn k-btn-ghost" id="d3-back-btn">← Galeriye Dön</button>
           <div class="d3-detail-actions">
             <button type="button" class="k-btn k-btn-ghost fav-detail-btn ${isFav ? 'is-fav' : ''}" id="d3-fav-detail-btn" aria-pressed="${isFav ? 'true' : 'false'}">${isFav ? '★ Favoride' : '☆ Favori'}</button>
-            <a href="#d3-code-section" class="k-btn k-btn-ghost" id="d3-scroll-code">↓ Koda İn (R / Python)</a>
+            <a href="#d3-code-section" class="k-btn k-btn-ghost" id="d3-scroll-code">↓ Koda İn</a>
+            <button type="button" class="k-btn k-btn-ghost" id="d3-save-media-btn">Görsellerime Kaydet</button>
+            <button type="button" class="k-btn k-btn-ghost" id="d3-share-blog-btn">Toplulukta Paylaş</button>
             <button type="button" class="k-btn k-btn-teal" id="d3-add-to-report-btn">Rapora Görsel Olarak Ekle</button>
             <button type="button" class="k-btn k-btn-primary" id="d3-dl-svg-btn">SVG İndir</button>
           </div>
@@ -389,6 +391,66 @@
           });
           addReportBtn.textContent = 'Rapora Eklendi';
           setTimeout(() => { addReportBtn.textContent = 'Rapora Görsel Olarak Ekle'; }, 1600);
+        }
+      });
+    }
+
+    const saveMediaBtn = mount.querySelector('#d3-save-media-btn');
+    if (saveMediaBtn) {
+      saveMediaBtn.addEventListener('click', () => {
+        const svg = mount.querySelector('#d3-detail-svg-box svg');
+        if (!svg || !st || typeof st.saveMedia !== 'function') return;
+        const resolvedSvg = typeof rend.resolveSvgVariables === 'function'
+          ? rend.resolveSvgVariables(svg.outerHTML, true)
+          : svg.outerHTML;
+        let dataUrl = '';
+        try {
+          const b64 = btoa(unescape(encodeURIComponent(resolvedSvg)));
+          dataUrl = `data:image/svg+xml;base64,${b64}`;
+        } catch {
+          dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(resolvedSvg)}`;
+        }
+        const dsLabel = b ? `${b.shortTitle} (n=${b.n})` : 'D3';
+        st.saveMedia({
+          title: `${item.titleTR} — ${dsLabel}`,
+          code: item.id,
+          format: 'D3 SVG',
+          dataUrl
+        });
+        saveMediaBtn.textContent = 'Kaydedildi';
+        setTimeout(() => { saveMediaBtn.textContent = 'Görsellerime Kaydet'; }, 1600);
+        if (globalThis.IAYB && typeof globalThis.IAYB.showToast === 'function') {
+          globalThis.IAYB.showToast(`"${item.titleTR}" Hesabım → Görsellerim arşivine kaydedildi`);
+        }
+      });
+    }
+
+    const shareBlogBtn = mount.querySelector('#d3-share-blog-btn');
+    if (shareBlogBtn) {
+      shareBlogBtn.addEventListener('click', () => {
+        const svg = mount.querySelector('#d3-detail-svg-box svg');
+        if (!svg) return;
+        const resolvedSvg = typeof rend.resolveSvgVariables === 'function'
+          ? rend.resolveSvgVariables(svg.outerHTML, true)
+          : svg.outerHTML;
+        const dsLabel = b ? `${b.shortTitle} (n=${b.n})` : 'Örnek Veri';
+        const I = globalThis.IAYB || {};
+        if (typeof I.navigate === 'function') I.navigate('community');
+        if (I.communityBlog && typeof I.communityBlog.openComposer === 'function') {
+          I.communityBlog.openComposer({
+            draft: {
+              postType: 'chart',
+              category: 'D3 & Veri Görselleştirme',
+              title: `${item.titleTR} — ${b ? b.shortTitle : 'Veri Görselleştirmesi'}`,
+              studyTopic: `${item.desc} (${dsLabel} verisi ile üretilmiştir.)`,
+              datasetInfo: dsLabel,
+              summary: `${item.titleTR} (${item.title}) grafiği ${dsLabel} üzerinde oluşturuldu. Kullanılan veri türü: ${item.recommendedData || 'Tablosal / Sayısal Veri'}.`,
+              chartSvg: resolvedSvg,
+              rCode: codeObj.rCode || '',
+              pyCode: codeObj.pyCode || '',
+              tags: [item.slug, 'd3', 'gorsellestirme'].filter(Boolean)
+            }
+          });
         }
       });
     }

@@ -1,8 +1,8 @@
-# Kamgouz — Sürüm Geçmişi (`v1.0` → `v6.0`)
+# Kamgouz — Sürüm Geçmişi (`v1.0` → `v7.1`)
 
-> Bu belge, Kamgouz platformunda `v1.0`'dan `v6.0`'a kadar eklenen, güncellenen ve kaldırılan tüm özellikleri kronolojik olarak kayıt altına alır.
+> Bu belge, Kamgouz platformunda `v1.0`'dan `v7.1`'e kadar eklenen, güncellenen ve kaldırılan tüm özellikleri kronolojik olarak kayıt altına alır.
 >
-> **Kaynak Notu:** Git depo geçmişi `v4.1` ilk commit'inden (`95c06df`, 2026-12-26) başlamaktadır. `v1.0`–`v4.0` arası sürümler kaynak modül başlıkları ve mimari katmanlardan; `v4.1`–`v6.0` arası sürümler ise doğrudan Git commit ve Pull Request kayıtlarından derlenmiştir.
+> **Kaynak Notu:** Git depo geçmişi `v4.1` ilk commit'inden (`95c06df`, 2026-12-26) başlamaktadır. `v1.0`–`v4.0` arası sürümler kaynak modül başlıkları ve mimari katmanlardan; `v4.1`–`v7.1` arası sürümler ise doğrudan Git commit ve Pull Request kayıtlarından derlenmiştir.
 
 ---
 
@@ -10,13 +10,38 @@
 
 | Sürüm | Tarih / Referans | Öne Çıkan Dönüm Noktası | Kapsam / Modül Sayısı |
 | :--- | :--- | :--- | :--- |
-| **`v6.0`** | 2026-12-27 · PR #1 (`e451415`) | Genel arama (`Ctrl/Cmd+K`), veri ön-işleme, APA Tablo 1, aktif veriyle 174 D3 grafiği, `IndexedDB` Hesabım & favorileme, eğitim çapraz bağlantıları, 29/50 AI prompt görseli | **31 JS modülü** · `kamgouz-pwa-v6.4` |
+| **`v7.1`** | 2026-12-28 · `v7.1-uyelik-blog` | Kullanıcı profili / çoklu üyelik sistemi ve topluluk/blog eklendi; raporlama PDF çıktı hatası ve tespit edilen teknik aksaklıklar düzeltildi | **32 JS modülü** · `kamgouz-pwa-v7.1` |
+| **`v6.0`** | 2026-12-27 · PR #1 (`e451415`), PR #2 (`4152257`) | Genel arama (`Ctrl/Cmd+K`), veri ön-işleme, APA Tablo 1, aktif veriyle 174 D3 grafiği, `IndexedDB` Hesabım & favorileme, eğitim çapraz bağlantıları, 29/50 AI prompt görseli | **31 JS modülü** · `kamgouz-pwa-v6.4` |
 | **`v5.0`** | 2026-12-26 / 27 · `a91cd2b`, `3c89642` | 174 D3 grafiğinin tamamının 21 gerçek örnek veriye bağlanması, 50 görsel prompt galerisi (16 gerçek AI render) ve `AGENTS.md` | 27 JS modülü · 21 örnek veri |
 | **`v4.1`** | 2026-12-26 · `95c06df`..`8478b63` | İlk GitHub yayını (52 dosya), GitHub Pages kurulumu (`cookatan.github.io/Kamgouz/`) | 26 JS modülü · GitHub Pages |
 | **`v4.0`** | Mimari dönüm noktası (`v4.1` öncesi) | 174 Observable D3 katalogu, 50 Prismind `/kod` prompt kütüphanesi, 60-30-10 editoryal tema ve çevrimdışı PWA / tek dosya derleyici | 26 JS modülü · 7 HTML sayfası |
 | **`v3.0`** | Mimari dönüm noktası (`v4.0` öncesi) | 8 Hacettepe İstatistik eğitim modülü (20 canlı vaka), çok sayfalı arayüz ve özel açılır menüler | 17+ JS modülü |
 | **`v2.0`** | Mimari dönüm noktası (`v3.0` öncesi) | Çoklu-test akademik rapor üretici (PDF/HTML/Word/Quarto) ve 16:9 saf JS PowerPoint (`.pptx`) dışa aktarıcı | 14+ JS modülü |
 | **`v1.0`** | Mimari dönüm noktası (çekirdek) | Sunucusuz istatistiksel analiz, varsayım denetimi, 31 test, 11 karar şeması, Türkçe yorumlayıcı ve R/Python kod üretici | 11 çekirdek JS modülü |
+
+---
+
+## `v7.1` — Kullanıcı Profili, Topluluk Blogu ve Hata Düzeltmeleri
+**Tarih:** 2026-12-28 · **Özet:** Kullanıcı profili, çoklu üyelik sistemi ve topluluk/blog paylaşım bölümü eklendi; raporlama PDF çıktı hatası ve tespit edilen teknik aksaklıklar düzeltildi.
+
+### Eklenenler
+- **Çoklu Üyelik ve Kullanıcı Profili (`src/io/storage-manager.js`, `src/ui/account-panel.js`):**
+  - `IndexedDB` sürüm `2` (`users` ve `posts` object store'ları; toplam 6 depo) ile ad, soyad, benzersiz kullanıcı adı, telefon numarası ve şifre tabanlı çoklu hesap desteği.
+  - Güvenlik ve doğrulama: Web Crypto `PBKDF2-SHA256` (`file://` için saf JS SHA-256 yedeği) ile tuzlu şifre karması (düz metin saklanmaz), yasaklı/çakışan kullanıcı adı denetimi ve boş öneriler, Türkçe/uluslararası telefon normalizasyonu ve tekrarlı numara engeli, canlı 4 kademeli şifre güç ölçer (kişisel bilgi ve yaygın şifre engeli), 5 hatalı denemede 30 sn geçici kilit.
+  - Gizlilik: **"Gerçek adımı gizle (yalnızca `@kullanici_adi` görünsün)"** tercihi; telefon numarası hiçbir herkese açık alanda paylaşılmaz.
+  - 2 yöntemli **Şifremi Unuttum** akışı: tek seferlik **`KMGZ-XXXX-XXXX` Kurtarma Kodu** veya **Kullanıcı Adı + Kayıtlı Telefon + Güvenlik Sorusu**.
+  - Kullanıcı bazlı izole favori/rapor/görsel arşivi (`guest` verilerini yeni hesaba aktarma seçeneğiyle), **Profili & Şifreyi Düzenle**, **Bulut Eşitleme (Opsiyonel Supabase REST Adaptörü · `v6.2.3`)** ve **5 sekmeli Hesabım paneli** (*Favori Grafikler, Favori Promptlar, Raporlarım [PDF/HTML/Word/Toplulukta Paylaş], Görsellerim, Paylaşımlarım*).
+- **Topluluk / Blog Paylaşım Bölümü (`src/ui/community-blog.js`, `topluluk.html`):**
+  - Üst barda **`Topluluk`** sekmesi, `Araçlar` mega-menüsü, `.subworkspace-bar`, hamburger menüsü ve mobil alt sekme çubuğu (4. sekme).
+  - Kullanıcıların kendi verileriyle ürettikleri grafik çıktılarını (SVG veya görsel), R ve Python kodlarını, çalışma konusunu, veri/örneklem bilgisini ve bulgularını paylaşabilecekleri kart akışı, detay görünümü, beğeni, yorum, favorileme (`★`), kategori/tür/arama filtreleri, SVG XSS temizliği ve `.kamgouz-post.json` dışa/içe aktarma.
+  - 3 hazır akademik örnek paylaşım (`@biyoistatistik_ist`, `Selin Kaya (@ekonometri_ankara)`, `@veri_gorsellestirme`).
+  - D3 grafik detayından ve Raporlama ekranından tek tıkla **"Toplulukta Paylaş"** ve D3 detayından **"Görsellerime Kaydet"** (`v6.2.1`) aksiyonları.
+- **Genel Arama (`src/ui/command-palette.js`):** `Ctrl+K` / `Cmd+K` komut paletine **`Topluluk`** kapsamı eklendi ve yeni blog yazıları anında dizinleniyor.
+
+### Düzeltilenler / Güncellenenler
+- **Raporlama PDF Çıktı Hatası Düzeltildi (`src/report/report-builder.js`, `src/ui/app.js`, `styles/main.css`):** `PDF` ve `PDF Yazdır` düğmelerinin tüm web sayfasını yazdırması sorunu çözüldü. İzole gizli yazdırma `iframe`'i (`#kamgouzPrintFrame`) ve güçlendirilmiş `@media print` kuralları ile hem düğmelerden hem de `Ctrl+P` / `Cmd+P` ile **yalnızca A4 akademik rapor** yazdırılır; açık/koyu tema fark etmeden SVG renk değişkenleri A4 için çözümlenir.
+- **`localStorage` Yedek Hafifletmesi (`v6.2.2`):** `saveBackupToLS()` artık ağır rapor `payload` içeriğini `localStorage`'a yazmıyor (`IndexedDB` tam veriyi saklıyor).
+- **Sürümleme ve Kozmetik Temizlik (`v6.2.5`):** `sw.js` (`kamgouz-pwa-v7.1`, `32 JS modülü`), `build_portable_html.py` (`32 JS modülü`), `manifest.json` (`Topluluk & Blog` kısayolu), `index.html` & `prompts-gallery.js` (`?v=7.1`) ve `dist/Kamgouz-Mobil-TekDosya.html` güncellendi.
 
 ---
 

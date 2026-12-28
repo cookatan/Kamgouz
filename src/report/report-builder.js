@@ -831,16 +831,32 @@
     .rpt-sum-list{margin:4px 0 0 0;padding-left:18px;font-size:12.8px;}
     .rpt-sum-list li{margin-bottom:6px;}
     .rpt-foot{margin-top:26px;border-top:1px solid ${p.border};padding-top:10px;font-family:-apple-system,Arial,sans-serif;font-size:10.5px;color:#64748b;text-align:center;}
-    @media print{body{background:#fff;padding:0;}.rpt-toc{display:none;}.a4-paper{border:none;padding:10mm 12mm;max-width:100%;}.rpt-problem{page-break-inside:auto;}}
+    @page{size:A4 portrait;margin:14mm 12mm;}
+    @media print{
+      html,body{background:#fff !important;padding:0 !important;margin:0 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+      .rpt-toc{display:none !important;}
+      .a4-paper{border:none !important;box-shadow:none !important;padding:0 !important;margin:0 !important;max-width:100% !important;width:100% !important;}
+      .rpt-sec h2,.rpt-subhead,.rpt-table-title,.apa-table-title{break-after:avoid;page-break-after:avoid;}
+      .rpt-fig,.rpt-table-block,.apa-table-block,.rpt-hyp,.rpt-finding,.rpt-conclusion{break-inside:avoid;page-break-inside:avoid;}
+      .rpt-problem{break-inside:auto;page-break-inside:auto;}
+    }
   `;
   }
 
-  function buildStandaloneReportHTML(uModel) {
+  function buildStandaloneReportHTML(uModel, opts) {
+    opts = opts || {};
     const pal = uModel.palette || getPal();
+    let bodyHtml = renderReportPreviewHTML(uModel, { includeToc: !opts.forPrint });
+    const resolver = globalThis.IAYB && globalThis.IAYB.d3GalleryRenderers && globalThis.IAYB.d3GalleryRenderers.resolveSvgVariables;
+    if (typeof resolver === 'function' && bodyHtml.includes('var(--')) {
+      bodyHtml = bodyHtml.replace(/<svg\b[\s\S]*?<\/svg>/g, svgChunk =>
+        svgChunk.includes('var(--') ? resolver(svgChunk, true) : svgChunk
+      );
+    }
     return `<!DOCTYPE html>
 <html lang="tr">
 <head><meta charset="UTF-8"/><title>${esc(uModel.meta.title)}</title><style>${buildStandaloneReportCSS(pal)}</style></head>
-<body>${renderReportPreviewHTML(uModel, { includeToc: true })}</body>
+<body>${bodyHtml}</body>
 </html>`;
   }
 
