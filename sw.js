@@ -1,11 +1,11 @@
 /* ============================================================================
- * Kamgouz — Çevrimdışı PWA Service Worker (v4.0)
+ * Kamgouz — Çevrimdışı PWA Service Worker (v7.1)
  * ----------------------------------------------------------------------------
- * Tüm HTML, CSS, 25 JS modülü, medya görselleri ve uygulama ikonlarını
+ * Tüm HTML, CSS, 32 JS modülü, medya görselleri ve uygulama ikonlarını
  * önbelleğe alarak çevrimdışı çalışma sağlar. Network-first stratejisiyle
  * çevrimiçi iken güncel dosyaları alır, çevrimdışı iken önbellekten sunar.
  * ============================================================================ */
-const CACHE_NAME = 'kamgouz-pwa-v6.4';
+const CACHE_NAME = 'kamgouz-pwa-v7.1';
 
 const CORE_ASSETS = [
   './',
@@ -16,6 +16,7 @@ const CORE_ASSETS = [
   './grafikler.html',
   './promptlar.html',
   './raporlama.html',
+  './topluluk.html',
   './manifest.json',
   './styles/main.css',
   './assets/media/showcase-workspace.png',
@@ -56,6 +57,7 @@ const CORE_ASSETS = [
   './src/ui/prompts-gallery.js',
   './src/ui/command-palette.js',
   './src/ui/account-panel.js',
+  './src/ui/community-blog.js',
   './src/ui/app.js'
 ];
 

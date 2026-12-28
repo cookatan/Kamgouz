@@ -29,14 +29,16 @@
     { id: 'education', label: 'Eğitim' },
     { id: 'test', label: 'Testler' },
     { id: 'chart', label: 'D3 Grafikler' },
-    { id: 'prompt', label: 'Promptlar' }
+    { id: 'prompt', label: 'Promptlar' },
+    { id: 'post', label: 'Topluluk' }
   ];
 
   const SCOPE_META = {
     education: { badge: 'EĞİTİM', short: 'Eğitim Modülü' },
     test: { badge: 'TEST', short: 'İstatistik Testi' },
     chart: { badge: 'D3 GRAFİK', short: 'D3 Grafik' },
-    prompt: { badge: 'PROMPT', short: 'Görsel Prompt' }
+    prompt: { badge: 'PROMPT', short: 'Görsel Prompt' },
+    post: { badge: 'TOPLULUK', short: 'Blog Paylaşımı' }
   };
 
   function esc(s) {
@@ -126,6 +128,21 @@
       });
     });
 
+    // 5. Topluluk / Blog Paylaşımları
+    const posts = (ref.storage && typeof ref.storage.listPosts === 'function') ? ref.storage.listPosts() : [];
+    posts.forEach(pt => {
+      items.push({
+        type: 'post',
+        id: pt.id,
+        title: pt.title,
+        subtitle: `${pt.authorDisplay || '@uye'} · ${pt.category || 'Topluluk'} — ${pt.studyTopic || ''}`,
+        badge: 'BLOG',
+        keywords: `${pt.authorUsername || ''} ${(pt.tags || []).join(' ')} ${pt.datasetInfo || ''}`,
+        foldedTitle: foldTR(pt.title),
+        foldedAll: foldTR(`${pt.id} ${pt.title} ${pt.studyTopic || ''} ${pt.datasetInfo || ''} ${pt.summary || ''} ${pt.authorDisplay || ''} ${pt.authorUsername || ''} ${pt.category || ''} ${(pt.tags || []).join(' ')}`)
+      });
+    });
+
     return items;
   }
 
@@ -181,7 +198,7 @@
   }
 
   function countByScope(idx) {
-    const counts = { all: idx.length, education: 0, test: 0, chart: 0, prompt: 0 };
+    const counts = { all: idx.length, education: 0, test: 0, chart: 0, prompt: 0, post: 0 };
     idx.forEach(it => {
       if (counts[it.type] !== undefined) counts[it.type]++;
     });
@@ -206,6 +223,11 @@
       if (typeof I.navigate === 'function') I.navigate('prompts');
       if (I.promptsGallery && typeof I.promptsGallery.openPrompt === 'function') {
         I.promptsGallery.openPrompt(item.id);
+      }
+    } else if (item.type === 'post') {
+      if (typeof I.navigate === 'function') I.navigate('community');
+      if (I.communityBlog && typeof I.communityBlog.openPost === 'function') {
+        I.communityBlog.openPost(item.id);
       }
     }
   }
@@ -396,6 +418,12 @@
       if (e.key === 'Escape' && isOpen) {
         e.preventDefault();
         close();
+      }
+    });
+    window.addEventListener('kamgouz:storage-changed', ev => {
+      const reason = ev && ev.detail && ev.detail.reason;
+      if (reason === 'posts' || reason === 'hydrate' || reason === 'auth' || reason === 'reset') {
+        cachedItems = null;
       }
     });
   }

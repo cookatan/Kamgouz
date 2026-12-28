@@ -2,7 +2,7 @@
   "id": "./index.html",
   "name": "Kamgouz",
   "short_name": "Kamgouz",
-  "description": "İstatistiksel karar şeması, eğitim modülleri, 174 D3 grafik galerisi, 50 görsel prompt, R & Python kod üretimi ve akademik raporlama platformu.",
+  "description": "İstatistiksel karar şeması, eğitim modülleri, 174 D3 grafik galerisi, 50 görsel prompt, R & Python kod üretimi, akademik raporlama, üyelik profili ve topluluk blog platformu.",
   "lang": "tr",
   "scope": "./",
   "start_url": "./index.html",
@@ -42,7 +42,7 @@
     {
       "name": "İstatistiksel Analiz",
       "short_name": "Analiz",
-      "description": "Veri yükle, varsayımları denetle ve test hesapla",
+      "description": "Veri yükle, hazırla, varsayımları denetle ve test hesapla",
       "url": "./index.html?page=analysis",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },
@@ -51,6 +51,13 @@
       "short_name": "Grafikler",
       "description": "Canlı D3 grafik galerisi ve R/Python kodları",
       "url": "./index.html?page=charts",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Topluluk ve Blog",
+      "short_name": "Topluluk",
+      "description": "Kullanıcı raporları, grafik çıktıları ve kod paylaşımları",
+      "url": "./index.html?page=community",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },
     {
@@ -63,7 +70,7 @@
     {
       "name": "Rapor ve Sunum",
       "short_name": "Araçlar",
-      "description": "PDF, Word ve 16:9 PowerPoint sunumu üret",
+      "description": "APA Tablo 1, izole A4 PDF, Word ve 16:9 PowerPoint sunumu",
       "url": "./index.html?page=report",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },

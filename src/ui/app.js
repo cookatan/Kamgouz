@@ -353,6 +353,10 @@
       html += `<div class="drawer-subhead">Diğer Çıktılar</div>`;
       html += `<button type="button" class="drawer-item ${state.reportTab === 'tab-rpt-slides' ? 'active' : ''}" data-toc-rpt-tab="tab-rpt-slides">3. Birleşik 16:9 Sunum</button>`;
       html += `<button type="button" class="drawer-item ${state.reportTab === 'tab-rpt-tables' ? 'active' : ''}" data-toc-rpt-tab="tab-rpt-tables">4. Resmi Tablolar ve R Betiği</button>`;
+    } else if (p === 'community') {
+      if (titleEl) titleEl.textContent = 'Topluluk & Araştırma Günlüğü';
+      html += `<button type="button" class="drawer-item" data-toc-blog="list">↳ Tüm Paylaşımlar</button>`;
+      html += `<button type="button" class="drawer-item" data-toc-blog="new">↳ + Yeni Paylaşım Oluştur</button>`;
     }
 
     toc.innerHTML = html;
@@ -389,6 +393,13 @@
         scrollToTarget(btn.dataset.tocTarget || 'reportTabs');
       });
     });
+    toc.querySelectorAll('[data-toc-blog]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeDrawer();
+        if (btn.dataset.tocBlog === 'new' && I.communityBlog) I.communityBlog.openComposer();
+        else if (I.communityBlog) { setPage('community'); I.communityBlog.render(); }
+      });
+    });
   }
 
   /* --------------------------------------------------------------------------
@@ -396,7 +407,7 @@
    * ------------------------------------------------------------------------ */
   function setPage(page, opts) {
     opts = opts || {};
-    const valid = ['home', 'education', 'analysis', 'charts', 'prompts', 'report'];
+    const valid = ['home', 'education', 'analysis', 'charts', 'prompts', 'report', 'community'];
     const target = valid.includes(page) ? page : 'home';
     state.page = target;
 
@@ -410,6 +421,8 @@
         btn.classList.toggle('active', target === 'education');
       } else if (btn.id === 'btnNavTools') {
         btn.classList.toggle('active', ['report', 'analysis', 'charts', 'prompts'].includes(target));
+      } else if (btn.id === 'btnNavCommunity') {
+        btn.classList.toggle('active', target === 'community');
       } else {
         btn.classList.toggle('active', btn.dataset.page === target);
       }
@@ -438,6 +451,10 @@
     } else if (target === 'prompts') {
       if (I.promptsGallery && typeof I.promptsGallery.render === 'function') {
         I.promptsGallery.render();
+      }
+    } else if (target === 'community') {
+      if (I.communityBlog && typeof I.communityBlog.render === 'function') {
+        I.communityBlog.render();
       }
     } else if (target === 'education') {
       if (state.eduApi && typeof state.eduApi.openModule === 'function') {
@@ -468,6 +485,33 @@
     }
   }
   I.navigate = setPage;
+  I.getActiveReportDraftForBlog = function () {
+    if (!state.analysis && !state.reportModel) return null;
+    if (!state.reportModel) renderReportViews();
+    const u = state.reportModel;
+    const prob = (u && u.problems && u.problems[0]) || null;
+    const fig = (u && u.allFigures && u.allFigures[0]) || null;
+    const resolver = I.d3GalleryRenderers && I.d3GalleryRenderers.resolveSvgVariables;
+    let svgStr = (fig && fig.svg) || '';
+    if (svgStr && typeof resolver === 'function' && svgStr.includes('var(--')) {
+      svgStr = resolver(svgStr, true);
+    }
+    const rScript = (u && report.buildCombinedRScript) ? report.buildCombinedRScript(u) : (state.lastRCode || '');
+    const pyScript = (u && report.buildCombinedPythonScript) ? report.buildCombinedPythonScript(u) : (state.lastPyCode || '');
+    return {
+      postType: 'report',
+      category: 'Biyoistatistik & Sağlık',
+      title: (u && u.meta && u.meta.title) || `${state.datasetName || 'Veri'} — İstatistiksel Analiz`,
+      studyTopic: (u && u.meta && u.meta.intro) || `${state.datasetName || 'Veri'} üzerinde ${prob ? prob.methodName : 'hipotez testi'} ile yapılan inceleme.`,
+      datasetInfo: `${state.datasetName || 'Veri Seti'} · N = ${state.rows.length} gözlem, ${state.headers.length} değişken`,
+      summary: (state.explained && state.explained.academicSentence) || (prob && prob.academicSentence) || '',
+      chartSvg: svgStr,
+      chartImageDataUrl: '',
+      rCode: String(rScript || '').slice(0, 12000),
+      pyCode: String(pyScript || '').slice(0, 12000),
+      tags: [state.sampleKey || 'analiz', 'rapor'].filter(Boolean)
+    };
+  };
   I.openSampleInAnalysis = function (sampleKey) {
     if (sampleKey && samples[sampleKey]) {
       loadSample(sampleKey);
@@ -592,6 +636,60 @@
     const uModel = rec && rec.payload && rec.payload.reportModelSnapshot;
     if (!uModel) { showError('Rapor Word önbelleği bulunamadı; önce Raporu Aç ile yükleyin.'); return; }
     downloadBlob(await report.buildWordDocBlob(uModel), `${safeFilename(uModel.meta.title)}_rapor.doc`);
+  };
+
+  function printReportModel(uModel) {
+    if (!uModel) {
+      if (!state.reportModel) renderReportViews();
+      uModel = state.reportModel;
+    }
+    if (!uModel) {
+      showError('Yazdırılacak rapor henüz hazır değil.');
+      return false;
+    }
+    try {
+      const html = report.buildStandaloneReportHTML(uModel, { forPrint: true });
+      let frame = document.getElementById('kamgouzPrintFrame');
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.id = 'kamgouzPrintFrame';
+        frame.setAttribute('aria-hidden', 'true');
+        frame.setAttribute('title', 'Rapor PDF Yazdırma Çerçevesi');
+        frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;pointer-events:none;';
+        document.body.appendChild(frame);
+      }
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument || (win && win.document);
+      if (!doc || !win) throw new Error('Yazdırma çerçevesi oluşturulamadı.');
+      doc.open();
+      doc.write(html);
+      doc.close();
+      setTimeout(() => {
+        try {
+          win.focus();
+          win.print();
+        } catch {
+          setPage('report', { noScroll: true });
+          activateTab('tab-rpt-doc', $('reportTabs'));
+          window.print();
+        }
+      }, 180);
+      return true;
+    } catch {
+      setPage('report', { noScroll: true });
+      activateTab('tab-rpt-doc', $('reportTabs'));
+      window.print();
+      return false;
+    }
+  }
+  I.printCurrentReport = () => printReportModel(state.reportModel);
+  I.exportSavedReportPDF = function (rec) {
+    const uModel = rec && rec.payload && rec.payload.reportModelSnapshot;
+    if (!uModel) {
+      showError('Rapor PDF önbelleği bulunamadı; önce Raporu Aç ile yükleyin.');
+      return false;
+    }
+    return printReportModel(uModel);
   };
 
   const TEST_PRESETS = {
@@ -1230,7 +1328,7 @@
     $('btnAutoBundle').addEventListener('click', fillAutoMultiBundle);
     if ($('btnAutoBundleTop')) $('btnAutoBundleTop').addEventListener('click', fillAutoMultiBundle);
     if ($('btnSaveReportTop')) $('btnSaveReportTop').addEventListener('click', () => I.saveCurrentReportToArchive());
-    if ($('btnTopPrint')) $('btnTopPrint').addEventListener('click', () => { setPage('report', { noScroll: true }); activateTab('tab-rpt-doc', $('reportTabs')); window.print(); });
+    if ($('btnTopPrint')) $('btnTopPrint').addEventListener('click', () => { setPage('report', { noScroll: true }); activateTab('tab-rpt-doc', $('reportTabs')); renderReportViews(); printReportModel(state.reportModel); });
     if ($('btnTopWord')) $('btnTopWord').addEventListener('click', async () => {
       if (!state.reportModel) renderReportViews();
       if (!state.reportModel) return;
@@ -1304,7 +1402,7 @@
     $('btnCopyTSV').addEventListener('click', () => { if (state.reportModel) copyText(report.buildSummaryTSV(state.reportModel), $('btnCopyTSV'), 'Tüm Tabloları Kopyala (TSV)'); });
 
     // Dışa aktarım butonları
-    $('btnPrintReport').addEventListener('click', () => { activateTab('tab-rpt-doc', $('reportTabs')); window.print(); });
+    $('btnPrintReport').addEventListener('click', () => { activateTab('tab-rpt-doc', $('reportTabs')); renderReportViews(); printReportModel(state.reportModel); });
     $('btnDlReportHtml').addEventListener('click', () => {
       if (!state.reportModel) return;
       downloadBlob(new Blob([report.buildStandaloneReportHTML(state.reportModel)], { type: 'text/html;charset=utf-8' }), `${safeFilename(state.reportModel.meta.title)}_rapor.html`);
@@ -1419,10 +1517,12 @@
     if (I.storage && typeof I.storage.init === 'function') {
       I.storage.init();
       window.addEventListener('kamgouz:storage-changed', ev => {
-        if (ev && ev.detail && ev.detail.reason === 'hydrate') {
+        const reason = ev && ev.detail && ev.detail.reason;
+        if (reason === 'hydrate' || reason === 'auth' || reason === 'posts') {
           if (I.chartsGallery && typeof I.chartsGallery.render === 'function' && state.page === 'charts') I.chartsGallery.render();
           if (I.promptsGallery && typeof I.promptsGallery.render === 'function' && state.page === 'prompts') I.promptsGallery.render();
           if (state.eduApi && typeof state.eduApi.rerender === 'function' && state.page === 'education') state.eduApi.rerender();
+          if (I.communityBlog && typeof I.communityBlog.render === 'function' && state.page === 'community' && reason !== 'posts') I.communityBlog.render();
         }
       });
     }
@@ -1432,11 +1532,25 @@
     if (I.promptsGallery && typeof I.promptsGallery.init === 'function') {
       I.promptsGallery.init();
     }
+    if (I.communityBlog && typeof I.communityBlog.init === 'function') {
+      I.communityBlog.init();
+    }
     if (I.commandPalette && typeof I.commandPalette.init === 'function') {
       I.commandPalette.init();
     }
     if (I.accountPanel && typeof I.accountPanel.init === 'function') {
       I.accountPanel.init();
+    }
+    const shareReportBlogBtn = $('btnShareReportBlog');
+    if (shareReportBlogBtn) {
+      shareReportBlogBtn.addEventListener('click', () => {
+        const draft = I.getActiveReportDraftForBlog();
+        if (!draft) { showError('Önce bir analiz çalıştırın.'); return; }
+        setPage('community');
+        if (I.communityBlog && typeof I.communityBlog.openComposer === 'function') {
+          I.communityBlog.openComposer({ draft });
+        }
+      });
     }
     initDataPrepDrawer();
     initTable1Builder();

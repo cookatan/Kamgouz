@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Kamgouz — Taşınabilir Tek Dosya Mobil HTML Oluşturucu
-index.html + styles/main.css + 23 JS modülünü tek bir çevrimdışı .html dosyasında birleştirir.
+index.html + styles/main.css + 32 JS modülünü tek bir çevrimdışı .html dosyasında birleştirir.
 """
 import base64
 import os
