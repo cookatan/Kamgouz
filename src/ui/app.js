@@ -402,8 +402,103 @@
     });
   }
 
+  function closeTransientOverlays() {
+    closeAllMegaMenus();
+    closeDrawer();
+    closeDataPrepDrawer();
+    if (I.accountPanel && typeof I.accountPanel.close === 'function') I.accountPanel.close();
+    if (I.commandPalette && typeof I.commandPalette.close === 'function') I.commandPalette.close();
+    ['atlasModal', 'testModal', 'previewModal', 'pasteModal', 'installAppModal'].forEach(id => {
+      const m = $(id);
+      if (m) m.classList.remove('open');
+    });
+  }
+
+  function syncRouteHistory(opts) {
+    opts = opts || {};
+    try {
+      const route = getCurrentRouteState();
+      const nextHref = buildUrlFromRoute(route);
+      if (nextHref === window.location.href) {
+        window.history.replaceState(route, '', nextHref);
+        return;
+      }
+      if (opts.replace) {
+        window.history.replaceState(route, '', nextHref);
+      } else {
+        window.history.pushState(route, '', nextHref);
+      }
+    } catch {}
+  }
+  function parseRouteFromLocation() {
+    const valid = ['home', 'education', 'analysis', 'charts', 'prompts', 'report', 'community'];
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qPage = params.get('page');
+      const qMode = params.get('mode');
+      const rawPage = qPage || (qMode === 'report' ? 'report' : qMode === 'teach' ? 'analysis' : (window.IAYB_DEFAULT_PAGE || 'home'));
+      const page = valid.includes(rawPage) ? rawPage : 'home';
+      return {
+        page,
+        chart: params.get('chart') || null,
+        cat: params.get('cat') || null,
+        tab: params.get('tab') || null,
+        mod: params.get('mod') || null,
+        prompt: params.get('prompt') || null,
+        post: params.get('post') || null,
+        view: params.get('view') || null
+      };
+    } catch {
+      return { page: window.IAYB_DEFAULT_PAGE || 'home' };
+    }
+  }
+
+  function getCurrentRouteState() {
+    const p = state.page || 'home';
+    const r = { page: p };
+    if (p === 'charts' && I.chartsGallery && typeof I.chartsGallery.getRouteState === 'function') {
+      const cs = I.chartsGallery.getRouteState();
+      if (cs.chart) r.chart = cs.chart;
+      if (cs.cat && cs.cat !== 'ALL') r.cat = cs.cat;
+    } else if (p === 'prompts' && I.promptsGallery && typeof I.promptsGallery.getRouteState === 'function') {
+      const ps = I.promptsGallery.getRouteState();
+      if (ps.prompt) r.prompt = ps.prompt;
+      if (ps.cat && ps.cat !== 'ALL') r.cat = ps.cat;
+    } else if (p === 'community' && I.communityBlog && typeof I.communityBlog.getRouteState === 'function') {
+      const bs = I.communityBlog.getRouteState();
+      if (bs.post) r.post = bs.post;
+      else if (bs.view) r.view = bs.view;
+    } else if (p === 'education' && state.eduApi && typeof state.eduApi.getModuleId === 'function') {
+      const mid = state.eduApi.getModuleId();
+      if (mid && mid !== 'mod-descriptive') r.mod = mid;
+    } else if (p === 'report') {
+      if (state.reportTab && state.reportTab !== 'tab-rpt-builder') r.tab = state.reportTab;
+    } else if (p === 'analysis') {
+      if (state.analysisTab && state.analysisTab !== 'tab-schema') r.tab = state.analysisTab;
+    }
+    return r;
+  }
+
+  function buildUrlFromRoute(route) {
+    const url = new URL(window.location.href);
+    ['page', 'mode', 'chart', 'cat', 'tab', 'mod', 'prompt', 'post', 'view'].forEach(k => url.searchParams.delete(k));
+    if (route.page && route.page !== 'home') {
+      url.searchParams.set('page', route.page);
+    }
+    if (route.chart) url.searchParams.set('chart', route.chart);
+    if (route.cat && route.cat !== 'ALL') url.searchParams.set('cat', route.cat);
+    if (route.tab) url.searchParams.set('tab', route.tab);
+    if (route.mod) url.searchParams.set('mod', route.mod);
+    if (route.prompt) url.searchParams.set('prompt', route.prompt);
+    if (route.post) url.searchParams.set('post', route.post);
+    if (route.view) url.searchParams.set('view', route.view);
+    return url.toString();
+  }
+
+  I.syncRouteHistory = syncRouteHistory;
+
   /* --------------------------------------------------------------------------
-   * 4 Sayfalı Yönlendirme ve Sekme Yönetimi
+   * Sayfa Yönlendirme ve Sekme Yönetimi
    * ------------------------------------------------------------------------ */
   function setPage(page, opts) {
     opts = opts || {};
@@ -411,7 +506,7 @@
     const target = valid.includes(page) ? page : 'home';
     state.page = target;
 
-    closeAllMegaMenus();
+    closeTransientOverlays();
 
     document.querySelectorAll('.page-view').forEach(el => {
       el.classList.toggle('active', el.id === `page-${target}`);
@@ -434,6 +529,7 @@
     });
 
     if (target === 'report') {
+      if (opts.tab) state.reportTab = opts.tab;
       updateQueueBadge();
       refreshCustomChartTargetSelect();
       renderCustomChartControls();
@@ -441,24 +537,40 @@
       renderCustomTablesList();
       renderQueuePanel();
       renderReportViews();
-      activateTab(state.reportTab, $('reportTabs'));
+      activateTab(state.reportTab, $('reportTabs'), { silentHistory: true });
     } else if (target === 'analysis') {
-      activateTab(state.analysisTab, $('teachTabs'));
+      if (opts.tab) state.analysisTab = opts.tab;
+      activateTab(state.analysisTab, $('teachTabs'), { silentHistory: true });
     } else if (target === 'charts') {
-      if (I.chartsGallery && typeof I.chartsGallery.render === 'function') {
+      if (I.chartsGallery && typeof I.chartsGallery.applyRouteState === 'function') {
+        I.chartsGallery.applyRouteState({
+          chart: opts.chartId || opts.chart || null,
+          cat: opts.cat || 'ALL'
+        }, { silentHistory: true });
+      } else if (I.chartsGallery && typeof I.chartsGallery.render === 'function') {
         I.chartsGallery.render();
       }
     } else if (target === 'prompts') {
-      if (I.promptsGallery && typeof I.promptsGallery.render === 'function') {
+      if (I.promptsGallery && typeof I.promptsGallery.applyRouteState === 'function') {
+        I.promptsGallery.applyRouteState({
+          prompt: opts.promptId || opts.prompt || null,
+          cat: opts.cat || 'ALL'
+        }, { silentHistory: true });
+      } else if (I.promptsGallery && typeof I.promptsGallery.render === 'function') {
         I.promptsGallery.render();
       }
     } else if (target === 'community') {
-      if (I.communityBlog && typeof I.communityBlog.render === 'function') {
+      if (I.communityBlog && typeof I.communityBlog.applyRouteState === 'function') {
+        I.communityBlog.applyRouteState({
+          post: opts.postId || opts.post || null,
+          view: opts.view || null
+        }, { silentHistory: true });
+      } else if (I.communityBlog && typeof I.communityBlog.render === 'function') {
         I.communityBlog.render();
       }
     } else if (target === 'education') {
       if (state.eduApi && typeof state.eduApi.openModule === 'function') {
-        state.eduApi.openModule(opts.moduleId);
+        state.eduApi.openModule(opts.moduleId || opts.mod, { pushHistory: false });
       }
     }
 
@@ -468,16 +580,7 @@
     }
 
     if (!opts.fromPopstate) {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('page', target);
-        url.searchParams.delete('mode');
-        if (opts.noScroll) {
-          window.history.replaceState({ page: target }, '', url.toString());
-        } else {
-          window.history.pushState({ page: target }, '', url.toString());
-        }
-      } catch {}
+      syncRouteHistory({ replace: Boolean(opts.replaceHistory || opts.noScroll) });
     }
 
     if (!opts.noScroll) {
@@ -787,7 +890,8 @@
   };
   I.TEST_PRESETS = TEST_PRESETS;
 
-  function activateTab(tabId, navContainer) {
+  function activateTab(tabId, navContainer, opts) {
+    opts = opts || {};
     const scopeNav = navContainer || (state.page === 'report' ? $('reportTabs') : $('teachTabs'));
     if (!scopeNav) return;
     const pageRoot = scopeNav.closest('.page-view') || document;
@@ -796,6 +900,9 @@
     if (scopeNav.id === 'reportTabs') state.reportTab = tabId;
     if (scopeNav.id === 'teachTabs') state.analysisTab = tabId;
     renderDrawerToc();
+    if (!opts.silentHistory) {
+      syncRouteHistory();
+    }
   }
 
   /* --------------------------------------------------------------------------
@@ -1252,9 +1359,13 @@
           setPage(directPage);
           return;
         }
-        const willOpen = !navDrop.classList.contains('open');
+        const canHover = typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches;
+        if (canHover || navDrop.classList.contains('open')) {
+          setPage('report');
+          return;
+        }
         closeAllMegaMenus();
-        if (willOpen) openMega();
+        openMega();
       });
       document.addEventListener('click', e => {
         if (!navDrop.contains(e.target)) {
@@ -1363,31 +1474,11 @@
     $('teachTabs').querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.tab, $('teachTabs'))));
     $('reportTabs').querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { activateTab(btn.dataset.tab, $('reportTabs')); if (btn.dataset.tab !== 'tab-rpt-builder') renderReportViews(); }));
 
-    const applyTheme = theme => {
-      const t = theme === 'light' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', t);
-      try {
-        localStorage.setItem('kamgouz-theme', t);
-        localStorage.removeItem('kamgouz_theme');
-      } catch {}
-      if ($('btnTheme')) {
-        $('btnTheme').textContent = t === 'dark' ? '↳ Açık Temaya (Kırık Beyaz) Geç' : '↳ Koyu Temaya (Koyu) Geç';
-      }
-      if ($('btnThemeTop')) {
-        $('btnThemeTop').title = t === 'dark' ? 'Açık Temaya (Kırık Beyaz) Geç' : 'Koyu Temaya (Koyu) Geç';
-      }
-      const metaTheme = $('metaThemeColor');
-      if (metaTheme) metaTheme.setAttribute('content', t === 'light' ? '#F4F4F0' : '#0A0C0E');
-    };
-    let savedTheme = 'dark';
-    try { savedTheme = localStorage.getItem('kamgouz-theme') || localStorage.getItem('kamgouz_theme') || 'dark'; } catch {}
-    applyTheme(savedTheme);
-    const toggleTheme = () => {
-      const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
-    };
-    if ($('btnTheme')) $('btnTheme').addEventListener('click', toggleTheme);
-    if ($('btnThemeTop')) $('btnThemeTop').addEventListener('click', toggleTheme);
+    document.documentElement.setAttribute('data-theme', 'light');
+    try {
+      localStorage.setItem('kamgouz-theme', 'light');
+      localStorage.removeItem('kamgouz_theme');
+    } catch {}
 
     const copyText = (txt, btn, origLabel) => {
       if (navigator.clipboard) {
@@ -1467,7 +1558,12 @@
     // Eğitim Modülü Başlatma
     if (I.education && typeof I.education.initEducation === 'function') {
       state.eduApi = I.education.initEducation({
-        onModuleChange: () => renderDrawerToc(),
+        onModuleChange: (modId, pushHistory) => {
+          renderDrawerToc();
+          if (pushHistory && state.page === 'education') {
+            syncRouteHistory();
+          }
+        },
         onOpenInAnalysis: ({ sampleKey, goal, vars, alpha }) => {
           const s = samples[sampleKey];
           if (!s) return;
@@ -1555,18 +1651,13 @@
     initDataPrepDrawer();
     initTable1Builder();
     window.addEventListener('popstate', () => {
-      try {
-        const p = new URLSearchParams(window.location.search).get('page') || 'home';
-        setPage(p, { fromPopstate: true, noScroll: true });
-      } catch {}
+      const route = parseRouteFromLocation();
+      setPage(route.page, Object.assign({}, route, { fromPopstate: true, noScroll: false }));
     });
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const qPage = urlParams.get('page');
-    const qMode = urlParams.get('mode');
-    const startPage = qPage || (qMode === 'report' ? 'report' : qMode === 'teach' ? 'analysis' : (window.IAYB_DEFAULT_PAGE || 'home'));
+    const startRoute = parseRouteFromLocation();
     loadSample('birthwt');
-    setPage(startPage, { noScroll: true });
+    setPage(startRoute.page, Object.assign({}, startRoute, { replaceHistory: true, noScroll: true }));
     if (I.customSelect && typeof I.customSelect.init === 'function') {
       I.customSelect.init();
     }
@@ -1674,8 +1765,7 @@
       const tick = () => {
         if (!animPaused && state.page === 'home') {
           const w = canvas.width, h = canvas.height;
-          const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-          ctx.fillStyle = isLight ? '#F4F4F0' : '#0A0C0E';
+          ctx.fillStyle = '#F4F4F0';
           ctx.fillRect(0, 0, w, h);
           nodes.forEach(n => {
             n.x += n.vx; n.y += n.vy;
@@ -1688,9 +1778,7 @@
               const dy = (nodes[i].y - nodes[j].y) * h;
               const d = Math.hypot(dx, dy);
               if (d < 190) {
-                ctx.strokeStyle = isLight
-                  ? `rgba(58, 115, 116, ${(1 - d / 190) * 0.24})`
-                  : `rgba(74, 139, 140, ${(1 - d / 190) * 0.28})`;
+                ctx.strokeStyle = `rgba(58, 115, 116, ${(1 - d / 190) * 0.24})`;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(nodes[i].x * w, nodes[i].y * h);
@@ -1698,9 +1786,7 @@
                 ctx.stroke();
               }
             }
-            ctx.fillStyle = (i % 4 === 0)
-              ? (isLight ? '#A37632' : '#B88A44')
-              : (isLight ? '#3A7374' : '#4A8B8C');
+            ctx.fillStyle = (i % 4 === 0) ? '#A37632' : '#3A7374';
             ctx.fillRect(nodes[i].x * w - 1.5, nodes[i].y * h - 1.5, 3, 3);
           }
         }

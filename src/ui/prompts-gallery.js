@@ -57,7 +57,7 @@
       return `
       <article class="pm-card">
         <div class="pm-thumb" data-pm-zoom="${esc(item.id)}" role="button" tabindex="0" aria-label="${esc(item.code)} görselini büyüt">
-          <img src="${esc(item.image)}?v=8.0" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
+          <img src="${esc(item.image)}?v=8.1" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
           <span class="pm-thumb-code">${esc(item.code)}</span>
           <span class="pm-thumb-fmt">${esc(item.format)}</span>
         </div>
@@ -191,6 +191,9 @@
       btn.addEventListener('click', () => {
         activeCat = btn.dataset.pmCat;
         render();
+        if (globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+          globalThis.IAYB.syncRouteHistory();
+        }
       });
     });
 
@@ -240,7 +243,7 @@
       fBtn.textContent = isF ? '★' : '☆';
       fBtn.setAttribute('aria-pressed', isF ? 'true' : 'false');
     }
-    function openLightbox(id) {
+    function openLightbox(id, opts) {
       const idx = list.findIndex(x => x.id === id);
       const item = idx >= 0 ? list[idx] : data.PROMPTS.find(x => x.id === id);
       if (!item || !lb) return;
@@ -248,26 +251,32 @@
       lb.querySelector('#pm-lb-code').textContent = `${item.code} (${item.format})`;
       lb.querySelector('#pm-lb-cat').textContent = item.catLabel;
       const img = lb.querySelector('#pm-lb-img');
-      img.src = `${item.image}?v=8.0`;
+      img.src = `${item.image}?v=8.1`;
       img.alt = `${item.code} — ${item.desc}`;
       lb.querySelector('#pm-lb-desc').textContent = item.desc;
       lb.querySelector('#pm-lb-prompt').textContent = item.prompt;
       syncLbFav(item);
       lb.classList.add('open');
       lb.setAttribute('aria-hidden', 'false');
+      if ((!opts || !opts.silentHistory) && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+        globalThis.IAYB.syncRouteHistory({ replace: Boolean(opts && opts.replaceHistory) });
+      }
     }
-    function closeLightbox() {
+    function closeLightbox(opts) {
       if (!lb) return;
       lightboxId = null;
       lb.classList.remove('open');
       lb.setAttribute('aria-hidden', 'true');
+      if ((!opts || !opts.silentHistory) && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+        globalThis.IAYB.syncRouteHistory();
+      }
     }
     function stepLightbox(dir) {
       const pool = list.length ? list : data.PROMPTS;
       const idx = pool.findIndex(x => x.id === lightboxId);
       if (idx < 0) return;
       const next = pool[(idx + dir + pool.length) % pool.length];
-      openLightbox(next.id);
+      openLightbox(next.id, { replaceHistory: true });
     }
 
     mount.querySelectorAll('[data-pm-zoom]').forEach(el => {
@@ -316,14 +325,31 @@
     if (pendingLightboxId) {
       const targetId = pendingLightboxId;
       pendingLightboxId = null;
-      openLightbox(targetId);
+      openLightbox(targetId, { silentHistory: true });
     }
   }
 
-  function openPrompt(id) {
+  function openPrompt(id, opts) {
     activeCat = 'ALL';
     searchQuery = '';
     pendingLightboxId = id;
+    render();
+    if ((!opts || !opts.silentHistory) && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+      globalThis.IAYB.syncRouteHistory();
+    }
+  }
+
+  function getRouteState() {
+    return {
+      prompt: lightboxId || null,
+      cat: activeCat !== 'ALL' ? activeCat : null
+    };
+  }
+
+  function applyRouteState(rs) {
+    activeCat = (rs && rs.cat) ? rs.cat : 'ALL';
+    lightboxId = null;
+    pendingLightboxId = (rs && rs.prompt) ? rs.prompt : null;
     render();
   }
 
@@ -331,5 +357,5 @@
     render();
   }
 
-  return { init, render, openPrompt };
+  return { init, render, openPrompt, getRouteState, applyRouteState };
 });

@@ -301,8 +301,7 @@
 
       panel.querySelectorAll('[data-acc-open-chart]').forEach(btn => btn.addEventListener('click', () => {
         close();
-        if (typeof I.navigate === 'function') I.navigate('charts');
-        if (I.chartsGallery && typeof I.chartsGallery.openChart === 'function') I.chartsGallery.openChart(btn.dataset.accOpenChart);
+        if (typeof I.navigate === 'function') I.navigate('charts', { chartId: btn.dataset.accOpenChart });
       }));
       panel.querySelectorAll('[data-acc-open-edu]').forEach(btn => btn.addEventListener('click', () => {
         close();
@@ -338,8 +337,7 @@
       }));
       panel.querySelectorAll('[data-acc-open-pm]').forEach(btn => btn.addEventListener('click', () => {
         close();
-        if (typeof I.navigate === 'function') I.navigate('prompts');
-        if (I.promptsGallery && typeof I.promptsGallery.openPrompt === 'function') I.promptsGallery.openPrompt(btn.dataset.accOpenPm);
+        if (typeof I.navigate === 'function') I.navigate('prompts', { promptId: btn.dataset.accOpenPm });
       }));
       panel.querySelectorAll('[data-acc-unfav]').forEach(btn => btn.addEventListener('click', () => {
         storage.toggleFavorite('prompt', btn.dataset.accId);
@@ -488,8 +486,7 @@
 
       panel.querySelectorAll('[data-acc-open-post]').forEach(btn => btn.addEventListener('click', () => {
         close();
-        if (typeof I.navigate === 'function') I.navigate('community');
-        if (I.communityBlog && typeof I.communityBlog.openPost === 'function') I.communityBlog.openPost(btn.dataset.accOpenPost);
+        if (typeof I.navigate === 'function') I.navigate('community', { postId: btn.dataset.accOpenPost });
       }));
       panel.querySelectorAll('[data-acc-edit-post]').forEach(btn => btn.addEventListener('click', () => {
         const post = storage.getPost(btn.dataset.accEditPost);
@@ -522,8 +519,7 @@
         : `<div class="acc-empty">Henüz favori paylaşım eklenmedi.</div>`;
       panel.querySelectorAll('[data-acc-open-post]').forEach(btn => btn.addEventListener('click', () => {
         close();
-        if (typeof I.navigate === 'function') I.navigate('community');
-        if (I.communityBlog && typeof I.communityBlog.openPost === 'function') I.communityBlog.openPost(btn.dataset.accOpenPost);
+        if (typeof I.navigate === 'function') I.navigate('community', { postId: btn.dataset.accOpenPost });
       }));
       panel.querySelectorAll('[data-acc-unfav]').forEach(btn => btn.addEventListener('click', () => {
         storage.toggleFavorite('post', btn.dataset.accId);

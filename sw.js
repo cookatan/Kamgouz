@@ -1,11 +1,11 @@
 /* ============================================================================
- * Kamgouz — Çevrimdışı PWA Service Worker (v8.0)
+ * Kamgouz — Çevrimdışı PWA Service Worker (v8.1)
  * ----------------------------------------------------------------------------
  * Tüm HTML, CSS, 32 JS modülü, vendor kütüphaneleri ve harita verilerini
  * önbelleğe alarak çalışma sağlar. Network-first stratejisiyle
  * çevrimiçi iken güncel dosyaları alır, çevrimdışı iken önbellekten sunar.
  * ============================================================================ */
-const CACHE_NAME = 'kamgouz-pwa-v8.0';
+const CACHE_NAME = 'kamgouz-pwa-v8.1';
 
 const CORE_ASSETS = [
   './',

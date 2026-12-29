@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark">
+<html lang="tr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kamgouz — İstatistik ve Veri Analizi Platformu</title>
   <meta name="description" content="Kamgouz: Hacettepe İstatistik ders kapsamına dayalı karar şeması, 174 D3 grafik galerisi, R & Python kod üretimi, eğitim ve akademik raporlama platformu." />
-  <meta name="theme-color" id="metaThemeColor" content="#0A0C0E" />
+  <meta name="theme-color" id="metaThemeColor" content="#F4F4F0" />
   <meta property="og:title" content="Kamgouz — İstatistik ve Veri Analizi Platformu" />
   <meta property="og:description" content="Otomatik varsayım denetimi, 31 istatistiksel test, 174 canlı D3 grafik, 50 görsel prompt ve R / Python kod motoru." />
   <meta property="og:type" content="website" />
@@ -13,12 +13,11 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('kamgouz-theme') || localStorage.getItem('kamgouz_theme') || 'dark';
-        if (t !== 'light' && t !== 'dark') t = 'dark';
-        localStorage.setItem('kamgouz-theme', t);
-        document.documentElement.setAttribute('data-theme', t);
+        localStorage.setItem('kamgouz-theme', 'light');
+        localStorage.removeItem('kamgouz_theme');
+        document.documentElement.setAttribute('data-theme', 'light');
         var m = document.getElementById('metaThemeColor');
-        if (m) m.setAttribute('content', t === 'light' ? '#F4F4F0' : '#0A0C0E');
+        if (m) m.setAttribute('content', '#F4F4F0');
       } catch (e) {}
     })();
   </script>
@@ -32,10 +31,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
   <style>
 /* ============================================================================
- * Kamgouz — 60-30-10 Koyu Tema (#0A0C0E / #4A8B8C / #B88A44) & Kırık Beyaz
+ * Kamgouz — Tekil Kırık Beyaz Tema (#F4F4F0 / #FFFFFF · #3A7374 · #A37632)
  * ----------------------------------------------------------------------------
- * - Açık Tema (:root / [data-theme="light"]): Kırık Beyaz (#F4F4F0 / #FFFFFF)
- * - Koyu Tema ([data-theme="dark"]): 60% (#0A0C0E / #13161A), 30% (#4A8B8C), 10% (#B88A44)
+ * - Tekil Tema (:root / [data-theme="light"]): Kırık Beyaz (#F4F4F0 / #FFFFFF)
  * ============================================================================ */
 
 :root,
@@ -111,70 +109,6 @@
   --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
-[data-theme="dark"] {
-  color-scheme: dark;
-  /* Koyu Tema (60-30-10) */
-  --bg-main: #0A0C0E;           /* %60 */
-  --bg-surface: #13161A;        /* %60 */
-  --border-subtle: #232830;     /* %60 */
-
-  --accent-teal: #4A8B8C;       /* %30 */
-  --accent-teal-hover: #396E6F;
-  --accent-teal-soft: rgba(74, 139, 140, 0.14);
-
-  --accent-amber: #B88A44;      /* %10 */
-  --accent-amber-hover: #C99B52;
-  --accent-amber-soft: rgba(184, 138, 68, 0.14);
-
-  --text-primary: #F2F2EE;
-  --text-secondary: #8B929B;
-  --text-muted: #5A626E;
-
-  --bg: var(--bg-main);
-  --bg-elev: #0F1216;
-  --surface: var(--bg-surface);
-  --surface-2: #1A1F26;
-  --surface-hover: #212730;
-  --border: var(--border-subtle);
-  --border-strong: #303742;
-
-  --text-main: var(--text-primary);
-  --text-soft: var(--text-muted);
-
-  --turq: var(--accent-teal);
-  --turq-dim: var(--accent-teal-hover);
-  --turq-ink: #F2F2EE;
-  --turq-hover: var(--accent-teal-hover);
-
-  --primary: var(--accent-teal);
-  --primary-ink: var(--accent-teal);
-  --danger: #F87171;
-  --ok: #4A8B8C;
-  --warn: var(--accent-amber);
-
-  --hero-scrim: rgba(10, 12, 14, 0.56);
-  --code-bg: #0E1115;
-  --code-ink: #F2F2EE;
-
-  /* D3 & Karar Şeması Grafik Paleti (60-30-10 Koyu) */
-  --d3-bg: var(--bg-surface);
-  --d3-border: var(--border-subtle);
-  --d3-grid: #1B2028;
-  --d3-axis: #3A424F;
-  --d3-ink: var(--text-primary);
-  --d3-muted: var(--text-secondary);
-  --d3-c1: var(--accent-teal);
-  --d3-c2: var(--accent-amber);
-  --d3-c3: #6DA8A9;
-  --d3-c4: #C99B52;
-  --d3-c5: #8B929B;
-  --d3-c6: #396E6F;
-  --d3-c7: #D4AC6E;
-
-  --chart-bg: #ffffff;
-  --chart-ink: #0f172a;
-}
-
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -203,7 +137,7 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   position: sticky;
   top: 0;
   margin: 0;
-  z-index: 60;
+  z-index: 90;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -213,7 +147,7 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   border-bottom: 1px solid var(--border);
 }
 .topbar-left { display: flex; align-items: center; gap: 16px; }
-.topbar-right { display: flex; align-items: center; gap: 18px; }
+.topbar-right { display: flex; align-items: center; gap: 18px; height: 100%; }
 
 .brand {
   display: inline-flex;
@@ -243,6 +177,7 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   display: flex;
   align-items: center;
   gap: 6px;
+  height: 100%;
 }
 .nav-btn {
   background: transparent;
@@ -280,6 +215,7 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
 
 /* Veriyi Analizleme Dropdown */
 .nav-dropdown { position: relative; }
+.nav-dropdown.nav-mega { height: 100%; display: flex; align-items: center; }
 .nav-drop-menu {
   position: absolute;
   top: calc(100% + 10px);
@@ -329,17 +265,9 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   background: var(--bg);
   border-bottom: 1px solid var(--border-strong);
   padding: 28px 48px 32px;
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.44);
+  box-shadow: 0 20px 48px rgba(10, 12, 14, 0.12);
   display: none;
   animation: megaReveal .16s var(--ease-smooth);
-}
-.nav-mega-sheet::before {
-  content: "";
-  position: absolute;
-  top: -14px;
-  left: 0;
-  right: 0;
-  height: 14px;
 }
 .nav-dropdown.nav-mega.open .nav-mega-sheet { display: block; }
 .nav-mega-inner {
@@ -1039,9 +967,9 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   font-weight: 700;
   padding: 4px 8px;
   border-radius: 6px;
-  background: rgba(10, 12, 14, 0.84);
-  color: #4A8B8C;
-  border: 1px solid rgba(74, 139, 140, 0.48);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--accent-teal);
+  border: 1px solid rgba(58, 115, 116, 0.38);
   backdrop-filter: blur(6px);
 }
 .pm-thumb-fmt {
@@ -1053,15 +981,15 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   font-weight: 600;
   padding: 3px 7px;
   border-radius: 6px;
-  background: rgba(10, 12, 14, 0.78);
-  color: #E2E5E9;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
 }
 .pm-lightbox-backdrop {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(6, 8, 10, 0.88);
+  background: rgba(10, 12, 14, 0.62);
   backdrop-filter: blur(8px);
   display: none;
   align-items: center;
@@ -1095,7 +1023,7 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   max-height: 62vh;
   object-fit: contain;
   border-radius: var(--r-md);
-  background: #0A0C0E;
+  background: var(--bg-elev);
 }
 .d3-stage-toolbar {
   display: flex;
@@ -1700,7 +1628,8 @@ tr.sig-row { background: var(--surface-2); }
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 9, 20, 0.78);
+  background: rgba(10, 12, 14, 0.42);
+  backdrop-filter: blur(5px);
   z-index: 140;
   display: none;
   align-items: center;
@@ -1966,7 +1895,7 @@ tr.sig-row { background: var(--surface-2); }
   corner-shape: squircle;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
-  background: #0A0C0E;
+  background: var(--bg-elev);
 }
 .showcase-hero-img {
   width: 100%;
@@ -1983,7 +1912,7 @@ tr.sig-row { background: var(--surface-2); }
   corner-shape: squircle;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
-  background: #0A0C0E;
+  background: var(--bg-surface);
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: center;
@@ -1997,8 +1926,8 @@ tr.sig-row { background: var(--surface-2); }
 .band-visual-caption {
   padding: 28px 32px;
 }
-.band-visual-caption h3 { font-size: 22px; margin: 8px 0 10px; color: #F2F2EE; }
-.band-visual-caption p { font-size: 13.5px; line-height: 1.6; color: #8B929B; margin: 0; }
+.band-visual-caption h3 { font-size: 22px; margin: 8px 0 10px; color: var(--text-primary); }
+.band-visual-caption p { font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); margin: 0; }
 
 /* Observable @d3/gallery kategori başlıkları */
 .d3-cat-section { margin-bottom: 34px; }
@@ -2053,7 +1982,7 @@ tr.sig-row { background: var(--surface-2); }
 .pm-thumb {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: #0A0C0E;
+  background: var(--bg-elev);
   border-bottom: 1px solid var(--border-subtle);
   overflow: hidden;
 }
@@ -2086,15 +2015,15 @@ tr.sig-row { background: var(--surface-2); }
 .pm-desc { font-size: 12.5px; color: var(--text-secondary); margin: 0; line-height: 1.5; }
 .pm-prompt {
   margin: auto 0 0;
-  background: #0A0C0E;
-  border: 1px solid #232830;
+  background: var(--code-bg);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--r-sm);
   corner-shape: squircle;
   padding: 10px 12px;
   font-family: var(--mono);
   font-size: 11px;
   line-height: 1.48;
-  color: #E2E5E9;
+  color: var(--code-ink);
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -2196,15 +2125,12 @@ tr.sig-row { background: var(--surface-2); }
   position: fixed;
   inset: 0;
   z-index: 240;
-  background: rgba(6, 8, 10, 0.72);
+  background: rgba(10, 12, 14, 0.42);
   backdrop-filter: blur(8px);
   display: none;
   align-items: flex-start;
   justify-content: center;
   padding: 10vh 20px 24px;
-}
-[data-theme="light"] .cmd-backdrop {
-  background: rgba(10, 12, 14, 0.42);
 }
 .cmd-backdrop.open {
   display: flex;
@@ -2411,11 +2337,10 @@ tr.sig-row { background: var(--surface-2); }
   position: fixed;
   inset: 0;
   z-index: 145;
-  background: rgba(6, 8, 10, 0.58);
+  background: rgba(10, 12, 14, 0.34);
   backdrop-filter: blur(5px);
   display: none;
 }
-[data-theme="light"] .prep-backdrop { background: rgba(10, 12, 14, 0.34); }
 .prep-backdrop.open { display: block; animation: viewFadeIn 140ms var(--ease-smooth) both; }
 
 .prep-drawer {
@@ -2651,7 +2576,7 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
   color: var(--accent-amber);
 }
 .fav-filter-pill { border-color: rgba(184, 138, 68, 0.45); }
-.fav-filter-pill.active { background: var(--accent-amber); border-color: var(--accent-amber); color: #0A0C0E; }
+.fav-filter-pill.active { background: var(--accent-amber); border-color: var(--accent-amber); color: #FFFFFF; }
 
 .acc-profile-card {
   background: var(--bg-elev);
@@ -2816,16 +2741,15 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
 .acc-auth-form { display: flex; flex-direction: column; gap: 10px; }
 .acc-auth-form .field { margin: 0; }
 .acc-auth-error {
-  background: rgba(220, 38, 38, 0.12);
+  background: rgba(220, 38, 38, 0.08);
   border: 1px solid rgba(220, 38, 38, 0.45);
   border-radius: var(--r-sm);
-  color: #FCA5A5;
+  color: #991B1B;
   padding: 9px 12px;
   font-size: 12.5px;
   font-weight: 600;
   margin-bottom: 10px;
 }
-[data-theme="light"] .acc-auth-error { color: #991B1B; background: rgba(220, 38, 38, 0.08); }
 .acc-pw-wrap { position: relative; display: flex; align-items: center; }
 .acc-pw-wrap input { padding-right: 62px !important; width: 100%; }
 .acc-pw-eye {
@@ -2848,8 +2772,7 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
 .acc-pw-meter[data-score="3"] .acc-pw-bar.on,
 .acc-pw-meter[data-score="4"] .acc-pw-bar.on { background: var(--accent-teal); }
 .acc-pw-label { font-size: 11.5px; color: var(--text-muted); }
-.acc-pw-label.err { color: #F87171; }
-[data-theme="light"] .acc-pw-label.err { color: #B91C1C; }
+.acc-pw-label.err { color: #B91C1C; }
 .acc-pw-label.ok { color: var(--accent-teal); font-weight: 600; }
 .acc-pw-checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .acc-pw-checks span {
@@ -2868,8 +2791,7 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
 }
 .acc-field-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
 .acc-field-hint.ok { color: var(--accent-teal); font-weight: 600; }
-.acc-field-hint.err { color: #F87171; }
-[data-theme="light"] .acc-field-hint.err { color: #B91C1C; }
+.acc-field-hint.err { color: #B91C1C; }
 .acc-sug-chip {
   appearance: none;
   background: var(--accent-teal-soft);
@@ -3191,7 +3113,7 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
 </style>
 </head>
 <body>
-  <!-- Yapışkan Siyah Üst Bar (En Üstte Sıfır) -->
+  <!-- Yapışkan Üst Bar (En Üstte Sıfır) -->
   <header class="topbar">
     <div class="topbar-left">
       <div class="brand" id="brandHome" role="button" tabindex="0" title="Kamgouz Ana Sayfa">
@@ -3283,15 +3205,6 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
             <path d="M10 6v5m0 0-2-2m2 2 2-2" />
           </svg>
         </button>
-        <button type="button" class="joined-btn" id="btnThemeTop" aria-label="Temayı değiştir (Koyu Lacivert / Kırık Beyaz)" title="Tema Değiştir">
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <circle cx="10" cy="10" r="4.2" />
-            <line x1="10" y1="2" x2="10" y2="4" /><line x1="10" y1="16" x2="10" y2="18" />
-            <line x1="2" y1="10" x2="4" y2="10" /><line x1="16" y1="10" x2="18" y2="10" />
-            <line x1="4.3" y1="4.3" x2="5.7" y2="5.7" /><line x1="14.3" y1="14.3" x2="15.7" y2="15.7" />
-            <line x1="15.7" y1="4.3" x2="14.3" y2="5.7" /><line x1="5.7" y1="14.3" x2="4.3" y2="15.7" />
-          </svg>
-        </button>
         <button type="button" class="joined-btn" id="btnTopSearch" aria-label="Hızlı arama ve komut paletini aç (Ctrl+K)" title="Hızlı Arama (Ctrl+K / ⌘K)">
           <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <circle cx="9" cy="9" r="5.5" />
@@ -3346,7 +3259,6 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
           <button type="button" class="drawer-item" id="btnDrawerPaste">↳ Tablo / Metin Verisi Yapıştır</button>
           <button type="button" class="drawer-item" id="btnDrawerAtlas">↳ Karar Şeması Atlası</button>
           <button type="button" class="drawer-item" id="btnDrawerInstall">↳ Telefona Uygulama Olarak Kur</button>
-          <button type="button" class="drawer-item" id="btnTheme">↳ Açık Temaya (Kırık Beyaz) Geç</button>
         </div>
       </div>
 
@@ -14299,8 +14211,8 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
       if (e.label) {
         const lx = (x1 + x2) / 2;
         const ly = midY - 4;
-        edgesSvg += `<rect x="${lx - Math.max(24, e.label.length * 3.4)}" y="${ly - 10}" width="${Math.max(48, e.label.length * 6.8)}" height="18" rx="9" fill="${isActive ? 'var(--surface-2, #1A1F26)' : 'var(--bg-elev, #0F1216)'}" stroke="${isActive ? 'var(--d3-c1, #4A8B8C)' : 'var(--d3-axis, #3A424F)'}" stroke-width="1"/>`;
-        edgesSvg += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="10.5" font-weight="${isActive ? '700' : '500'}" fill="${isActive ? 'var(--d3-c1, #4A8B8C)' : 'var(--d3-muted, #8B929B)'}">${esc(e.label)}</text>`;
+        edgesSvg += `<rect x="${lx - Math.max(24, e.label.length * 3.4)}" y="${ly - 10}" width="${Math.max(48, e.label.length * 6.8)}" height="18" rx="9" fill="${isActive ? 'var(--surface-2, #E6E6DE)' : 'var(--bg-elev, #ECECE6)'}" stroke="${isActive ? 'var(--d3-c1, #3A7374)' : 'var(--d3-axis, #9AA1AC)'}" stroke-width="1"/>`;
+        edgesSvg += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="10.5" font-weight="${isActive ? '700' : '500'}" fill="${isActive ? 'var(--d3-c1, #3A7374)' : 'var(--d3-muted, #525A65)'}">${esc(e.label)}</text>`;
       }
     }
 
@@ -14313,7 +14225,7 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
       const clickAttr = (n.kind === 'test') ? `data-test-id="${n.id}" style="cursor:pointer"` : '';
       const subSvg = n.sub ? `<text x="${n.x}" y="${n.y + 12}" text-anchor="middle" font-size="10.5" class="fc-sub">${esc(n.sub)}</text>` : '';
       const titleY = n.sub ? n.y - 5 : n.y + 4;
-      const badge = isWinner ? `<circle cx="${n.x + n.w / 2 - 8}" cy="${n.y - n.h / 2 + 8}" r="10" fill="var(--d3-c1, #4A8B8C)" stroke="var(--bg, #0A0C0E)" stroke-width="1.6"/><polyline points="${n.x + n.w / 2 - 12.2},${n.y - n.h / 2 + 8} ${n.x + n.w / 2 - 9.2},${n.y - n.h / 2 + 11.2} ${n.x + n.w / 2 - 3.6},${n.y - n.h / 2 + 5}" fill="none" stroke="var(--turq-ink, #F2F2EE)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+      const badge = isWinner ? `<circle cx="${n.x + n.w / 2 - 8}" cy="${n.y - n.h / 2 + 8}" r="10" fill="var(--d3-c1, #3A7374)" stroke="var(--bg, #F4F4F0)" stroke-width="1.6"/><polyline points="${n.x + n.w / 2 - 12.2},${n.y - n.h / 2 + 8} ${n.x + n.w / 2 - 9.2},${n.y - n.h / 2 + 11.2} ${n.x + n.w / 2 - 3.6},${n.y - n.h / 2 + 5}" fill="none" stroke="var(--turq-ink, #FFFFFF)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : '';
       nodesSvg += `
         <g class="${cls}" ${clickAttr}>
           <rect x="${n.x - n.w / 2}" y="${n.y - n.h / 2}" width="${n.w}" height="${n.h}" rx="${rx}" />
@@ -14327,10 +14239,10 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
       <svg class="flowchart-svg" viewBox="0 0 ${tree.w + 40} ${tree.h + 20}" width="100%" role="img" aria-label="İstatistiksel karar şeması">
         <defs>
           <marker id="${markerId}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-axis, #3A424F)"/>
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-axis, #9AA1AC)"/>
           </marker>
           <marker id="${markerActiveId}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-c1, #4A8B8C)"/>
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-c1, #3A7374)"/>
           </marker>
         </defs>
         <g transform="translate(20, 10)">
@@ -22351,10 +22263,10 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
         });
       });
       navEl.querySelectorAll('.edu-nav-item').forEach(btn => {
-        btn.addEventListener('click', () => openModule(btn.dataset.modId));
+        btn.addEventListener('click', () => openModule(btn.dataset.modId, { pushHistory: true }));
         btn.addEventListener('keydown', e => {
           if (e.target.closest('.fav-star-btn')) return;
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModule(btn.dataset.modId); }
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModule(btn.dataset.modId, { pushHistory: true }); }
         });
       });
     }
@@ -22801,10 +22713,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       contentEl.querySelectorAll('[data-edu-chart]').forEach(btn => {
         btn.addEventListener('click', () => {
           const I = globalThis.IAYB || {};
-          if (typeof I.navigate === 'function') I.navigate('charts');
-          if (I.chartsGallery && typeof I.chartsGallery.openChart === 'function') {
-            I.chartsGallery.openChart(btn.dataset.eduChart);
-          }
+          if (typeof I.navigate === 'function') I.navigate('charts', { chartId: btn.dataset.eduChart });
         });
       });
       contentEl.querySelectorAll('[data-edu-tool-kind]').forEach(btn => {
@@ -22823,9 +22732,9 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       });
 
       const pBtn = document.getElementById('btnEduPrev');
-      if (pBtn && prevMod) pBtn.addEventListener('click', () => openModule(prevMod.id));
+      if (pBtn && prevMod) pBtn.addEventListener('click', () => openModule(prevMod.id, { pushHistory: true }));
       const nBtn = document.getElementById('btnEduNext');
-      if (nBtn && nextMod) nBtn.addEventListener('click', () => openModule(nextMod.id));
+      if (nBtn && nextMod) nBtn.addEventListener('click', () => openModule(nextMod.id, { pushHistory: true }));
 
       if (globalThis.IAYB && globalThis.IAYB.customSelect && typeof globalThis.IAYB.customSelect.syncAll === 'function') {
         globalThis.IAYB.customSelect.syncAll();
@@ -22849,7 +22758,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       };
     }
 
-    function openModule(modId) {
+    function openModule(modId, opts) {
       if (modId && MODULES.some(m => m.id === modId)) {
         if (eduState.moduleId !== modId) {
           eduState.moduleId = modId;
@@ -22858,7 +22767,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       }
       renderNav();
       renderModule();
-      if (callbacks.onModuleChange) callbacks.onModuleChange();
+      if (callbacks.onModuleChange) callbacks.onModuleChange(eduState.moduleId, Boolean(opts && opts.pushHistory));
     }
 
     function rerender() {
@@ -22875,7 +22784,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
 
     renderNav();
     renderModule();
-    return { openModule, rerender, getOutline, MODULES };
+    return { openModule, rerender, getOutline, getModuleId: () => eduState.moduleId, MODULES };
   }
 
   return {
@@ -23102,6 +23011,9 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       btn.addEventListener('click', () => {
         activeCat = btn.dataset.d3Cat;
         render();
+        if (globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+          globalThis.IAYB.syncRouteHistory();
+        }
       });
     });
 
@@ -23125,8 +23037,10 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
         activeSampleOverride = null;
         activeColOverrides = { x: '', y: '', g: '' };
         activeGlobeOverride = null;
-        activeColOverrides = { x: '', y: '', g: '' };
         render();
+        if (globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+          globalThis.IAYB.syncRouteHistory();
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
       card.addEventListener('click', openIt);
@@ -23423,6 +23337,10 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       activeColOverrides = { x: '', y: '', g: '' };
       activeGlobeOverride = null;
       render();
+      if (globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+        globalThis.IAYB.syncRouteHistory();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     mount.querySelectorAll('[data-d3-lang]').forEach(btn => {
@@ -23454,10 +23372,34 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     });
   }
 
-  function openChart(id) {
-    activeChartId = id;
+  function openChart(id, opts) {
+    activeChartId = id || null;
+    activeSampleOverride = null;
     activeColOverrides = { x: '', y: '', g: '' };
     activeGlobeOverride = null;
+    render();
+    if ((!opts || !opts.silentHistory) && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+      globalThis.IAYB.syncRouteHistory();
+    }
+  }
+
+  function getRouteState() {
+    return {
+      chart: activeChartId || null,
+      cat: activeCat !== 'ALL' ? activeCat : null
+    };
+  }
+
+  function applyRouteState(rs) {
+    const nextCat = (rs && rs.cat) ? rs.cat : 'ALL';
+    const nextChart = (rs && rs.chart) ? rs.chart : null;
+    if (nextChart !== activeChartId) {
+      activeSampleOverride = null;
+      activeColOverrides = { x: '', y: '', g: '' };
+      activeGlobeOverride = null;
+    }
+    activeCat = nextCat;
+    activeChartId = nextChart;
     render();
   }
 
@@ -23468,7 +23410,9 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
   return {
     init,
     render,
-    openChart
+    openChart,
+    getRouteState,
+    applyRouteState
   };
 });
 
@@ -23533,7 +23477,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       return `
       <article class="pm-card">
         <div class="pm-thumb" data-pm-zoom="${esc(item.id)}" role="button" tabindex="0" aria-label="${esc(item.code)} görselini büyüt">
-          <img src="${esc(item.image)}?v=8.0" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
+          <img src="${esc(item.image)}?v=8.1" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
           <span class="pm-thumb-code">${esc(item.code)}</span>
           <span class="pm-thumb-fmt">${esc(item.format)}</span>
         </div>
@@ -23667,6 +23611,9 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       btn.addEventListener('click', () => {
         activeCat = btn.dataset.pmCat;
         render();
+        if (globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+          globalThis.IAYB.syncRouteHistory();
+        }
       });
     });
 
@@ -23716,7 +23663,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       fBtn.textContent = isF ? '★' : '☆';
       fBtn.setAttribute('aria-pressed', isF ? 'true' : 'false');
     }
-    function openLightbox(id) {
+    function openLightbox(id, opts) {
       const idx = list.findIndex(x => x.id === id);
       const item = idx >= 0 ? list[idx] : data.PROMPTS.find(x => x.id === id);
       if (!item || !lb) return;
@@ -23724,26 +23671,32 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       lb.querySelector('#pm-lb-code').textContent = `${item.code} (${item.format})`;
       lb.querySelector('#pm-lb-cat').textContent = item.catLabel;
       const img = lb.querySelector('#pm-lb-img');
-      img.src = `${item.image}?v=8.0`;
+      img.src = `${item.image}?v=8.1`;
       img.alt = `${item.code} — ${item.desc}`;
       lb.querySelector('#pm-lb-desc').textContent = item.desc;
       lb.querySelector('#pm-lb-prompt').textContent = item.prompt;
       syncLbFav(item);
       lb.classList.add('open');
       lb.setAttribute('aria-hidden', 'false');
+      if ((!opts || !opts.silentHistory) && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+        globalThis.IAYB.syncRouteHistory({ replace: Boolean(opts && opts.replaceHistory) });
+      }
     }
-    function closeLightbox() {
+    function closeLightbox(opts) {
       if (!lb) return;
       lightboxId = null;
       lb.classList.remove('open');
       lb.setAttribute('aria-hidden', 'true');
+      if ((!opts || !opts.silentHistory) && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+        globalThis.IAYB.syncRouteHistory();
+      }
     }
     function stepLightbox(dir) {
       const pool = list.length ? list : data.PROMPTS;
       const idx = pool.findIndex(x => x.id === lightboxId);
       if (idx < 0) return;
       const next = pool[(idx + dir + pool.length) % pool.length];
-      openLightbox(next.id);
+      openLightbox(next.id, { replaceHistory: true });
     }
 
     mount.querySelectorAll('[data-pm-zoom]').forEach(el => {
@@ -23792,14 +23745,31 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     if (pendingLightboxId) {
       const targetId = pendingLightboxId;
       pendingLightboxId = null;
-      openLightbox(targetId);
+      openLightbox(targetId, { silentHistory: true });
     }
   }
 
-  function openPrompt(id) {
+  function openPrompt(id, opts) {
     activeCat = 'ALL';
     searchQuery = '';
     pendingLightboxId = id;
+    render();
+    if ((!opts || !opts.silentHistory) && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+      globalThis.IAYB.syncRouteHistory();
+    }
+  }
+
+  function getRouteState() {
+    return {
+      prompt: lightboxId || null,
+      cat: activeCat !== 'ALL' ? activeCat : null
+    };
+  }
+
+  function applyRouteState(rs) {
+    activeCat = (rs && rs.cat) ? rs.cat : 'ALL';
+    lightboxId = null;
+    pendingLightboxId = (rs && rs.prompt) ? rs.prompt : null;
     render();
   }
 
@@ -23807,7 +23777,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     render();
   }
 
-  return { init, render, openPrompt };
+  return { init, render, openPrompt, getRouteState, applyRouteState };
 });
 
 </script>
@@ -24029,20 +23999,11 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       if (typeof I.openTestInAnalysis === 'function') I.openTestInAnalysis(item.id);
       else if (typeof I.navigate === 'function') I.navigate('analysis');
     } else if (item.type === 'chart') {
-      if (typeof I.navigate === 'function') I.navigate('charts');
-      if (I.chartsGallery && typeof I.chartsGallery.openChart === 'function') {
-        I.chartsGallery.openChart(item.id);
-      }
+      if (typeof I.navigate === 'function') I.navigate('charts', { chartId: item.id });
     } else if (item.type === 'prompt') {
-      if (typeof I.navigate === 'function') I.navigate('prompts');
-      if (I.promptsGallery && typeof I.promptsGallery.openPrompt === 'function') {
-        I.promptsGallery.openPrompt(item.id);
-      }
+      if (typeof I.navigate === 'function') I.navigate('prompts', { promptId: item.id });
     } else if (item.type === 'post') {
-      if (typeof I.navigate === 'function') I.navigate('community');
-      if (I.communityBlog && typeof I.communityBlog.openPost === 'function') {
-        I.communityBlog.openPost(item.id);
-      }
+      if (typeof I.navigate === 'function') I.navigate('community', { postId: item.id });
     }
   }
 
@@ -24559,8 +24520,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
 
       panel.querySelectorAll('[data-acc-open-chart]').forEach(btn => btn.addEventListener('click', () => {
         close();
-        if (typeof I.navigate === 'function') I.navigate('charts');
-        if (I.chartsGallery && typeof I.chartsGallery.openChart === 'function') I.chartsGallery.openChart(btn.dataset.accOpenChart);
+        if (typeof I.navigate === 'function') I.navigate('charts', { chartId: btn.dataset.accOpenChart });
       }));
       panel.querySelectorAll('[data-acc-open-edu]').forEach(btn => btn.addEventListener('click', () => {
         close();
@@ -24596,8 +24556,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       }));
       panel.querySelectorAll('[data-acc-open-pm]').forEach(btn => btn.addEventListener('click', () => {
         close();
-        if (typeof I.navigate === 'function') I.navigate('prompts');
-        if (I.promptsGallery && typeof I.promptsGallery.openPrompt === 'function') I.promptsGallery.openPrompt(btn.dataset.accOpenPm);
+        if (typeof I.navigate === 'function') I.navigate('prompts', { promptId: btn.dataset.accOpenPm });
       }));
       panel.querySelectorAll('[data-acc-unfav]').forEach(btn => btn.addEventListener('click', () => {
         storage.toggleFavorite('prompt', btn.dataset.accId);
@@ -24746,8 +24705,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
 
       panel.querySelectorAll('[data-acc-open-post]').forEach(btn => btn.addEventListener('click', () => {
         close();
-        if (typeof I.navigate === 'function') I.navigate('community');
-        if (I.communityBlog && typeof I.communityBlog.openPost === 'function') I.communityBlog.openPost(btn.dataset.accOpenPost);
+        if (typeof I.navigate === 'function') I.navigate('community', { postId: btn.dataset.accOpenPost });
       }));
       panel.querySelectorAll('[data-acc-edit-post]').forEach(btn => btn.addEventListener('click', () => {
         const post = storage.getPost(btn.dataset.accEditPost);
@@ -24780,8 +24738,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
         : `<div class="acc-empty">Henüz favori paylaşım eklenmedi.</div>`;
       panel.querySelectorAll('[data-acc-open-post]').forEach(btn => btn.addEventListener('click', () => {
         close();
-        if (typeof I.navigate === 'function') I.navigate('community');
-        if (I.communityBlog && typeof I.communityBlog.openPost === 'function') I.communityBlog.openPost(btn.dataset.accOpenPost);
+        if (typeof I.navigate === 'function') I.navigate('community', { postId: btn.dataset.accOpenPost });
       }));
       panel.querySelectorAll('[data-acc-unfav]').forEach(btn => btn.addEventListener('click', () => {
         storage.toggleFavorite('post', btn.dataset.accId);
@@ -25792,7 +25749,12 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       </div>
     `;
 
-    mount.querySelector('#btnBlogBack').addEventListener('click', () => { activeView = 'list'; render(); });
+    mount.querySelector('#btnBlogBack').addEventListener('click', () => {
+      activeView = 'list';
+      activePostId = null;
+      render();
+      if (I && typeof I.syncRouteHistory === 'function') I.syncRouteHistory();
+    });
     mount.querySelector('#btnBlogDetailFav').addEventListener('click', () => {
       const added = storage.toggleFavorite('post', post.id, { title: post.title, subtitle: `${post.authorDisplay} · ${post.category}` });
       notify(added ? 'Paylaşım favorilere eklendi' : 'Favorilerden çıkarıldı');
@@ -25821,8 +25783,10 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
         try {
           storage.deletePost(post.id);
           activeView = 'list';
+          activePostId = null;
           notify('Paylaşım silindi');
           render();
+          if (I && typeof I.syncRouteHistory === 'function') I.syncRouteHistory();
         } catch (err) {
           notify(err.message);
         }
@@ -26000,7 +25964,13 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       };
     };
 
-    const goCancel = () => { activeView = editingPostId ? 'detail' : 'list'; editingPostId = null; composerDraft = null; render(); };
+    const goCancel = () => {
+      activeView = editingPostId ? 'detail' : 'list';
+      editingPostId = null;
+      composerDraft = null;
+      render();
+      if (I && typeof I.syncRouteHistory === 'function') I.syncRouteHistory();
+    };
     mount.querySelector('#btnCancelComposer').addEventListener('click', goCancel);
     mount.querySelector('#btnCancelComposer2').addEventListener('click', goCancel);
 
@@ -26088,6 +26058,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
         composerDraft = null;
         activeView = 'detail';
         render();
+        if (I && typeof I.syncRouteHistory === 'function') I.syncRouteHistory();
       } catch (err) {
         notify('Hata: ' + err.message);
       }
@@ -26119,10 +26090,13 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     };
   }
 
-  function openPost(postId) {
+  function openPost(postId, opts) {
     activePostId = postId;
     activeView = 'detail';
     render();
+    if ((!opts || !opts.silentHistory) && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+      globalThis.IAYB.syncRouteHistory();
+    }
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -26138,6 +26112,9 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       }
       activeView = 'composer';
       render();
+      if (!opts.silentHistory && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+        globalThis.IAYB.syncRouteHistory();
+      }
       if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
@@ -26145,6 +26122,26 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
   function openComposerFromReport(rec) {
     if (!rec) return;
     openComposer({ draft: buildDraftFromReportRecord(rec) });
+  }
+
+  function getRouteState() {
+    return {
+      post: activeView === 'detail' ? activePostId : null,
+      view: activeView === 'composer' ? 'composer' : null
+    };
+  }
+
+  function applyRouteState(rs) {
+    if (rs && rs.post) {
+      activePostId = rs.post;
+      activeView = 'detail';
+    } else if (rs && rs.view === 'composer') {
+      activeView = 'composer';
+    } else {
+      activeView = 'list';
+      activePostId = null;
+    }
+    render();
   }
 
   function render() {
@@ -26161,7 +26158,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     render();
   }
 
-  return { init, render, openPost, openComposer, openComposerFromReport };
+  return { init, render, openPost, openComposer, openComposerFromReport, getRouteState, applyRouteState };
 });
 
 </script>
@@ -26570,8 +26567,103 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     });
   }
 
+  function closeTransientOverlays() {
+    closeAllMegaMenus();
+    closeDrawer();
+    closeDataPrepDrawer();
+    if (I.accountPanel && typeof I.accountPanel.close === 'function') I.accountPanel.close();
+    if (I.commandPalette && typeof I.commandPalette.close === 'function') I.commandPalette.close();
+    ['atlasModal', 'testModal', 'previewModal', 'pasteModal', 'installAppModal'].forEach(id => {
+      const m = $(id);
+      if (m) m.classList.remove('open');
+    });
+  }
+
+  function syncRouteHistory(opts) {
+    opts = opts || {};
+    try {
+      const route = getCurrentRouteState();
+      const nextHref = buildUrlFromRoute(route);
+      if (nextHref === window.location.href) {
+        window.history.replaceState(route, '', nextHref);
+        return;
+      }
+      if (opts.replace) {
+        window.history.replaceState(route, '', nextHref);
+      } else {
+        window.history.pushState(route, '', nextHref);
+      }
+    } catch {}
+  }
+  function parseRouteFromLocation() {
+    const valid = ['home', 'education', 'analysis', 'charts', 'prompts', 'report', 'community'];
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qPage = params.get('page');
+      const qMode = params.get('mode');
+      const rawPage = qPage || (qMode === 'report' ? 'report' : qMode === 'teach' ? 'analysis' : (window.IAYB_DEFAULT_PAGE || 'home'));
+      const page = valid.includes(rawPage) ? rawPage : 'home';
+      return {
+        page,
+        chart: params.get('chart') || null,
+        cat: params.get('cat') || null,
+        tab: params.get('tab') || null,
+        mod: params.get('mod') || null,
+        prompt: params.get('prompt') || null,
+        post: params.get('post') || null,
+        view: params.get('view') || null
+      };
+    } catch {
+      return { page: window.IAYB_DEFAULT_PAGE || 'home' };
+    }
+  }
+
+  function getCurrentRouteState() {
+    const p = state.page || 'home';
+    const r = { page: p };
+    if (p === 'charts' && I.chartsGallery && typeof I.chartsGallery.getRouteState === 'function') {
+      const cs = I.chartsGallery.getRouteState();
+      if (cs.chart) r.chart = cs.chart;
+      if (cs.cat && cs.cat !== 'ALL') r.cat = cs.cat;
+    } else if (p === 'prompts' && I.promptsGallery && typeof I.promptsGallery.getRouteState === 'function') {
+      const ps = I.promptsGallery.getRouteState();
+      if (ps.prompt) r.prompt = ps.prompt;
+      if (ps.cat && ps.cat !== 'ALL') r.cat = ps.cat;
+    } else if (p === 'community' && I.communityBlog && typeof I.communityBlog.getRouteState === 'function') {
+      const bs = I.communityBlog.getRouteState();
+      if (bs.post) r.post = bs.post;
+      else if (bs.view) r.view = bs.view;
+    } else if (p === 'education' && state.eduApi && typeof state.eduApi.getModuleId === 'function') {
+      const mid = state.eduApi.getModuleId();
+      if (mid && mid !== 'mod-descriptive') r.mod = mid;
+    } else if (p === 'report') {
+      if (state.reportTab && state.reportTab !== 'tab-rpt-builder') r.tab = state.reportTab;
+    } else if (p === 'analysis') {
+      if (state.analysisTab && state.analysisTab !== 'tab-schema') r.tab = state.analysisTab;
+    }
+    return r;
+  }
+
+  function buildUrlFromRoute(route) {
+    const url = new URL(window.location.href);
+    ['page', 'mode', 'chart', 'cat', 'tab', 'mod', 'prompt', 'post', 'view'].forEach(k => url.searchParams.delete(k));
+    if (route.page && route.page !== 'home') {
+      url.searchParams.set('page', route.page);
+    }
+    if (route.chart) url.searchParams.set('chart', route.chart);
+    if (route.cat && route.cat !== 'ALL') url.searchParams.set('cat', route.cat);
+    if (route.tab) url.searchParams.set('tab', route.tab);
+    if (route.mod) url.searchParams.set('mod', route.mod);
+    if (route.prompt) url.searchParams.set('prompt', route.prompt);
+    if (route.post) url.searchParams.set('post', route.post);
+    if (route.view) url.searchParams.set('view', route.view);
+    return url.toString();
+  }
+
+  I.syncRouteHistory = syncRouteHistory;
+
   /* --------------------------------------------------------------------------
-   * 4 Sayfalı Yönlendirme ve Sekme Yönetimi
+   * Sayfa Yönlendirme ve Sekme Yönetimi
    * ------------------------------------------------------------------------ */
   function setPage(page, opts) {
     opts = opts || {};
@@ -26579,7 +26671,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     const target = valid.includes(page) ? page : 'home';
     state.page = target;
 
-    closeAllMegaMenus();
+    closeTransientOverlays();
 
     document.querySelectorAll('.page-view').forEach(el => {
       el.classList.toggle('active', el.id === `page-${target}`);
@@ -26602,6 +26694,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     });
 
     if (target === 'report') {
+      if (opts.tab) state.reportTab = opts.tab;
       updateQueueBadge();
       refreshCustomChartTargetSelect();
       renderCustomChartControls();
@@ -26609,24 +26702,40 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       renderCustomTablesList();
       renderQueuePanel();
       renderReportViews();
-      activateTab(state.reportTab, $('reportTabs'));
+      activateTab(state.reportTab, $('reportTabs'), { silentHistory: true });
     } else if (target === 'analysis') {
-      activateTab(state.analysisTab, $('teachTabs'));
+      if (opts.tab) state.analysisTab = opts.tab;
+      activateTab(state.analysisTab, $('teachTabs'), { silentHistory: true });
     } else if (target === 'charts') {
-      if (I.chartsGallery && typeof I.chartsGallery.render === 'function') {
+      if (I.chartsGallery && typeof I.chartsGallery.applyRouteState === 'function') {
+        I.chartsGallery.applyRouteState({
+          chart: opts.chartId || opts.chart || null,
+          cat: opts.cat || 'ALL'
+        }, { silentHistory: true });
+      } else if (I.chartsGallery && typeof I.chartsGallery.render === 'function') {
         I.chartsGallery.render();
       }
     } else if (target === 'prompts') {
-      if (I.promptsGallery && typeof I.promptsGallery.render === 'function') {
+      if (I.promptsGallery && typeof I.promptsGallery.applyRouteState === 'function') {
+        I.promptsGallery.applyRouteState({
+          prompt: opts.promptId || opts.prompt || null,
+          cat: opts.cat || 'ALL'
+        }, { silentHistory: true });
+      } else if (I.promptsGallery && typeof I.promptsGallery.render === 'function') {
         I.promptsGallery.render();
       }
     } else if (target === 'community') {
-      if (I.communityBlog && typeof I.communityBlog.render === 'function') {
+      if (I.communityBlog && typeof I.communityBlog.applyRouteState === 'function') {
+        I.communityBlog.applyRouteState({
+          post: opts.postId || opts.post || null,
+          view: opts.view || null
+        }, { silentHistory: true });
+      } else if (I.communityBlog && typeof I.communityBlog.render === 'function') {
         I.communityBlog.render();
       }
     } else if (target === 'education') {
       if (state.eduApi && typeof state.eduApi.openModule === 'function') {
-        state.eduApi.openModule(opts.moduleId);
+        state.eduApi.openModule(opts.moduleId || opts.mod, { pushHistory: false });
       }
     }
 
@@ -26636,16 +26745,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     }
 
     if (!opts.fromPopstate) {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('page', target);
-        url.searchParams.delete('mode');
-        if (opts.noScroll) {
-          window.history.replaceState({ page: target }, '', url.toString());
-        } else {
-          window.history.pushState({ page: target }, '', url.toString());
-        }
-      } catch {}
+      syncRouteHistory({ replace: Boolean(opts.replaceHistory || opts.noScroll) });
     }
 
     if (!opts.noScroll) {
@@ -26955,7 +27055,8 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
   };
   I.TEST_PRESETS = TEST_PRESETS;
 
-  function activateTab(tabId, navContainer) {
+  function activateTab(tabId, navContainer, opts) {
+    opts = opts || {};
     const scopeNav = navContainer || (state.page === 'report' ? $('reportTabs') : $('teachTabs'));
     if (!scopeNav) return;
     const pageRoot = scopeNav.closest('.page-view') || document;
@@ -26964,6 +27065,9 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     if (scopeNav.id === 'reportTabs') state.reportTab = tabId;
     if (scopeNav.id === 'teachTabs') state.analysisTab = tabId;
     renderDrawerToc();
+    if (!opts.silentHistory) {
+      syncRouteHistory();
+    }
   }
 
   /* --------------------------------------------------------------------------
@@ -27420,9 +27524,13 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
           setPage(directPage);
           return;
         }
-        const willOpen = !navDrop.classList.contains('open');
+        const canHover = typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches;
+        if (canHover || navDrop.classList.contains('open')) {
+          setPage('report');
+          return;
+        }
         closeAllMegaMenus();
-        if (willOpen) openMega();
+        openMega();
       });
       document.addEventListener('click', e => {
         if (!navDrop.contains(e.target)) {
@@ -27531,31 +27639,11 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     $('teachTabs').querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.tab, $('teachTabs'))));
     $('reportTabs').querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { activateTab(btn.dataset.tab, $('reportTabs')); if (btn.dataset.tab !== 'tab-rpt-builder') renderReportViews(); }));
 
-    const applyTheme = theme => {
-      const t = theme === 'light' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', t);
-      try {
-        localStorage.setItem('kamgouz-theme', t);
-        localStorage.removeItem('kamgouz_theme');
-      } catch {}
-      if ($('btnTheme')) {
-        $('btnTheme').textContent = t === 'dark' ? '↳ Açık Temaya (Kırık Beyaz) Geç' : '↳ Koyu Temaya (Koyu) Geç';
-      }
-      if ($('btnThemeTop')) {
-        $('btnThemeTop').title = t === 'dark' ? 'Açık Temaya (Kırık Beyaz) Geç' : 'Koyu Temaya (Koyu) Geç';
-      }
-      const metaTheme = $('metaThemeColor');
-      if (metaTheme) metaTheme.setAttribute('content', t === 'light' ? '#F4F4F0' : '#0A0C0E');
-    };
-    let savedTheme = 'dark';
-    try { savedTheme = localStorage.getItem('kamgouz-theme') || localStorage.getItem('kamgouz_theme') || 'dark'; } catch {}
-    applyTheme(savedTheme);
-    const toggleTheme = () => {
-      const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
-    };
-    if ($('btnTheme')) $('btnTheme').addEventListener('click', toggleTheme);
-    if ($('btnThemeTop')) $('btnThemeTop').addEventListener('click', toggleTheme);
+    document.documentElement.setAttribute('data-theme', 'light');
+    try {
+      localStorage.setItem('kamgouz-theme', 'light');
+      localStorage.removeItem('kamgouz_theme');
+    } catch {}
 
     const copyText = (txt, btn, origLabel) => {
       if (navigator.clipboard) {
@@ -27635,7 +27723,12 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     // Eğitim Modülü Başlatma
     if (I.education && typeof I.education.initEducation === 'function') {
       state.eduApi = I.education.initEducation({
-        onModuleChange: () => renderDrawerToc(),
+        onModuleChange: (modId, pushHistory) => {
+          renderDrawerToc();
+          if (pushHistory && state.page === 'education') {
+            syncRouteHistory();
+          }
+        },
         onOpenInAnalysis: ({ sampleKey, goal, vars, alpha }) => {
           const s = samples[sampleKey];
           if (!s) return;
@@ -27723,18 +27816,13 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
     initDataPrepDrawer();
     initTable1Builder();
     window.addEventListener('popstate', () => {
-      try {
-        const p = new URLSearchParams(window.location.search).get('page') || 'home';
-        setPage(p, { fromPopstate: true, noScroll: true });
-      } catch {}
+      const route = parseRouteFromLocation();
+      setPage(route.page, Object.assign({}, route, { fromPopstate: true, noScroll: false }));
     });
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const qPage = urlParams.get('page');
-    const qMode = urlParams.get('mode');
-    const startPage = qPage || (qMode === 'report' ? 'report' : qMode === 'teach' ? 'analysis' : (window.IAYB_DEFAULT_PAGE || 'home'));
+    const startRoute = parseRouteFromLocation();
     loadSample('birthwt');
-    setPage(startPage, { noScroll: true });
+    setPage(startRoute.page, Object.assign({}, startRoute, { replaceHistory: true, noScroll: true }));
     if (I.customSelect && typeof I.customSelect.init === 'function') {
       I.customSelect.init();
     }
@@ -27842,8 +27930,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       const tick = () => {
         if (!animPaused && state.page === 'home') {
           const w = canvas.width, h = canvas.height;
-          const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-          ctx.fillStyle = isLight ? '#F4F4F0' : '#0A0C0E';
+          ctx.fillStyle = '#F4F4F0';
           ctx.fillRect(0, 0, w, h);
           nodes.forEach(n => {
             n.x += n.vx; n.y += n.vy;
@@ -27856,9 +27943,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
               const dy = (nodes[i].y - nodes[j].y) * h;
               const d = Math.hypot(dx, dy);
               if (d < 190) {
-                ctx.strokeStyle = isLight
-                  ? `rgba(58, 115, 116, ${(1 - d / 190) * 0.24})`
-                  : `rgba(74, 139, 140, ${(1 - d / 190) * 0.28})`;
+                ctx.strokeStyle = `rgba(58, 115, 116, ${(1 - d / 190) * 0.24})`;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(nodes[i].x * w, nodes[i].y * h);
@@ -27866,9 +27951,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
                 ctx.stroke();
               }
             }
-            ctx.fillStyle = (i % 4 === 0)
-              ? (isLight ? '#A37632' : '#B88A44')
-              : (isLight ? '#3A7374' : '#4A8B8C');
+            ctx.fillStyle = (i % 4 === 0) ? '#A37632' : '#3A7374';
             ctx.fillRect(nodes[i].x * w - 1.5, nodes[i].y * h - 1.5, 3, 3);
           }
         }

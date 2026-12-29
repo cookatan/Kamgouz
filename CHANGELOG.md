@@ -10,6 +10,7 @@
 
 | Sürüm | Tarih / Referans | Öne Çıkan Dönüm Noktası | Kapsam / Modül Sayısı |
 | :--- | :--- | :--- | :--- |
+| **`v8.1`** | 2026-12-29 · `main` | Tekil kırık beyaz tema (`#F4F4F0` / `#FFFFFF`), tam tarayıcı Geri/İleri geçmişi (`pushState`/`popstate` + alt görünümler) ve üst bar doğrudan navigasyon düzeltmesi | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v8.1` |
 | **`v8.0`** | 2026-12-29 · `main` | Gerçek `d3.v7.min.js` + TopoJSON haritalar (177 ülke, ABD 50 eyalet, Türkiye 81 il), 360° döndürülebilir 3B küre ve beyaz kağıt üzerinde `Python · Matplotlib` / `R · ggplot2` çıktı stilleri | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v8.0` |
 | **`v7.3`** | 2026-12-29 · `main` | 16 yeni Observable `@d3/gallery` veri seti (**37 hazır set**), 174 grafiğe otomatik en uygun veri eşlemesi, Türkiye 81 il/Dünya/ABD/Uçuş/Deprem haritaları ve mobil detay düzeltmesi | **32 JS modülü** · `kamgouz-pwa-v7.3` |
 | **`v7.2`** | 2026-12-29 · `main` | 174 D3 grafiği ve analiz grafiklerinin Observable `@d3/gallery` yayın/raporlama kalitesine yükseltilmesi + 10 yeni AI prompt görseli (**39/50**) | **32 JS modülü** · `kamgouz-pwa-v7.2` |
@@ -21,6 +22,19 @@
 | **`v3.0`** | Mimari dönüm noktası (`v4.0` öncesi) | 8 Hacettepe İstatistik eğitim modülü (20 canlı vaka), çok sayfalı arayüz ve özel açılır menüler | 17+ JS modülü |
 | **`v2.0`** | Mimari dönüm noktası (`v3.0` öncesi) | Çoklu-test akademik rapor üretici (PDF/HTML/Word/Quarto) ve 16:9 saf JS PowerPoint (`.pptx`) dışa aktarıcı | 14+ JS modülü |
 | **`v1.0`** | Mimari dönüm noktası (çekirdek) | Sunucusuz istatistiksel analiz, varsayım denetimi, 31 test, 11 karar şeması, Türkçe yorumlayıcı ve R/Python kod üretici | 11 çekirdek JS modülü |
+
+---
+
+## `v8.1` — Tekil Kırık Beyaz Tema, Tam Tarayıcı Geçmişi (`pushState` / `popstate`) ve Üst Bar Doğrudan Navigasyon
+**Tarih:** 2026-12-29 · **Özet:** Karanlık tema ve tema değiştirme düğmeleri kaldırılarak site tekil kırık beyaz (`#F4F4F0` / `#FFFFFF`) temaya sabitlendi; sayfa ve alt görünüm durumları tarayıcı Geri/İleri tuşlarıyla senkronize edildi ve üst bar tıklama engeli giderildi.
+
+### Eklenenler & Güncellenenler
+- **Tekil Kırık Beyaz Tema (`index.html`, `styles/main.css`, `src/ui/app.js`, `manifest.json`, `src/viz/flowchart.js`, yönlendirme `.html` dosyaları):**
+  - `[data-theme="dark"]` bloğu, `#btnThemeTop`, `#btnTheme` ve karanlık mod değişkenleri kaldırıldı; eski `localStorage` değerleri otomatik `'light'` olarak temizlenir.
+- **Tam Tarayıcı Geri/İleri Geçmişi & Üst Bar Doğrudan Navigasyon (`src/ui/app.js`, `charts-gallery.js`, `education.js`, `prompts-gallery.js`, `community-blog.js`, `command-palette.js`, `account-panel.js`):**
+  - `chart`, `cat`, `tab`, `mod`, `prompt`, `post`, `view` alt durumları URL parametreleri ve `history.pushState` / `popstate` ile senkronize edildi; her geri tuşu bir önceki alt seçimi veya sayfayı eksiksiz geri yükler.
+  - `.nav-mega-sheet::before` tıklama gölgesi kaldırıldı ve `.topbar` `z-index: 90` yapıldı; alt görünümlerdeyken üst bardan `Eğitim`, `Araçlar` veya `Topluluk` tıklandığında hedef sayfa anında açılır.
+- **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v8.1`), `index.html` & `prompts-gallery.js` (`?v=8.1`) ve `dist/Kamgouz-Mobil-TekDosya.html` güncellendi.
 
 ---
 

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark">
+<html lang="tr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kamgouz — İstatistik ve Veri Analizi Platformu</title>
   <meta name="description" content="Kamgouz: Hacettepe İstatistik ders kapsamına dayalı karar şeması, 174 D3 grafik galerisi, R & Python kod üretimi, eğitim ve akademik raporlama platformu." />
-  <meta name="theme-color" id="metaThemeColor" content="#0A0C0E" />
+  <meta name="theme-color" id="metaThemeColor" content="#F4F4F0" />
   <meta property="og:title" content="Kamgouz — İstatistik ve Veri Analizi Platformu" />
   <meta property="og:description" content="Otomatik varsayım denetimi, 31 istatistiksel test, 174 canlı D3 grafik, 50 görsel prompt ve R / Python kod motoru." />
   <meta property="og:type" content="website" />
@@ -13,12 +13,11 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('kamgouz-theme') || localStorage.getItem('kamgouz_theme') || 'dark';
-        if (t !== 'light' && t !== 'dark') t = 'dark';
-        localStorage.setItem('kamgouz-theme', t);
-        document.documentElement.setAttribute('data-theme', t);
+        localStorage.setItem('kamgouz-theme', 'light');
+        localStorage.removeItem('kamgouz_theme');
+        document.documentElement.setAttribute('data-theme', 'light');
         var m = document.getElementById('metaThemeColor');
-        if (m) m.setAttribute('content', t === 'light' ? '#F4F4F0' : '#0A0C0E');
+        if (m) m.setAttribute('content', '#F4F4F0');
       } catch (e) {}
     })();
   </script>
@@ -31,10 +30,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles/main.css?v=8.0" />
+  <link rel="stylesheet" href="styles/main.css?v=8.1" />
 </head>
 <body>
-  <!-- Yapışkan Siyah Üst Bar (En Üstte Sıfır) -->
+  <!-- Yapışkan Üst Bar (En Üstte Sıfır) -->
   <header class="topbar">
     <div class="topbar-left">
       <div class="brand" id="brandHome" role="button" tabindex="0" title="Kamgouz Ana Sayfa">
@@ -126,15 +125,6 @@
             <path d="M10 6v5m0 0-2-2m2 2 2-2" />
           </svg>
         </button>
-        <button type="button" class="joined-btn" id="btnThemeTop" aria-label="Temayı değiştir (Koyu Lacivert / Kırık Beyaz)" title="Tema Değiştir">
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <circle cx="10" cy="10" r="4.2" />
-            <line x1="10" y1="2" x2="10" y2="4" /><line x1="10" y1="16" x2="10" y2="18" />
-            <line x1="2" y1="10" x2="4" y2="10" /><line x1="16" y1="10" x2="18" y2="10" />
-            <line x1="4.3" y1="4.3" x2="5.7" y2="5.7" /><line x1="14.3" y1="14.3" x2="15.7" y2="15.7" />
-            <line x1="15.7" y1="4.3" x2="14.3" y2="5.7" /><line x1="5.7" y1="14.3" x2="4.3" y2="15.7" />
-          </svg>
-        </button>
         <button type="button" class="joined-btn" id="btnTopSearch" aria-label="Hızlı arama ve komut paletini aç (Ctrl+K)" title="Hızlı Arama (Ctrl+K / ⌘K)">
           <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <circle cx="9" cy="9" r="5.5" />
@@ -189,7 +179,6 @@
           <button type="button" class="drawer-item" id="btnDrawerPaste">↳ Tablo / Metin Verisi Yapıştır</button>
           <button type="button" class="drawer-item" id="btnDrawerAtlas">↳ Karar Şeması Atlası</button>
           <button type="button" class="drawer-item" id="btnDrawerInstall">↳ Telefona Uygulama Olarak Kur</button>
-          <button type="button" class="drawer-item" id="btnTheme">↳ Açık Temaya (Kırık Beyaz) Geç</button>
         </div>
       </div>
 
@@ -1188,41 +1177,41 @@
     </div>
   </div>
 
-  <script src="src/vendor/d3.v7.min.js?v=8.0"></script>
-  <script src="src/vendor/topojson-client.min.js?v=8.0"></script>
-  <script src="src/vendor/d3-sankey.min.js?v=8.0"></script>
-  <script src="src/vendor/kamgouz-geo.js?v=8.0"></script>
-  <script src="src/core/distributions.js?v=8.0"></script>
-  <script src="src/core/descriptive.js?v=8.0"></script>
-  <script src="src/core/assumptions.js?v=8.0"></script>
-  <script src="src/core/tests.js?v=8.0"></script>
-  <script src="src/core/multivariate.js?v=8.0"></script>
-  <script src="src/io/parser.js?v=8.0"></script>
-  <script src="src/io/sample-datasets.js?v=8.0"></script>
-  <script src="src/io/storage-manager.js?v=8.0"></script>
-  <script src="src/viz/d3-dataset-adapter.js?v=8.0"></script>
-  <script src="src/engine/profiler.js?v=8.0"></script>
-  <script src="src/engine/data-prep.js?v=8.0"></script>
-  <script src="src/engine/decision-tree.js?v=8.0"></script>
-  <script src="src/engine/interpreter.js?v=8.0"></script>
-  <script src="src/engine/r-codegen.js?v=8.0"></script>
-  <script src="src/viz/flowchart.js?v=8.0"></script>
-  <script src="src/viz/output-palettes.js?v=8.0"></script>
-  <script src="src/viz/charts.js?v=8.0"></script>
-  <script src="src/viz/d3-gallery-data.js?v=8.0"></script>
-  <script src="src/viz/d3-gallery-renderers.js?v=8.0"></script>
-  <script src="src/viz/prismind-prompts-data.js?v=8.0"></script>
-  <script src="src/report/pptx-exporter.js?v=8.0"></script>
-  <script src="src/report/table-builder.js?v=8.0"></script>
-  <script src="src/report/report-builder.js?v=8.0"></script>
-  <script src="src/report/slides-builder.js?v=8.0"></script>
-  <script src="src/ui/custom-select.js?v=8.0"></script>
-  <script src="src/ui/education.js?v=8.0"></script>
-  <script src="src/ui/charts-gallery.js?v=8.0"></script>
-  <script src="src/ui/prompts-gallery.js?v=8.0"></script>
-  <script src="src/ui/command-palette.js?v=8.0"></script>
-  <script src="src/ui/account-panel.js?v=8.0"></script>
-  <script src="src/ui/community-blog.js?v=8.0"></script>
-  <script src="src/ui/app.js?v=8.0"></script>
+  <script src="src/vendor/d3.v7.min.js?v=8.1"></script>
+  <script src="src/vendor/topojson-client.min.js?v=8.1"></script>
+  <script src="src/vendor/d3-sankey.min.js?v=8.1"></script>
+  <script src="src/vendor/kamgouz-geo.js?v=8.1"></script>
+  <script src="src/core/distributions.js?v=8.1"></script>
+  <script src="src/core/descriptive.js?v=8.1"></script>
+  <script src="src/core/assumptions.js?v=8.1"></script>
+  <script src="src/core/tests.js?v=8.1"></script>
+  <script src="src/core/multivariate.js?v=8.1"></script>
+  <script src="src/io/parser.js?v=8.1"></script>
+  <script src="src/io/sample-datasets.js?v=8.1"></script>
+  <script src="src/io/storage-manager.js?v=8.1"></script>
+  <script src="src/viz/d3-dataset-adapter.js?v=8.1"></script>
+  <script src="src/engine/profiler.js?v=8.1"></script>
+  <script src="src/engine/data-prep.js?v=8.1"></script>
+  <script src="src/engine/decision-tree.js?v=8.1"></script>
+  <script src="src/engine/interpreter.js?v=8.1"></script>
+  <script src="src/engine/r-codegen.js?v=8.1"></script>
+  <script src="src/viz/flowchart.js?v=8.1"></script>
+  <script src="src/viz/output-palettes.js?v=8.1"></script>
+  <script src="src/viz/charts.js?v=8.1"></script>
+  <script src="src/viz/d3-gallery-data.js?v=8.1"></script>
+  <script src="src/viz/d3-gallery-renderers.js?v=8.1"></script>
+  <script src="src/viz/prismind-prompts-data.js?v=8.1"></script>
+  <script src="src/report/pptx-exporter.js?v=8.1"></script>
+  <script src="src/report/table-builder.js?v=8.1"></script>
+  <script src="src/report/report-builder.js?v=8.1"></script>
+  <script src="src/report/slides-builder.js?v=8.1"></script>
+  <script src="src/ui/custom-select.js?v=8.1"></script>
+  <script src="src/ui/education.js?v=8.1"></script>
+  <script src="src/ui/charts-gallery.js?v=8.1"></script>
+  <script src="src/ui/prompts-gallery.js?v=8.1"></script>
+  <script src="src/ui/command-palette.js?v=8.1"></script>
+  <script src="src/ui/account-panel.js?v=8.1"></script>
+  <script src="src/ui/community-blog.js?v=8.1"></script>
+  <script src="src/ui/app.js?v=8.1"></script>
 </body>
 </html>

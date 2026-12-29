@@ -383,7 +383,12 @@
       </div>
     `;
 
-    mount.querySelector('#btnBlogBack').addEventListener('click', () => { activeView = 'list'; render(); });
+    mount.querySelector('#btnBlogBack').addEventListener('click', () => {
+      activeView = 'list';
+      activePostId = null;
+      render();
+      if (I && typeof I.syncRouteHistory === 'function') I.syncRouteHistory();
+    });
     mount.querySelector('#btnBlogDetailFav').addEventListener('click', () => {
       const added = storage.toggleFavorite('post', post.id, { title: post.title, subtitle: `${post.authorDisplay} · ${post.category}` });
       notify(added ? 'Paylaşım favorilere eklendi' : 'Favorilerden çıkarıldı');
@@ -412,8 +417,10 @@
         try {
           storage.deletePost(post.id);
           activeView = 'list';
+          activePostId = null;
           notify('Paylaşım silindi');
           render();
+          if (I && typeof I.syncRouteHistory === 'function') I.syncRouteHistory();
         } catch (err) {
           notify(err.message);
         }
@@ -591,7 +598,13 @@
       };
     };
 
-    const goCancel = () => { activeView = editingPostId ? 'detail' : 'list'; editingPostId = null; composerDraft = null; render(); };
+    const goCancel = () => {
+      activeView = editingPostId ? 'detail' : 'list';
+      editingPostId = null;
+      composerDraft = null;
+      render();
+      if (I && typeof I.syncRouteHistory === 'function') I.syncRouteHistory();
+    };
     mount.querySelector('#btnCancelComposer').addEventListener('click', goCancel);
     mount.querySelector('#btnCancelComposer2').addEventListener('click', goCancel);
 
@@ -679,6 +692,7 @@
         composerDraft = null;
         activeView = 'detail';
         render();
+        if (I && typeof I.syncRouteHistory === 'function') I.syncRouteHistory();
       } catch (err) {
         notify('Hata: ' + err.message);
       }
@@ -710,10 +724,13 @@
     };
   }
 
-  function openPost(postId) {
+  function openPost(postId, opts) {
     activePostId = postId;
     activeView = 'detail';
     render();
+    if ((!opts || !opts.silentHistory) && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+      globalThis.IAYB.syncRouteHistory();
+    }
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -729,6 +746,9 @@
       }
       activeView = 'composer';
       render();
+      if (!opts.silentHistory && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+        globalThis.IAYB.syncRouteHistory();
+      }
       if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
@@ -736,6 +756,26 @@
   function openComposerFromReport(rec) {
     if (!rec) return;
     openComposer({ draft: buildDraftFromReportRecord(rec) });
+  }
+
+  function getRouteState() {
+    return {
+      post: activeView === 'detail' ? activePostId : null,
+      view: activeView === 'composer' ? 'composer' : null
+    };
+  }
+
+  function applyRouteState(rs) {
+    if (rs && rs.post) {
+      activePostId = rs.post;
+      activeView = 'detail';
+    } else if (rs && rs.view === 'composer') {
+      activeView = 'composer';
+    } else {
+      activeView = 'list';
+      activePostId = null;
+    }
+    render();
   }
 
   function render() {
@@ -752,5 +792,5 @@
     render();
   }
 
-  return { init, render, openPost, openComposer, openComposerFromReport };
+  return { init, render, openPost, openComposer, openComposerFromReport, getRouteState, applyRouteState };
 });

@@ -213,6 +213,9 @@
       btn.addEventListener('click', () => {
         activeCat = btn.dataset.d3Cat;
         render();
+        if (globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+          globalThis.IAYB.syncRouteHistory();
+        }
       });
     });
 
@@ -236,8 +239,10 @@
         activeSampleOverride = null;
         activeColOverrides = { x: '', y: '', g: '' };
         activeGlobeOverride = null;
-        activeColOverrides = { x: '', y: '', g: '' };
         render();
+        if (globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+          globalThis.IAYB.syncRouteHistory();
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
       card.addEventListener('click', openIt);
@@ -534,6 +539,10 @@
       activeColOverrides = { x: '', y: '', g: '' };
       activeGlobeOverride = null;
       render();
+      if (globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+        globalThis.IAYB.syncRouteHistory();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     mount.querySelectorAll('[data-d3-lang]').forEach(btn => {
@@ -565,10 +574,34 @@
     });
   }
 
-  function openChart(id) {
-    activeChartId = id;
+  function openChart(id, opts) {
+    activeChartId = id || null;
+    activeSampleOverride = null;
     activeColOverrides = { x: '', y: '', g: '' };
     activeGlobeOverride = null;
+    render();
+    if ((!opts || !opts.silentHistory) && globalThis.IAYB && typeof globalThis.IAYB.syncRouteHistory === 'function') {
+      globalThis.IAYB.syncRouteHistory();
+    }
+  }
+
+  function getRouteState() {
+    return {
+      chart: activeChartId || null,
+      cat: activeCat !== 'ALL' ? activeCat : null
+    };
+  }
+
+  function applyRouteState(rs) {
+    const nextCat = (rs && rs.cat) ? rs.cat : 'ALL';
+    const nextChart = (rs && rs.chart) ? rs.chart : null;
+    if (nextChart !== activeChartId) {
+      activeSampleOverride = null;
+      activeColOverrides = { x: '', y: '', g: '' };
+      activeGlobeOverride = null;
+    }
+    activeCat = nextCat;
+    activeChartId = nextChart;
     render();
   }
 
@@ -579,6 +612,8 @@
   return {
     init,
     render,
-    openChart
+    openChart,
+    getRouteState,
+    applyRouteState
   };
 });

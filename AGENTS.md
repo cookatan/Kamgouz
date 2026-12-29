@@ -22,11 +22,10 @@
 ## 2. Mimari ve Tasarım Kuralları (Değişmez İlkeler)
 - **Sunucusuz Saf İstemci Yapısı:** Harici CDN / npm bağımlılığı olmadan saf HTML, CSS ve IIFE JS modülleri (`root.IAYB` / `root.Kamgouz`) kullanılır. Yüklenen kullanıcı verileri yalnızca tarayıcıda işlenir.
 - **Dil:** Tüm arayüz, grafik etiketleri, raporlar ve açıklamalar **Türkçe**dir.
-- **Renk Paleti (60-30-10):**
-  - *Koyu Tema (`data-theme="dark"`):* `#0A0C0E` / `#13161A` zemin, `#232830` kenarlık, `#4A8B8C` teal, `#B88A44` amber, `#F2F2EE` metin.
-  - *Açık Tema (`data-theme="light"`):* `#F4F4F0` kırık beyaz zemin, `#FFFFFF` yüzey, `#DCDCD4` kenarlık, `#3A7374` teal, `#A37632` amber, `#0A0C0E` metin.
+- **Renk Paleti (Tekil Kırık Beyaz Tema):**
+  - *Tekil Açık Tema (`data-theme="light"`):* `#F4F4F0` kırık beyaz zemin, `#FFFFFF` yüzey, `#DCDCD4` kenarlık, `#3A7374` teal, `#A37632` amber, `#0A0C0E` metin. Koyu tema ve tema değiştirme düğmeleri kaldırılmıştır.
 - **Form & Estetik:** MacBook G2 squircle köşeler (`corner-shape: squircle`), emojisiz ve yumuşak AI-slop gradyanı olmayan editoryal görünüm.
-- **Üst Bar (`.topbar`):** En üste sıfır (`top: 0`), duyuru şeridi yok. Solda `Kamgouz` (`#brandHome` → Ana Sayfa), sağda `Eğitim`, `Araçlar` hover mega-menüleri ve **`Topluluk`** (`#btnNavCommunity` → Blog & Paylaşımlar) + `.joined-actions` (Kurulum, Tema, Arama, Hesabım `#btnAccountTop`, Hamburger).
+- **Üst Bar (`.topbar`):** En üste sıfır (`top: 0`), duyuru şeridi yok. Solda `Kamgouz` (`#brandHome` → Ana Sayfa), sağda `Eğitim`, `Araçlar` hover mega-menüleri ve **`Topluluk`** (`#btnNavCommunity` → Blog & Paylaşımlar) + `.joined-actions` (Kurulum, Arama, Hesabım `#btnAccountTop`, Hamburger).
 
 ---
 
@@ -47,7 +46,15 @@
 
 ---
 
-## 5. `v8.0` — Gerçek D3.js v7 + TopoJSON Haritalar + 360° Döndürülebilir 3B Küre + R (`ggplot2`) / Python (`matplotlib`) Çıktı Motoru — `[TAMAMLANDI]`
+## 5. `v8.1` — Tekil Kırık Beyaz Tema, Tam Tarayıcı Geçmişi (`pushState` / `popstate`) ve Üst Bar Doğrudan Navigasyon — `[TAMAMLANDI]`
+- [x] **Tekil Kırık Beyaz Açık Tema (`index.html`, `styles/main.css`, `src/ui/app.js`, `manifest.json`, `src/viz/flowchart.js`, yönlendirme `.html` dosyaları):** `[data-theme="dark"]`, `#btnThemeTop`, `#btnTheme` ve tüm koyu mod kalıntıları kaldırıldı; `#F4F4F0` / `#FFFFFF` kalıcı tekil tema olarak sabitlendi.
+- [x] **Tam Tarayıcı Geri/İleri Geçmişi (`src/ui/app.js`, `charts-gallery.js`, `education.js`, `prompts-gallery.js`, `community-blog.js`):** Sayfa ve alt görünüm durumları (`?page=...&chart=...&cat=...&tab=...&mod=...&prompt=...&post=...&view=...`) `history.pushState` / `popstate` ile senkronize edildi.
+- [x] **Üst Bar & Mega-Menü Tıklama Kesinliği (`styles/main.css`, `src/ui/app.js`):** `.nav-mega-sheet::before` tıklama gölgesi kaldırıldı, `.topbar` `z-index: 90` yapıldı; herhangi bir alt görünümün derinindeyken üst bardan `Eğitim`, `Araçlar` veya `Topluluk` tıklandığında hedef sekme doğrudan açılır.
+- [x] **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v8.1`), `index.html` & `prompts-gallery.js` (`?v=8.1`), `dist/Kamgouz-Mobil-TekDosya.html` güncellendi; WebKit `jsc` ile doğrulandı.
+
+---
+
+## 5A. `v8.0` — Gerçek D3.js v7 + TopoJSON Haritalar + 360° Döndürülebilir 3B Küre + R (`ggplot2`) / Python (`matplotlib`) Çıktı Motoru — `[TAMAMLANDI]`
 - [x] **Resmi D3.js v7 & Harita Paketi (`src/vendor/`):** `d3.v7.min.js`, `topojson-client.min.js`, `d3-sankey.min.js` ve `kamgouz-geo.js` (`world110m` 177 ülke, `usStates10m` 50 ABD eyaleti, `trProvinces` Türkiye 81 il gerçek sınırları).
 - [x] **Gerçek Coğrafi Sınırlar & 360° Etkileşimli 3B Küre (`src/viz/d3-gallery-renderers.js`):** `d3.geoOrthographic()` kürelerde fare/dokunmatik sürükleme (`pointerdown`/`pointermove`/`pointerup`), yakınlaştırma (`+ / − / Sıfırla` & tekerlek) ve otomatik dönüş (`⟳`); Türkiye 81 il (`d3.geoMercator`), ABD 50 eyalet (`d3.geoAlbersUsa` + Dorling/Spike/Bivariate) ve Natural Earth 177 ülke (`ISO3`/Türkçe tam eşlemeli).
 - [x] **Python `Matplotlib` & R `ggplot2` Bilimsel Çıktı Standardı (`src/viz/d3-gallery-renderers.js`, `src/viz/charts.js`, `src/ui/charts-gallery.js`):** Her zaman `#FFFFFF` beyaz yayın kağıdı, `rx="0"` keskin bilimsel çerçeve, dış eksen çentikleri, sağ kenar dışında dikey `colorbar()` ve bilimsel lejant kutusu, tek tıkla `Python · Matplotlib` / `R · ggplot2` stil seçici; `696/696` SVG WebKit `jsc` ile doğrulandı (`0` hata / `0` `NaN`).

@@ -215,20 +215,11 @@
       if (typeof I.openTestInAnalysis === 'function') I.openTestInAnalysis(item.id);
       else if (typeof I.navigate === 'function') I.navigate('analysis');
     } else if (item.type === 'chart') {
-      if (typeof I.navigate === 'function') I.navigate('charts');
-      if (I.chartsGallery && typeof I.chartsGallery.openChart === 'function') {
-        I.chartsGallery.openChart(item.id);
-      }
+      if (typeof I.navigate === 'function') I.navigate('charts', { chartId: item.id });
     } else if (item.type === 'prompt') {
-      if (typeof I.navigate === 'function') I.navigate('prompts');
-      if (I.promptsGallery && typeof I.promptsGallery.openPrompt === 'function') {
-        I.promptsGallery.openPrompt(item.id);
-      }
+      if (typeof I.navigate === 'function') I.navigate('prompts', { promptId: item.id });
     } else if (item.type === 'post') {
-      if (typeof I.navigate === 'function') I.navigate('community');
-      if (I.communityBlog && typeof I.communityBlog.openPost === 'function') {
-        I.communityBlog.openPost(item.id);
-      }
+      if (typeof I.navigate === 'function') I.navigate('community', { postId: item.id });
     }
   }
 

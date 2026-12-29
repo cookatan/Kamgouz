@@ -629,10 +629,10 @@
         });
       });
       navEl.querySelectorAll('.edu-nav-item').forEach(btn => {
-        btn.addEventListener('click', () => openModule(btn.dataset.modId));
+        btn.addEventListener('click', () => openModule(btn.dataset.modId, { pushHistory: true }));
         btn.addEventListener('keydown', e => {
           if (e.target.closest('.fav-star-btn')) return;
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModule(btn.dataset.modId); }
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModule(btn.dataset.modId, { pushHistory: true }); }
         });
       });
     }
@@ -1079,10 +1079,7 @@
       contentEl.querySelectorAll('[data-edu-chart]').forEach(btn => {
         btn.addEventListener('click', () => {
           const I = globalThis.IAYB || {};
-          if (typeof I.navigate === 'function') I.navigate('charts');
-          if (I.chartsGallery && typeof I.chartsGallery.openChart === 'function') {
-            I.chartsGallery.openChart(btn.dataset.eduChart);
-          }
+          if (typeof I.navigate === 'function') I.navigate('charts', { chartId: btn.dataset.eduChart });
         });
       });
       contentEl.querySelectorAll('[data-edu-tool-kind]').forEach(btn => {
@@ -1101,9 +1098,9 @@
       });
 
       const pBtn = document.getElementById('btnEduPrev');
-      if (pBtn && prevMod) pBtn.addEventListener('click', () => openModule(prevMod.id));
+      if (pBtn && prevMod) pBtn.addEventListener('click', () => openModule(prevMod.id, { pushHistory: true }));
       const nBtn = document.getElementById('btnEduNext');
-      if (nBtn && nextMod) nBtn.addEventListener('click', () => openModule(nextMod.id));
+      if (nBtn && nextMod) nBtn.addEventListener('click', () => openModule(nextMod.id, { pushHistory: true }));
 
       if (globalThis.IAYB && globalThis.IAYB.customSelect && typeof globalThis.IAYB.customSelect.syncAll === 'function') {
         globalThis.IAYB.customSelect.syncAll();
@@ -1127,7 +1124,7 @@
       };
     }
 
-    function openModule(modId) {
+    function openModule(modId, opts) {
       if (modId && MODULES.some(m => m.id === modId)) {
         if (eduState.moduleId !== modId) {
           eduState.moduleId = modId;
@@ -1136,7 +1133,7 @@
       }
       renderNav();
       renderModule();
-      if (callbacks.onModuleChange) callbacks.onModuleChange();
+      if (callbacks.onModuleChange) callbacks.onModuleChange(eduState.moduleId, Boolean(opts && opts.pushHistory));
     }
 
     function rerender() {
@@ -1153,7 +1150,7 @@
 
     renderNav();
     renderModule();
-    return { openModule, rerender, getOutline, MODULES };
+    return { openModule, rerender, getOutline, getModuleId: () => eduState.moduleId, MODULES };
   }
 
   return {
