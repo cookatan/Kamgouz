@@ -1,8 +1,8 @@
-# Kamgouz — Proje Hafızası, Mimari Kurallar ve Yol Haritası (`v7.2`)
+# Kamgouz — Proje Hafızası, Mimari Kurallar ve Yol Haritası (`v7.3`)
 
 > Bu dosya Antigravity yerel ve bulut (**Remote Agents**) ajanları tarafından her oturumda otomatik okunur.
 > Depo: `https://github.com/cookatan/Kamgouz` · Canlı Site (GitHub Pages): `https://cookatan.github.io/Kamgouz/`
-> Sürüm Geçmişi (`v1.0 → v7.2`): [CHANGELOG.md](CHANGELOG.md)
+> Sürüm Geçmişi (`v1.0 → v7.3`): [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -31,7 +31,7 @@
 ---
 
 ## 3. Tamamlananlar (`v5.0` — Yayında)
-- [x] **İstatistik Motoru & Raporlama:** Hacettepe İstatistik kapsamına dayalı 31 test, varsayım denetimi, 21 hazır örnek veri (`src/io/sample-datasets.js`), 11 karar şeması, çoklu test kuyruğu, A4 akademik rapor (PDF/Word/Quarto), 16:9 PowerPoint (`.pptx`) ve R / Python kod üretimi.
+- [x] **İstatistik Motoru & Raporlama:** Hacettepe İstatistik kapsamına dayalı 31 test, varsayım denetimi, 37 hazır örnek veri (`src/io/sample-datasets.js`), 11 karar şeması, çoklu test kuyruğu, A4 akademik rapor (PDF/Word/Quarto), 16:9 PowerPoint (`.pptx`) ve R / Python kod üretimi.
 - [x] **Eğitim:** 8 ders modülü ve 20 canlı vaka (`src/ui/education.js`).
 - [x] **174 Gerçek Örnek Verili Observable `@d3/gallery` Grafiği:** `src/viz/d3-dataset-adapter.js` + `src/viz/d3-gallery-renderers.js` + `src/ui/charts-gallery.js`.
 - [x] **50 `/kod` Prompt Galerisi & Tam Ekran Lightbox:** `src/viz/prismind-prompts-data.js` + `src/ui/prompts-gallery.js` + `#pm-lightbox` (**39/50** gerçek AI render tamamlandı, **11** slot bekliyor: `30, 32–34, 39–40, 43–44, 48–50`).
@@ -47,7 +47,14 @@
 
 ---
 
-## 5. `v7.2` — Observable `@d3/gallery` Yayın Kalitesinde Grafikler & +10 Prompt Görseli (39/50) — `[TAMAMLANDI]`
+## 5. `v7.3` — 174 D3 Grafiği İçin Otomatik En Uygun Örnek Veri Eşlemesi & 16 Yeni Observable Veri Seti (Toplam 37) — `[TAMAMLANDI]`
+- [x] **16 Yeni Observable `@d3/gallery` Veri Seti (`src/io/sample-datasets.js` · 21 → 37):** `us_states_geo` (50 ABD eyaleti), `turkiye_iller` (81 il koordinatları & TÜİK metrikleri), `world_nations` (60 ülke Gapminder), `usgs_earthquakes` (60 küresel deprem), `airports_flights` (44 havalimanı & rota), `walmarts_growth` (54 mağaza açılış koordinatı), `aapl_ohlc` (64 hafta OHLCV), `tech_stocks` (5 hisse × 20 dönem), `industry_unemployment` (6 sektör × 14 yıl), `nasa_gistemp` (1880–2024 sıcaklık & CO₂), `energy_sankey` (30 enerji akışı), `flare_hierarchy` (48 yazılım sınıfı), `les_miserables_net` (48 karakter bağı), `stars_hr` (56 yıldız H-R diyagramı), `cancer_survival` (24 kanser sağkalım), `global_brands` (24 küresel marka).
+- [x] **Otomatik En Uygun Eşleme & Çoklu Coğrafya/Seri/Ağ (`src/viz/d3-dataset-adapter.js`, `src/viz/d3-gallery-renderers.js`):** Her grafiğe kanonik `@d3/gallery` veri seti otomatik atanır ve seçicide `★ ... — Önerilen` olarak en üstte sunulur; Türkiye 81 il haritası, ABD 50 eyalet koroplet/kartogram, dünya haritası/küre, uçuş rotaları, deprem merkez üsleri, gerçek OHLC mumları, çoklu zaman serisi/streamgraph ve düğüm-kenar ağları doğrudan bağlı veriden çizilir.
+- [x] **PWA, Mobil Taşma & Tek Dosya:** `sw.js` (`kamgouz-pwa-v7.3`), `index.html` & `prompts-gallery.js` (`?v=7.3`), `.d3-detail-wrap` mobil taşma düzeltmesi (`styles/main.css`) ve `dist/Kamgouz-Mobil-TekDosya.html` yeniden derlendi; canlı tarayıcı (`1440×900` & `390×844`) `0` hata ve `0px` taşma ile doğrulandı.
+
+---
+
+## 5A. `v7.2` — Observable `@d3/gallery` Yayın Kalitesinde Grafikler & +10 Prompt Görseli (39/50) — `[TAMAMLANDI]`
 - [x] **Observable `@d3/gallery` Yayın Estetiği (`src/viz/d3-gallery-renderers.js`):** Tableau 10 dengeli renk paleti (tek seri çubuklarda steelblue `#4E79A7`), pürüzsüz RGB interpolasyonlu Sequential (`YlGnBu`) & Diverging (`RdBu`) skalalar, gerçek `niceTicks` yuvarlak eksen ölçekleri, Y ekseni üstte yatay (`↑ Başlık`), ince solid yatay ızgara, `tabular-nums` tipografi, doğrudan değer etiketleri, sürekli renk skalası çubuğu (`colorRamp`), kontrast-duyarlı hücre/dilim metinleri, altıgen harita (hex tile map), gerçek Chord yayları ve taşmayan Sankey etiketleri.
 - [x] **Analiz & Raporlama Grafikleri (`src/viz/charts.js`):** `Inter` yayın tipografisi, sola hizalı editoryal başlık, kesikli kaba gridler yerine ince `#EDF0F4` solid ızgaralar ve temiz `#94A3B8` eksenler.
 - [x] **+10 Yeni AI Prompt Görseli (`assets/prompts/`):** `pm-26, 27, 28, 29, 31, 35, 38, 41, 45, 46` (toplam **39/50** tamamlandı; kalan 11 slot görsel üretim kotası sıfırlandığında üretilecek).

@@ -815,6 +815,85 @@
       return { inner, leg: grpList.map((g, i) => ({ label: g, color: OBS_PAL[i % OBS_PAL.length] })) };
     }
 
+    // Çoklu Zaman Serisi (tech_stocks, industry_unemployment vb.)
+    if (sd.multiSeries && sd.multiSeries.length >= 2 && (item.kind === 'multi-line' || item.kind === 'stacked-area' || item.kind === 'streamgraph' || item.kind === 'horizon' || item.kind === 'band')) {
+      const series = sd.multiSeries;
+      const nSteps = Math.max(2, series[0].pts.length);
+      const xFn = i => pad.l + (i / (nSteps - 1)) * pw;
+
+      if (item.kind === 'stacked-area' || item.kind === 'streamgraph') {
+        const isNorm = item.id.includes('normalized');
+        const isStream = item.kind === 'streamgraph';
+        const totals = Array.from({ length: nSteps }, (_, i) => series.reduce((s, sr) => s + Math.max(0, sr.pts[i]?.y || 0), 0));
+        const maxTot = isNorm ? 100 : Math.max(1, ...totals);
+        const yDom = isStream ? [-maxTot * 0.55, maxTot * 0.55] : [0, maxTot];
+        let inner = drawAxes(pad, w, h, isFull, [1, nSteps], yDom, sd.timeCol || 'Dönem', isNorm ? 'Pay (%)' : sd.colName);
+        const yFn = v => pad.t + ph * (1 - (v - yDom[0]) / Math.max(1e-9, yDom[1] - yDom[0]));
+        const cum = new Array(nSteps).fill(0);
+        if (isStream) {
+          for (let i = 0; i < nSteps; i++) cum[i] = -totals[i] / 2;
+        }
+        series.forEach((sr, si) => {
+          const col = OBS_PAL[si % OBS_PAL.length];
+          const bot = [];
+          const top = [];
+          for (let i = 0; i < nSteps; i++) {
+            const rawV = Math.max(0, sr.pts[i]?.y || 0);
+            const v = isNorm ? (rawV / Math.max(1e-9, totals[i])) * 100 : rawV;
+            bot.push({ x: xFn(i), y: yFn(cum[i]) });
+            cum[i] += v;
+            top.push({ x: xFn(i), y: yFn(cum[i]) });
+          }
+          const dArea = `${catmullRomPath(top, false)} L${bot[bot.length - 1].x.toFixed(1)},${bot[bot.length - 1].y.toFixed(1)} ${bot.slice().reverse().map(p => `L${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')} Z`;
+          inner += `<path class="d3-mark" d="${dArea}" fill="${col}" fill-opacity="0.72" stroke="var(--d3-bg, #13161A)" stroke-width="0.7" data-tip="${sr.name} | Son: ${fmtNum(sr.pts[nSteps - 1]?.y || 0)}"/>`;
+        });
+        return { inner, leg: series.map((sr, i) => ({ label: sr.name, color: OBS_PAL[i % OBS_PAL.length] })) };
+      }
+
+      if (item.kind === 'horizon') {
+        const localPad = isFull ? { ...pad, l: 112 } : pad;
+        const lpw = w - localPad.l - localPad.r;
+        const lxFn = i => localPad.l + (i / (nSteps - 1)) * lpw;
+        const rowH = ph / series.length;
+        let inner = '';
+        series.forEach((sr, si) => {
+          const vals = sr.pts.map(p => p.y);
+          const yDom = niceExtent(vals, 0.05, true);
+          const y0 = localPad.t + si * rowH + 4;
+          const ch = rowH - 10;
+          const col = OBS_PAL[si % OBS_PAL.length];
+          const lPts = vals.map((v, i) => ({ x: lxFn(i), y: y0 + ch * (1 - (v - yDom[0]) / Math.max(1e-9, yDom[1] - yDom[0])) }));
+          const dLine = catmullRomPath(lPts, false);
+          inner += `<path class="d3-mark" d="${dLine} L${lxFn(nSteps - 1).toFixed(1)},${(y0 + ch).toFixed(1)} L${lxFn(0).toFixed(1)},${(y0 + ch).toFixed(1)} Z" fill="${col}" fill-opacity="0.28" data-tip="${sr.name} | Son: ${fmtNum(vals[vals.length - 1])}"/>`;
+          inner += `<path d="${dLine}" fill="none" stroke="${col}" stroke-width="1.5"/>`;
+          if (isFull) inner += `<text x="${localPad.l - 8}" y="${(y0 + ch * 0.65).toFixed(1)}" text-anchor="end" fill="var(--d3-ink, #F2F2EE)" font-size="10" font-weight="600" font-family="${FONT_SANS}">${esc(sr.name.slice(0, 15))}</text>`;
+        });
+        return { inner, leg: [] };
+      }
+
+      // multi-line
+      const localPad = isFull ? { ...pad, r: Math.max(pad.r, 72) } : pad;
+      const lpw = w - localPad.l - localPad.r;
+      const lxFn = i => localPad.l + (i / (nSteps - 1)) * lpw;
+      const yDom = niceExtent(series.flatMap(sr => sr.pts.map(p => p.y)), 0.08);
+      let inner = drawAxes(localPad, w, h, isFull, [1, nSteps], yDom, sd.timeCol || 'Dönem', sd.colName);
+      const yFn = v => localPad.t + ph * (1 - (v - yDom[0]) / Math.max(1e-9, yDom[1] - yDom[0]));
+      series.forEach((sr, si) => {
+        const col = OBS_PAL[si % OBS_PAL.length];
+        const lPts = sr.pts.map((p, i) => ({ x: lxFn(i), y: yFn(p.y) }));
+        inner += `<path d="${catmullRomPath(lPts, false)}" fill="none" stroke="${col}" stroke-width="${isFull ? 2 : 1.4}"/>`;
+        const step = Math.max(1, Math.floor(nSteps / (isFull ? 10 : 5)));
+        for (let i = 0; i < nSteps; i += step) {
+          inner += `<circle class="d3-mark" cx="${lPts[i].x.toFixed(1)}" cy="${lPts[i].y.toFixed(1)}" r="${isFull ? 3 : 1.8}" fill="${col}" data-tip="${sr.name} | ${sr.pts[i].xLabel}: ${fmtNum(sr.pts[i].y)}"/>`;
+        }
+        if (isFull && lPts.length) {
+          const last = lPts[lPts.length - 1];
+          inner += `<text x="${(last.x + 6).toFixed(1)}" y="${(last.y + 3.5).toFixed(1)}" fill="${col}" font-size="10" font-weight="700" font-family="${FONT_SANS}">${esc(sr.name.slice(0, 10))}</text>`;
+        }
+      });
+      return { inner, leg: series.map((sr, i) => ({ label: sr.name, color: OBS_PAL[i % OBS_PAL.length] })) };
+    }
+
     // Tek/Çoklu Çizgi, Alan, Band, Bollinger, Streamgraph, Horizon
     const yDom = niceExtent(pts.flatMap(p => [p.y, p.upper ?? p.y, p.lower ?? p.y]), 0.06);
     let inner = drawAxes(pad, w, h, isFull, [1, pts.length], yDom, 'Gözlem Sırası / Gün', sd.colName);
@@ -1060,6 +1139,54 @@
       return { inner, leg: sk.stages.map((st, i) => ({ label: st, color: OBS_PAL[i * 3] })) };
     }
 
+    // Gerçek düğüm-kenar ağı (les_miserables_net vb.)
+    if (b.network && b.network.nodes && b.network.nodes.length) {
+      const net = b.network;
+      const N = net.nodes.length;
+      const cx = w / 2, cy = pad.t + ph / 2;
+      const R = Math.min(pw, ph) * (isFull ? 0.39 : 0.42);
+      const grpList = net.groups;
+      // Grup sırasına göre dizerek kümeleri belirginleştir
+      const ordered = net.nodes.slice().sort((a, c) => grpList.indexOf(a.group) - grpList.indexOf(c.group));
+      const posById = {};
+      ordered.forEach((nd, idx) => {
+        const ang = (idx / N) * Math.PI * 2 - Math.PI / 2;
+        const ringScale = item.kind === 'force' ? (0.62 + 0.36 * (1 - Math.min(1, nd.degree / 10))) : 1;
+        posById[nd.id] = {
+          ...nd,
+          ang,
+          x: item.kind === 'arc' ? pad.l + ((idx + 0.5) / N) * pw : cx + R * ringScale * Math.cos(ang),
+          y: item.kind === 'arc' ? pad.t + ph * 0.78 : cy + R * ringScale * Math.sin(ang),
+          color: OBS_PAL[Math.max(0, grpList.indexOf(nd.group)) % OBS_PAL.length]
+        };
+      });
+      let inner = '';
+      net.links.forEach(lk => {
+        const s = posById[lk.source], t = posById[lk.target];
+        if (!s || !t) return;
+        const sw = Math.min(4.2, 0.7 + lk.weight * 0.22);
+        const dPath = item.kind === 'arc'
+          ? `M${s.x.toFixed(1)},${s.y.toFixed(1)} A${Math.abs(t.x - s.x) / 2},${Math.abs(t.x - s.x) / 2} 0 0 1 ${t.x.toFixed(1)},${t.y.toFixed(1)}`
+          : `M${s.x.toFixed(1)},${s.y.toFixed(1)} Q${cx},${cy} ${t.x.toFixed(1)},${t.y.toFixed(1)}`;
+        inner += `<path class="d3-mark" d="${dPath}" fill="none" stroke="${s.color}" stroke-opacity="0.34" stroke-width="${sw.toFixed(1)}" data-tip="${s.label} ↔ ${t.label} (Ağırlık: ${lk.weight})"/>`;
+      });
+      Object.values(posById).forEach(nd => {
+        const r = Math.min(isFull ? 9 : 5, (isFull ? 3.5 : 2.2) + Math.sqrt(nd.degree) * (isFull ? 1.4 : 0.8));
+        inner += `<circle class="d3-mark" cx="${nd.x.toFixed(1)}" cy="${nd.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${nd.color}" stroke="var(--d3-bg, #13161A)" stroke-width="1" data-tip="${nd.label} (${nd.group}) | Bağlantı: ${nd.degree}"/>`;
+        if (isFull && nd.degree >= 3) {
+          if (item.kind === 'arc') {
+            inner += `<text x="${nd.x.toFixed(1)}" y="${(nd.y + 15).toFixed(1)}" text-anchor="middle" fill="var(--d3-ink, #F2F2EE)" font-size="9" font-weight="600" font-family="${FONT_SANS}">${esc(nd.label.slice(0, 10))}</text>`;
+          } else {
+            const lr = Math.hypot(nd.x - cx, nd.y - cy) + 13;
+            const lx = cx + lr * Math.cos(nd.ang), ly = cy + lr * Math.sin(nd.ang);
+            const anc = Math.cos(nd.ang) > 0.2 ? 'start' : Math.cos(nd.ang) < -0.2 ? 'end' : 'middle';
+            inner += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${anc}" fill="var(--d3-ink, #F2F2EE)" font-size="9.5" font-weight="600" font-family="${FONT_SANS}">${esc(nd.label)}</text>`;
+          }
+        }
+      });
+      return { inner, leg: grpList.slice(0, 6).map((g, i) => ({ label: g, color: OBS_PAL[i % OBS_PAL.length] })) };
+    }
+
     // Chord, Force, Arc, Edge-Bundling -> gerçek korelasyon matrisi (b.matrix)
     const mat = b.matrix;
     const labels = mat.labels;
@@ -1193,11 +1320,16 @@
 
   function renderMaps(w, h, pad, isFull, item, b) {
     const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const pts = b.geoPoints || [];
+    const routes = b.geoRoutes || [];
+    const isGlobe = item.id.includes('world-tour') || item.id.includes('versor') || item.id.includes('orthographic') || item.id.includes('clipped') || item.id.includes('graticule') || item.id.includes('smooth-zooming');
 
-    if (item.kind === 'geo-projection') {
+    // 1. 3B Ortografik Küre (gerçek geoPoints veya şehirler)
+    if (isGlobe) {
       const cx = w / 2, cy = pad.t + ph / 2;
       const R = Math.min(pw, ph) * 0.45;
-      const lon0 = 15, lat0 = 22;
+      const lon0 = b.geoScope === 'turkey' ? 35 : 15;
+      const lat0 = b.geoScope === 'turkey' ? 39 : 22;
       const proj = (lon, lat) => {
         const la = (lat * Math.PI) / 180, lo = (lon * Math.PI) / 180;
         const la0 = (lat0 * Math.PI) / 180, lo0 = (lon0 * Math.PI) / 180;
@@ -1209,7 +1341,6 @@
         };
       };
       let inner = `<circle cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" fill="#0F1C26" stroke="${PRIMARY_STEEL}" stroke-width="1.2"/>`;
-      // Subtle latitude/longitude graticule
       for (let lat = -60; lat <= 60; lat += 30) {
         const gPts = [];
         for (let lon = -180; lon <= 180; lon += 10) {
@@ -1219,21 +1350,111 @@
         if (gPts.length > 2) inner += `<polyline points="${gPts.join(' ')}" fill="none" stroke="#4E79A7" stroke-opacity="0.22" stroke-width="0.6"/>`;
       }
       b.worldPolys.forEach(ring => {
-        const pts = ring.map(([lo, la]) => proj(lo, la)).filter(Boolean);
-        if (pts.length >= 3) {
-          inner += `<polygon points="${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="#243B4A" stroke="#6B93B8" stroke-width="0.8"/>`;
+        const rpts = ring.map(([lo, la]) => proj(lo, la)).filter(Boolean);
+        if (rpts.length >= 3) {
+          inner += `<polygon points="${rpts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="#243B4A" stroke="#6B93B8" stroke-width="0.8"/>`;
         }
       });
-      b.worldCities.forEach(ct => {
+      const drawPts = pts.length ? pts : b.worldCities.map(c => ({ label: c.name, lon: c.lon, lat: c.lat, val: c.val }));
+      const vDom = niceExtent(drawPts.map(d => d.val), 0);
+      drawPts.forEach((ct, idx) => {
         const p = proj(ct.lon, ct.lat);
         if (!p) return;
-        inner += `<circle class="d3-mark" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isFull ? 4.2 : 2.5}" fill="${ACCENT_ORANGE}" stroke="#0F1C26" stroke-width="0.8" data-tip="${ct.name} (${ct.val}M)"/>`;
-        if (isFull) inner += `<text x="${(p.x + 6).toFixed(1)}" y="${(p.y + 3).toFixed(1)}" fill="#E2E8F0" font-size="9.5" font-family="${FONT_SANS}">${esc(ct.name)}</text>`;
+        const t = (ct.val - vDom[0]) / Math.max(1e-6, vDom[1] - vDom[0]);
+        const r = (isFull ? 3.2 : 2) + Math.sqrt(Math.max(0, t)) * (isFull ? 5.5 : 2.5);
+        inner += `<circle class="d3-mark" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${ACCENT_ORANGE}" fill-opacity="0.82" stroke="#0F1C26" stroke-width="0.8" data-tip="${ct.label}: ${fmtNum(ct.val)}"/>`;
+        if (isFull && idx < 12) inner += `<text x="${(p.x + r + 3).toFixed(1)}" y="${(p.y + 3).toFixed(1)}" fill="#E2E8F0" font-size="9" font-family="${FONT_SANS}">${esc(ct.label.slice(0, 12))}</text>`;
       });
-      return { inner, leg: [{ label: 'Ortografik Küre', color: PRIMARY_STEEL }, { label: 'Şehirler', color: ACCENT_ORANGE }] };
+      return { inner, leg: [{ label: b.shortTitle, color: ACCENT_ORANGE }] };
     }
 
-    // ABD 50 Eyalet (USArrests) — True Hexagon Tile Map + Color Ramp
+    // 2. Türkiye 81 İl Haritası (turkiye_iller)
+    if (b.geoScope === 'turkey' && pts.length) {
+      const lonMin = 25.4, lonMax = 45.2, latMin = 35.5, latMax = 42.5;
+      const sx = lon => pad.l + ((lon - lonMin) / (lonMax - lonMin)) * pw;
+      const sy = lat => pad.t + ph * (1 - (lat - latMin) / (latMax - latMin));
+      const vDom = niceExtent(pts.map(p => p.val), 0);
+      let inner = '';
+      for (let lon = 26; lon <= 44; lon += 3) inner += `<line x1="${sx(lon).toFixed(1)}" y1="${pad.t}" x2="${sx(lon).toFixed(1)}" y2="${h - pad.b}" stroke="var(--d3-grid, #1E242C)" stroke-width="0.6"/>`;
+      for (let lat = 36; lat <= 42; lat += 2) inner += `<line x1="${pad.l}" y1="${sy(lat).toFixed(1)}" x2="${w - pad.r}" y2="${sy(lat).toFixed(1)}" stroke="var(--d3-grid, #1E242C)" stroke-width="0.6"/>`;
+      if (b.turkeyPoly) {
+        inner += `<polygon points="${b.turkeyPoly.map(([lo, la]) => `${sx(lo).toFixed(1)},${sy(la).toFixed(1)}`).join(' ')}" fill="var(--d3-grid, #1E242C)" fill-opacity="0.45" stroke="${PRIMARY_STEEL}" stroke-width="1.3"/>`;
+      }
+      const majorSet = new Set(['İstanbul', 'Ankara', 'İzmir', 'Antalya', 'Adana', 'Bursa', 'Trabzon', 'Erzurum', 'Diyarbakır', 'Samsun', 'Konya', 'Van']);
+      pts.forEach(p => {
+        const cx = sx(p.lon), cy = sy(p.lat);
+        const t = (p.val - vDom[0]) / Math.max(1e-6, vDom[1] - vDom[0]);
+        const col = seqColor(0.15 + 0.85 * t);
+        if (item.kind === 'spike-map') {
+          const sh = 6 + t * (isFull ? 48 : 22);
+          inner += `<polygon class="d3-mark" points="${(cx - 3).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${(cy - sh).toFixed(1)} ${(cx + 3).toFixed(1)},${cy.toFixed(1)}" fill="${ACCENT_AMBER}" fill-opacity="0.78" data-tip="${p.label} (${p.group}) | ${b.yCol}: ${fmtNum(p.val)}"/>`;
+        } else {
+          const r = (isFull ? 4 : 2.3) + Math.sqrt(Math.max(0, t)) * (isFull ? 14 : 6.5);
+          inner += `<circle class="d3-mark" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.82" stroke="var(--d3-bg, #13161A)" stroke-width="0.9" data-tip="${p.label} (${p.group}) | ${b.yCol}: ${fmtNum(p.val)}"/>`;
+        }
+        if (isFull && majorSet.has(p.label)) {
+          inner += `<text x="${cx.toFixed(1)}" y="${(cy - 8).toFixed(1)}" text-anchor="middle" fill="var(--d3-ink, #F2F2EE)" font-size="9.5" font-weight="600" font-family="${FONT_SANS}">${esc(p.label)}</text>`;
+        }
+      });
+      if (isFull) inner += renderColorRamp(w - pad.r - 170, pad.t - 22, 170, SEQ_STOPS, fmtNum(vDom[0]), fmtNum(vDom[1]), b.yCol);
+      return { inner, leg: [] };
+    }
+
+    // 3. Düzlemsel Dünya Haritası + Uçuş Rotaları / Depremler / Ülkeler
+    if (b.geoScope === 'world' || item.kind === 'geo-projection' || routes.length) {
+      const sx = lon => pad.l + ((lon + 180) / 360) * pw;
+      const sy = lat => pad.t + ph * (1 - (lat + 65) / 150);
+      let inner = '';
+      for (let lon = -120; lon <= 120; lon += 60) inner += `<line x1="${sx(lon).toFixed(1)}" y1="${pad.t}" x2="${sx(lon).toFixed(1)}" y2="${h - pad.b}" stroke="var(--d3-grid, #1E242C)" stroke-width="0.6"/>`;
+      for (let lat = -30; lat <= 60; lat += 30) inner += `<line x1="${pad.l}" y1="${sy(lat).toFixed(1)}" x2="${w - pad.r}" y2="${sy(lat).toFixed(1)}" stroke="var(--d3-grid, #1E242C)" stroke-width="0.6"/>`;
+      b.worldPolys.forEach(ring => {
+        inner += `<polygon points="${ring.map(([lo, la]) => `${sx(lo).toFixed(1)},${sy(la).toFixed(1)}`).join(' ')}" fill="var(--d3-grid, #1E242C)" fill-opacity="0.72" stroke="var(--d3-axis, #3A424F)" stroke-width="0.8"/>`;
+      });
+      if (routes.length) {
+        routes.forEach(rt => {
+          const x1 = sx(rt.lon1), y1 = sy(rt.lat1), x2 = sx(rt.lon2), y2 = sy(rt.lat2);
+          if (Math.abs(x2 - x1) > pw * 0.55) return; // Antimeridyen taşmasını önle
+          const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - Math.abs(x2 - x1) * 0.22;
+          inner += `<path class="d3-mark" d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${PRIMARY_STEEL}" stroke-opacity="0.52" stroke-width="${isFull ? 1.4 : 0.9}" data-tip="${rt.from} → ${rt.to} (${fmtNum(rt.val)}M yolcu)"/>`;
+        });
+      }
+      const drawPts = pts.length ? pts : b.worldCities.map(c => ({ label: c.name, lon: c.lon, lat: c.lat, val: c.val, group: '' }));
+      const vDom = niceExtent(drawPts.map(d => d.val), 0);
+      drawPts.forEach((p, idx) => {
+        const cx = sx(p.lon), cy = sy(p.lat);
+        const t = (p.val - vDom[0]) / Math.max(1e-6, vDom[1] - vDom[0]);
+        const col = b.sampleKey === 'usgs_earthquakes' ? interpStops([[253, 212, 158], [252, 141, 89], [227, 74, 51], [179, 0, 0]], t) : seqColor(0.2 + 0.8 * t);
+        const r = (isFull ? 3.5 : 2.1) + Math.sqrt(Math.max(0, t)) * (isFull ? 10 : 4.8);
+        inner += `<circle class="d3-mark" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.82" stroke="var(--d3-bg, #13161A)" stroke-width="0.8" data-tip="${p.label}${p.group ? ' (' + p.group + ')' : ''} | ${b.yCol}: ${fmtNum(p.val)}"/>`;
+        if (isFull && idx < 10 && r > 6.5) {
+          inner += `<text x="${(cx + r + 3).toFixed(1)}" y="${(cy + 3).toFixed(1)}" fill="var(--d3-ink, #F2F2EE)" font-size="9" font-weight="600" font-family="${FONT_SANS}">${esc((p.abbr || p.label).slice(0, 12))}</text>`;
+        }
+      });
+      if (isFull) inner += renderColorRamp(w - pad.r - 170, pad.t - 22, 170, SEQ_STOPS, fmtNum(vDom[0]), fmtNum(vDom[1]), b.yCol);
+      return { inner, leg: [] };
+    }
+
+    // 4. ABD 50 Eyalet / Şehir (us_states_geo, usarrests, walmarts_growth)
+    if (pts.length && (item.kind === 'bubble-map' || item.kind === 'spike-map' || item.kind === 'voronoi') && b.sampleKey === 'walmarts_growth') {
+      const lonMin = -126, lonMax = -66, latMin = 24, latMax = 50;
+      const sx = lon => pad.l + ((lon - lonMin) / (lonMax - lonMin)) * pw;
+      const sy = lat => pad.t + ph * (1 - (lat - latMin) / (latMax - latMin));
+      const vDom = niceExtent(pts.map(p => p.val), 0);
+      let inner = '';
+      if (b.usaPoly) {
+        inner += `<polygon points="${b.usaPoly.map(([lo, la]) => `${sx(lo).toFixed(1)},${sy(la).toFixed(1)}`).join(' ')}" fill="var(--d3-grid, #1E242C)" fill-opacity="0.45" stroke="${PRIMARY_STEEL}" stroke-width="1.1"/>`;
+      }
+      pts.forEach(p => {
+        if (p.lon < -130 || p.lat < 23) return;
+        const cx = sx(p.lon), cy = sy(p.lat);
+        const t = (p.val - vDom[0]) / Math.max(1e-6, vDom[1] - vDom[0]);
+        const r = (isFull ? 3 : 1.8) + Math.sqrt(Math.max(0, t)) * (isFull ? 9 : 4);
+        inner += `<circle class="d3-mark" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${seqColor(0.2 + 0.8 * t)}" fill-opacity="0.8" stroke="var(--d3-bg, #13161A)" stroke-width="0.7" data-tip="${p.label} (${p.xVal}) | ${b.yCol}: ${fmtNum(p.val)}"/>`;
+      });
+      if (isFull) inner += renderColorRamp(w - pad.r - 170, pad.t - 22, 170, SEQ_STOPS, fmtNum(vDom[0]), fmtNum(vDom[1]), b.yCol);
+      return { inner, leg: [] };
+    }
+
     const states = b.geoStates;
     const vals = states.map(s => s.val);
     const vDom = niceExtent(vals, 0);
@@ -1251,7 +1472,8 @@
           const a = (Math.PI / 3) * k + Math.PI / 6;
           return `${(cx + rad * Math.cos(a)).toFixed(1)},${(cy + rad * Math.sin(a)).toFixed(1)}`;
         }).join(' ');
-        inner += `<polygon class="d3-mark" points="${hexPts}" fill="${col}" stroke="var(--d3-bg, #13161A)" stroke-width="1.2" data-tip="${st.name} (${st.abbr}) | Murder:${st.Murder} Assault:${st.Assault} Urban:${st.UrbanPop}%"/>`;
+        const tipExtra = st.Issizlik_Orani !== null ? `İşsizlik: %${st.Issizlik_Orani} | Gelir: $${fmtNum(st.Medyan_Gelir_USD)}` : `${b.yCol}: ${fmtNum(st.val)}`;
+        inner += `<polygon class="d3-mark" points="${hexPts}" fill="${col}" stroke="var(--d3-bg, #13161A)" stroke-width="1.2" data-tip="${st.name} (${st.abbr}) | ${tipExtra}"/>`;
         if (isFull) inner += `<text x="${cx.toFixed(1)}" y="${(cy + 3.2).toFixed(1)}" text-anchor="middle" fill="${contrastText(col)}" font-size="9.5" font-weight="700" font-family="${FONT_SANS}">${st.abbr}</text>`;
       });
     } else {
@@ -1265,7 +1487,7 @@
           inner += `<polygon class="d3-mark" points="${(x - 3.5).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y - sh).toFixed(1)} ${(x + 3.5).toFixed(1)},${y.toFixed(1)}" fill="${ACCENT_AMBER}" fill-opacity="0.72" stroke="${ACCENT_AMBER}" stroke-width="0.9" data-tip="${st.name}: ${fmtNum(st.val)}"/>`;
         } else {
           const r = (isFull ? 5 : 3) + Math.sqrt(Math.max(0, t)) * (isFull ? 18 : 8.5);
-          inner += `<circle class="d3-mark" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.72" stroke="var(--d3-bg, #13161A)" stroke-width="0.9" data-tip="${st.name} (${st.abbr}) | ${b.yCol}: ${fmtNum(st.val)}"/>`;
+          inner += `<circle class="d3-mark" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.76" stroke="var(--d3-bg, #13161A)" stroke-width="0.9" data-tip="${st.name} (${st.abbr}) | ${b.yCol}: ${fmtNum(st.val)}"/>`;
           if (isFull && r > 12) inner += `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" fill="${contrastText(col)}" font-size="8.5" font-weight="700">${st.abbr}</text>`;
         }
       });
@@ -1376,7 +1598,9 @@
     const k = item.kind;
 
     let res;
-    if (k === 'scatter' || k === 'bubble' || k === 'interactive-brush') {
+    if (item.category === 'Maps' || k === 'choropleth' || k === 'spike-map' || k === 'cartogram' || k === 'bubble-map' || k === 'geo-projection' || (k === 'hexbin' && item.id.includes('state'))) {
+      res = renderMaps(w, h, pad, isFull, item, b);
+    } else if (k === 'scatter' || k === 'bubble' || k === 'interactive-brush') {
       res = renderScatter(w, h, pad, isFull, item, b);
     } else if (k === 'hexbin' && !item.id.includes('state')) {
       res = renderHexOrContour(w, h, pad, isFull, item, b);
@@ -1402,8 +1626,6 @@
       res = renderNetworks(w, h, pad, isFull, item, b);
     } else if (k === 'pie' || k === 'donut' || k === 'radial-bar' || k === 'radar') {
       res = renderRadial(w, h, pad, isFull, item, b);
-    } else if (k === 'choropleth' || k === 'spike-map' || k === 'cartogram' || k === 'bubble-map' || k === 'geo-projection' || (k === 'hexbin' && item.id.includes('state'))) {
-      res = renderMaps(w, h, pad, isFull, item, b);
     } else {
       res = renderParametricOrFun(w, h, pad, isFull, item, b);
     }

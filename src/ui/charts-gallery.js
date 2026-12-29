@@ -237,7 +237,7 @@
     const activeCode = activeCodeLang === 'py' ? codeObj.pyCode : codeObj.rCode;
 
     const dsOptions = compat.map(ds =>
-      `<option value="${esc(ds.key)}" ${b && ds.key === b.sampleKey ? 'selected' : ''}>${esc(ds.title)} (n=${ds.n})</option>`
+      `<option value="${esc(ds.key)}" ${b && ds.key === b.sampleKey ? 'selected' : ''}>${ds.recommended ? '★ ' : ''}${esc(ds.title)} (n=${ds.n})${ds.recommended ? ' — Önerilen' : ''}</option>`
     ).join('');
 
     const colSelectorsHtml = (b && b.sampleKey === '__ACTIVE__' && Array.isArray(b.headers) && b.headers.length) ? `

@@ -1149,7 +1149,7 @@
     $('cgTitle').addEventListener('input', previewCustomChart);
     $('btnAddCustomChart').addEventListener('click', addCustomChart);
 
-    // 21 Hazır örnek veri
+    // 37 Hazır örnek veri
     const sampleSel = $('sampleSelect');
     const cats = new Map();
     Object.entries(samples).forEach(([key, val]) => {
