@@ -22,6 +22,28 @@
   let activeCodeLang = 'r';
   let activeSampleOverride = null;
   let activeColOverrides = { x: '', y: '', g: '' };
+  let activeGlobeOverride = null;
+
+  function renderPlotStyleControls(rend) {
+    const cur = (rend && typeof rend.getPlotTheme === 'function') ? rend.getPlotTheme() : 'matplotlib';
+    return `
+      <div class="d3-plot-style-bar" role="group" aria-label="Bilimsel Çıktı Stili">
+        <span class="d3-style-lbl">Çıktı Stili:</span>
+        <button type="button" class="k-pill ${cur === 'matplotlib' ? 'active' : ''}" data-plot-style="matplotlib">Python · Matplotlib</button>
+        <button type="button" class="k-pill ${cur === 'ggplot2' ? 'active' : ''}" data-plot-style="ggplot2">R · ggplot2</button>
+      </div>`;
+  }
+
+  function bindPlotStyleControls(mount, rend) {
+    mount.querySelectorAll('[data-plot-style]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (rend && typeof rend.setPlotTheme === 'function') {
+          rend.setPlotTheme(btn.dataset.plotStyle);
+          render();
+        }
+      });
+    });
+  }
 
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -164,11 +186,15 @@
         </div>
       </div>
       <div class="d3-cat-bar">${catPills}</div>
-      <div class="d3-count-line">Gösterilen: <strong>${list.length}</strong> / ${data.CHARTS.length} grafik</div>
+      <div class="d3-count-line" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <span>Gösterilen: <strong>${list.length}</strong> / ${data.CHARTS.length} grafik</span>
+        ${renderPlotStyleControls(rend)}
+      </div>
       ${bodyHtml}
     `;
 
     bindSubSwitcher(mount);
+    bindPlotStyleControls(mount, rend);
 
     const searchEl = mount.querySelector('#d3-search-input');
     if (searchEl) {
@@ -208,6 +234,8 @@
       const openIt = () => {
         activeChartId = card.dataset.d3Id;
         activeSampleOverride = null;
+        activeColOverrides = { x: '', y: '', g: '' };
+        activeGlobeOverride = null;
         activeColOverrides = { x: '', y: '', g: '' };
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -255,6 +283,12 @@
           <select id="d3-col-g" class="k-input">${b.headers.map(h => `<option value="${esc(h)}" ${h === b.gCol ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
         </div>
       </div>` : '';
+
+    const isWorldLike = b && (b.geoScope === 'world' || item.kind === 'geo-projection');
+    const isGlobeNow = activeGlobeOverride !== null
+      ? activeGlobeOverride
+      : (item.id.includes('world-tour') || item.id.includes('versor') || item.id.includes('orthographic') || item.id.includes('clipped') || item.id.includes('graticule') || item.id.includes('smooth-zooming'));
+    const viewState = activeGlobeOverride !== null ? { globe: activeGlobeOverride } : null;
 
     const previewTable = (b && b.previewRows && b.previewRows.length) ? `
       <div class="d3-sample-preview">
@@ -310,12 +344,16 @@
             <label for="d3-dataset-select">Örnek Veri Seti</label>
             <select id="d3-dataset-select" class="k-input">${dsOptions}</select>
           </div>
-          <button type="button" class="k-btn k-btn-ghost k-btn-sm" id="d3-open-analysis-btn">Analiz Aracında Aç →</button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${renderPlotStyleControls(rend)}
+            ${isWorldLike ? `<button type="button" class="k-pill ${isGlobeNow ? 'active' : ''}" id="d3-globe-toggle-btn">3B Küre Modu</button>` : ''}
+            <button type="button" class="k-btn k-btn-ghost k-btn-sm" id="d3-open-analysis-btn">Analiz Aracında Aç →</button>
+          </div>
         </div>
         ${colSelectorsHtml}` : ''}
 
         <div class="d3-stage" id="d3-detail-svg-box">
-          ${rend.renderFullChartSVG(item, activeSampleOverride, colOv)}
+          ${rend.renderFullChartSVG(item, activeSampleOverride, colOv, viewState)}
         </div>
 
         ${previewTable}
@@ -340,6 +378,14 @@
     bindSubSwitcher(mount);
 
     const dsSelect = mount.querySelector('#d3-dataset-select');
+    bindPlotStyleControls(mount, rend);
+    const globeToggleBtn = mount.querySelector('#d3-globe-toggle-btn');
+    if (globeToggleBtn) {
+      globeToggleBtn.addEventListener('click', () => {
+        activeGlobeOverride = !isGlobeNow;
+        renderDetail(mount, data, adapter, rend, item);
+      });
+    }
     if (dsSelect) {
       dsSelect.addEventListener('change', e => {
         activeSampleOverride = e.target.value;
@@ -470,7 +516,7 @@
 
     const stageBox = mount.querySelector('#d3-detail-svg-box');
     if (stageBox && typeof rend.attachStageBehavior === 'function') {
-      rend.attachStageBehavior(stageBox, item);
+      rend.attachStageBehavior(stageBox, item, activeSampleOverride, colOv, viewState);
     }
 
     const scrollCodeBtn = mount.querySelector('#d3-scroll-code');
@@ -486,6 +532,7 @@
       activeChartId = null;
       activeSampleOverride = null;
       activeColOverrides = { x: '', y: '', g: '' };
+      activeGlobeOverride = null;
       render();
     });
 
@@ -521,6 +568,7 @@
   function openChart(id) {
     activeChartId = id;
     activeColOverrides = { x: '', y: '', g: '' };
+    activeGlobeOverride = null;
     render();
   }
 

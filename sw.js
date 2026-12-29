@@ -1,11 +1,11 @@
 /* ============================================================================
- * Kamgouz — Çevrimdışı PWA Service Worker (v7.3)
+ * Kamgouz — Çevrimdışı PWA Service Worker (v8.0)
  * ----------------------------------------------------------------------------
- * Tüm HTML, CSS, 32 JS modülü, medya görselleri ve uygulama ikonlarını
- * önbelleğe alarak çevrimiçi/çevrimdışı çalışma sağlar. Network-first stratejisiyle
+ * Tüm HTML, CSS, 32 JS modülü, vendor kütüphaneleri ve harita verilerini
+ * önbelleğe alarak çalışma sağlar. Network-first stratejisiyle
  * çevrimiçi iken güncel dosyaları alır, çevrimdışı iken önbellekten sunar.
  * ============================================================================ */
-const CACHE_NAME = 'kamgouz-pwa-v7.3';
+const CACHE_NAME = 'kamgouz-pwa-v8.0';
 
 const CORE_ASSETS = [
   './',
@@ -27,6 +27,10 @@ const CORE_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
+  './src/vendor/d3.v7.min.js',
+  './src/vendor/topojson-client.min.js',
+  './src/vendor/d3-sankey.min.js',
+  './src/vendor/kamgouz-geo.js',
   './src/core/distributions.js',
   './src/core/descriptive.js',
   './src/core/assumptions.js',

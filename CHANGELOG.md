@@ -1,6 +1,6 @@
-# Kamgouz — Sürüm Geçmişi (`v1.0` → `v7.3`)
+# Kamgouz — Sürüm Geçmişi (`v1.0` → `v8.0`)
 
-> Bu belge, Kamgouz platformunda `v1.0`'dan `v7.3`'e kadar eklenen, güncellenen ve kaldırılan tüm özellikleri kronolojik olarak kayıt altına alır.
+> Bu belge, Kamgouz platformunda `v1.0`'dan `v8.0`'a kadar eklenen, güncellenen ve kaldırılan tüm özellikleri kronolojik olarak kayıt altına alır.
 >
 > **Kaynak Notu:** Git depo geçmişi `v4.1` ilk commit'inden (`95c06df`, 2026-12-26) başlamaktadır. `v1.0`–`v4.0` arası sürümler kaynak modül başlıkları ve mimari katmanlardan; `v4.1`–`v7.1` arası sürümler ise doğrudan Git commit ve Pull Request kayıtlarından derlenmiştir.
 
@@ -10,6 +10,7 @@
 
 | Sürüm | Tarih / Referans | Öne Çıkan Dönüm Noktası | Kapsam / Modül Sayısı |
 | :--- | :--- | :--- | :--- |
+| **`v8.0`** | 2026-12-29 · `main` | Gerçek `d3.v7.min.js` + TopoJSON haritalar (177 ülke, ABD 50 eyalet, Türkiye 81 il), 360° döndürülebilir 3B küre ve beyaz kağıt üzerinde `Python · Matplotlib` / `R · ggplot2` çıktı stilleri | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v8.0` |
 | **`v7.3`** | 2026-12-29 · `main` | 16 yeni Observable `@d3/gallery` veri seti (**37 hazır set**), 174 grafiğe otomatik en uygun veri eşlemesi, Türkiye 81 il/Dünya/ABD/Uçuş/Deprem haritaları ve mobil detay düzeltmesi | **32 JS modülü** · `kamgouz-pwa-v7.3` |
 | **`v7.2`** | 2026-12-29 · `main` | 174 D3 grafiği ve analiz grafiklerinin Observable `@d3/gallery` yayın/raporlama kalitesine yükseltilmesi + 10 yeni AI prompt görseli (**39/50**) | **32 JS modülü** · `kamgouz-pwa-v7.2` |
 | **`v7.1`** | 2026-12-28 · `v7.1-uyelik-blog` | Kullanıcı profili / çoklu üyelik sistemi ve topluluk/blog eklendi; raporlama PDF çıktı hatası ve tespit edilen teknik aksaklıklar düzeltildi | **32 JS modülü** · `kamgouz-pwa-v7.1` |
@@ -20,6 +21,22 @@
 | **`v3.0`** | Mimari dönüm noktası (`v4.0` öncesi) | 8 Hacettepe İstatistik eğitim modülü (20 canlı vaka), çok sayfalı arayüz ve özel açılır menüler | 17+ JS modülü |
 | **`v2.0`** | Mimari dönüm noktası (`v3.0` öncesi) | Çoklu-test akademik rapor üretici (PDF/HTML/Word/Quarto) ve 16:9 saf JS PowerPoint (`.pptx`) dışa aktarıcı | 14+ JS modülü |
 | **`v1.0`** | Mimari dönüm noktası (çekirdek) | Sunucusuz istatistiksel analiz, varsayım denetimi, 31 test, 11 karar şeması, Türkçe yorumlayıcı ve R/Python kod üretici | 11 çekirdek JS modülü |
+
+---
+
+## `v8.0` — Gerçek D3.js v7, Gerçek TopoJSON Haritalar, 360° 3B Küre ve Python/R Bilimsel Çıktı Motoru
+**Tarih:** 2026-12-29 · **Özet:** Yaklaşık el çizimi SVG şablonları kaldırılarak resmi `d3.v7.min.js`, `topojson-client`, `d3-sankey` ve gerçek Dünya/ABD/Türkiye 81 il harita sınırları entegre edildi; tüm grafikler `#FFFFFF` beyaz yayın kağıdı üzerinde `Python · Matplotlib` ve `R · ggplot2` çıktı stiline geçirildi.
+
+### Eklenenler & Güncellenenler
+- **Resmi D3 v7 & Coğrafi Vektör Paketi (`src/vendor/`):** `d3.v7.min.js`, `topojson-client.min.js`, `d3-sankey.min.js` ve `kamgouz-geo.js` (`world110m` 177 ülke, `usStates10m` 50 eyalet, `trProvinces` 81 il).
+- **Gerçek Haritalar & 360° 3B Küre (`src/viz/d3-gallery-renderers.js`):**
+  - `d3.geoOrthographic()` kürelerde fare/dokunmatik sürükleme, yakınlaştırma (`+ / − / Sıfırla` & tekerlek) ve otomatik dönüş (`⟳`).
+  - Türkiye 81 il gerçek sınırları (`d3.geoMercator`), ABD 50 eyalet gerçek sınırları (`d3.geoAlbersUsa` + Dorling/Spike/Bivariate/Zoom-to-bounding-box) ve Natural Earth 177 ülke (`world_nations` tam eşlemeli).
+- **Bilimsel Çıktı Temaları (`Python · Matplotlib` & `R · ggplot2`):**
+  - Her iki temada `#FFFFFF` beyaz kağıt tuvali, `rx="0"` keskin dikdörtgenler, dış eksen çentikleri, sağ kenar dışında dikey `colorbar()` ve veriyle çakışmayan sağ lejant kutusu.
+  - Gerçek `d3.treemap`, `d3.pack`, `d3.partition`, `d3.tree`/`d3.cluster`, `d3.sankey`, `d3.chord`, `d3.forceSimulation`, `d3.contourDensity`, `d3.Delaunay`, `d3.stack` (Streamgraph/Expand), Cleveland dot plot, Waterfall, Difference, H-R ters Y ekseni ve Focus+Context çift paneli.
+  - `src/viz/charts.js` analiz/rapor grafiklerinde `rx="0"` ve keskin `#222222` eksen standardı.
+- **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v8.0`), `index.html` & `prompts-gallery.js` (`?v=8.0`) ve `dist/Kamgouz-Mobil-TekDosya.html` güncellendi.
 
 ---
 

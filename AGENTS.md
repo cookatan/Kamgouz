@@ -1,8 +1,8 @@
-# Kamgouz — Proje Hafızası, Mimari Kurallar ve Yol Haritası (`v7.3`)
+# Kamgouz — Proje Hafızası, Mimari Kurallar ve Yol Haritası (`v8.0`)
 
 > Bu dosya Antigravity yerel ve bulut (**Remote Agents**) ajanları tarafından her oturumda otomatik okunur.
 > Depo: `https://github.com/cookatan/Kamgouz` · Canlı Site (GitHub Pages): `https://cookatan.github.io/Kamgouz/`
-> Sürüm Geçmişi (`v1.0 → v7.3`): [CHANGELOG.md](CHANGELOG.md)
+> Sürüm Geçmişi (`v1.0 → v8.0`): [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -47,7 +47,15 @@
 
 ---
 
-## 5. `v7.3` — 174 D3 Grafiği İçin Otomatik En Uygun Örnek Veri Eşlemesi & 16 Yeni Observable Veri Seti (Toplam 37) — `[TAMAMLANDI]`
+## 5. `v8.0` — Gerçek D3.js v7 + TopoJSON Haritalar + 360° Döndürülebilir 3B Küre + R (`ggplot2`) / Python (`matplotlib`) Çıktı Motoru — `[TAMAMLANDI]`
+- [x] **Resmi D3.js v7 & Harita Paketi (`src/vendor/`):** `d3.v7.min.js`, `topojson-client.min.js`, `d3-sankey.min.js` ve `kamgouz-geo.js` (`world110m` 177 ülke, `usStates10m` 50 ABD eyaleti, `trProvinces` Türkiye 81 il gerçek sınırları).
+- [x] **Gerçek Coğrafi Sınırlar & 360° Etkileşimli 3B Küre (`src/viz/d3-gallery-renderers.js`):** `d3.geoOrthographic()` kürelerde fare/dokunmatik sürükleme (`pointerdown`/`pointermove`/`pointerup`), yakınlaştırma (`+ / − / Sıfırla` & tekerlek) ve otomatik dönüş (`⟳`); Türkiye 81 il (`d3.geoMercator`), ABD 50 eyalet (`d3.geoAlbersUsa` + Dorling/Spike/Bivariate) ve Natural Earth 177 ülke (`ISO3`/Türkçe tam eşlemeli).
+- [x] **Python `Matplotlib` & R `ggplot2` Bilimsel Çıktı Standardı (`src/viz/d3-gallery-renderers.js`, `src/viz/charts.js`, `src/ui/charts-gallery.js`):** Her zaman `#FFFFFF` beyaz yayın kağıdı, `rx="0"` keskin bilimsel çerçeve, dış eksen çentikleri, sağ kenar dışında dikey `colorbar()` ve bilimsel lejant kutusu, tek tıkla `Python · Matplotlib` / `R · ggplot2` stil seçici; `696/696` SVG WebKit `jsc` ile doğrulandı (`0` hata / `0` `NaN`).
+- [x] **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v8.0`), `index.html` & `prompts-gallery.js` (`?v=8.0`), `dist/Kamgouz-Mobil-TekDosya.html` güncellendi.
+
+---
+
+## 5A. `v7.3` — 174 D3 Grafiği İçin Otomatik En Uygun Örnek Veri Eşlemesi & 16 Yeni Observable Veri Seti (Toplam 37) — `[TAMAMLANDI]`
 - [x] **16 Yeni Observable `@d3/gallery` Veri Seti (`src/io/sample-datasets.js` · 21 → 37):** `us_states_geo` (50 ABD eyaleti), `turkiye_iller` (81 il koordinatları & TÜİK metrikleri), `world_nations` (60 ülke Gapminder), `usgs_earthquakes` (60 küresel deprem), `airports_flights` (44 havalimanı & rota), `walmarts_growth` (54 mağaza açılış koordinatı), `aapl_ohlc` (64 hafta OHLCV), `tech_stocks` (5 hisse × 20 dönem), `industry_unemployment` (6 sektör × 14 yıl), `nasa_gistemp` (1880–2024 sıcaklık & CO₂), `energy_sankey` (30 enerji akışı), `flare_hierarchy` (48 yazılım sınıfı), `les_miserables_net` (48 karakter bağı), `stars_hr` (56 yıldız H-R diyagramı), `cancer_survival` (24 kanser sağkalım), `global_brands` (24 küresel marka).
 - [x] **Otomatik En Uygun Eşleme & Çoklu Coğrafya/Seri/Ağ (`src/viz/d3-dataset-adapter.js`, `src/viz/d3-gallery-renderers.js`):** Her grafiğe kanonik `@d3/gallery` veri seti otomatik atanır ve seçicide `★ ... — Önerilen` olarak en üstte sunulur; Türkiye 81 il haritası, ABD 50 eyalet koroplet/kartogram, dünya haritası/küre, uçuş rotaları, deprem merkez üsleri, gerçek OHLC mumları, çoklu zaman serisi/streamgraph ve düğüm-kenar ağları doğrudan bağlı veriden çizilir.
 - [x] **PWA, Mobil Taşma & Tek Dosya:** `sw.js` (`kamgouz-pwa-v7.3`), `index.html` & `prompts-gallery.js` (`?v=7.3`), `.d3-detail-wrap` mobil taşma düzeltmesi (`styles/main.css`) ve `dist/Kamgouz-Mobil-TekDosya.html` yeniden derlendi; canlı tarayıcı (`1440×900` & `390×844`) `0` hata ve `0px` taşma ile doğrulandı.

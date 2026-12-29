@@ -873,12 +873,61 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
 
 .d3-stage {
   position: relative;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-xl);
+  border: 1px solid #CBD5E1;
+  border-radius: var(--r-md);
   corner-shape: squircle;
-  background: var(--d3-bg);
-  padding: 14px;
+  background: #FFFFFF;
+  padding: 12px;
   margin-bottom: 22px;
+}
+.d3-card-thumb {
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--border);
+}
+.d3-plot-style-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.d3-style-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.d3-globe-active svg {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.d3-globe-active.is-dragging svg {
+  cursor: grabbing;
+}
+.d3-globe-controls {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  display: flex;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #CBD5E1;
+  padding: 5px 8px;
+  border-radius: 6px;
+  z-index: 5;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+.d3-globe-controls .k-btn {
+  color: #0F172A;
+  border-color: #CBD5E1;
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+.d3-globe-controls .k-btn.is-active {
+  background: #1F77B4;
+  color: #FFFFFF;
+  border-color: #1F77B4;
 }
 .d3-dataset-bar {
   display: flex;
