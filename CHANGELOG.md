@@ -1,6 +1,6 @@
-# Kamgouz — Sürüm Geçmişi (`v1.0` → `v7.1`)
+# Kamgouz — Sürüm Geçmişi (`v1.0` → `v7.2`)
 
-> Bu belge, Kamgouz platformunda `v1.0`'dan `v7.1`'e kadar eklenen, güncellenen ve kaldırılan tüm özellikleri kronolojik olarak kayıt altına alır.
+> Bu belge, Kamgouz platformunda `v1.0`'dan `v7.2`'ye kadar eklenen, güncellenen ve kaldırılan tüm özellikleri kronolojik olarak kayıt altına alır.
 >
 > **Kaynak Notu:** Git depo geçmişi `v4.1` ilk commit'inden (`95c06df`, 2026-12-26) başlamaktadır. `v1.0`–`v4.0` arası sürümler kaynak modül başlıkları ve mimari katmanlardan; `v4.1`–`v7.1` arası sürümler ise doğrudan Git commit ve Pull Request kayıtlarından derlenmiştir.
 
@@ -10,6 +10,7 @@
 
 | Sürüm | Tarih / Referans | Öne Çıkan Dönüm Noktası | Kapsam / Modül Sayısı |
 | :--- | :--- | :--- | :--- |
+| **`v7.2`** | 2026-12-29 · `main` | 174 D3 grafiği ve analiz grafiklerinin Observable `@d3/gallery` yayın/raporlama kalitesine yükseltilmesi + 10 yeni AI prompt görseli (**39/50**) | **32 JS modülü** · `kamgouz-pwa-v7.2` |
 | **`v7.1`** | 2026-12-28 · `v7.1-uyelik-blog` | Kullanıcı profili / çoklu üyelik sistemi ve topluluk/blog eklendi; raporlama PDF çıktı hatası ve tespit edilen teknik aksaklıklar düzeltildi | **32 JS modülü** · `kamgouz-pwa-v7.1` |
 | **`v6.0`** | 2026-12-27 · PR #1 (`e451415`), PR #2 (`4152257`) | Genel arama (`Ctrl/Cmd+K`), veri ön-işleme, APA Tablo 1, aktif veriyle 174 D3 grafiği, `IndexedDB` Hesabım & favorileme, eğitim çapraz bağlantıları, 29/50 AI prompt görseli | **31 JS modülü** · `kamgouz-pwa-v6.4` |
 | **`v5.0`** | 2026-12-26 / 27 · `a91cd2b`, `3c89642` | 174 D3 grafiğinin tamamının 21 gerçek örnek veriye bağlanması, 50 görsel prompt galerisi (16 gerçek AI render) ve `AGENTS.md` | 27 JS modülü · 21 örnek veri |
@@ -18,6 +19,20 @@
 | **`v3.0`** | Mimari dönüm noktası (`v4.0` öncesi) | 8 Hacettepe İstatistik eğitim modülü (20 canlı vaka), çok sayfalı arayüz ve özel açılır menüler | 17+ JS modülü |
 | **`v2.0`** | Mimari dönüm noktası (`v3.0` öncesi) | Çoklu-test akademik rapor üretici (PDF/HTML/Word/Quarto) ve 16:9 saf JS PowerPoint (`.pptx`) dışa aktarıcı | 14+ JS modülü |
 | **`v1.0`** | Mimari dönüm noktası (çekirdek) | Sunucusuz istatistiksel analiz, varsayım denetimi, 31 test, 11 karar şeması, Türkçe yorumlayıcı ve R/Python kod üretici | 11 çekirdek JS modülü |
+
+---
+
+## `v7.2` — Observable `@d3/gallery` Yayın Kalitesinde Grafikler ve 39/50 AI Prompt Görseli
+**Tarih:** 2026-12-29 · **Özet:** 174 D3 galeri grafiği ve istatistiksel rapor grafikleri Observable Plot / akademik yayın kalitesine yükseltildi; 10 yeni AI prompt görseli üretilerek kütüphane 39/50 seviyesine çıkarıldı.
+
+### Güncellenenler & Eklenenler
+- **Observable `@d3/gallery` Yayın Motoru (`src/viz/d3-gallery-renderers.js`):**
+  - Çocuksu parlak çok-renkli çubuklar yerine resmi **Tableau 10** paleti ve tek serili grafiklerde editoryal steelblue (`#4E79A7`) standardı.
+  - Pürüzsüz RGB interpolasyonlu **Sequential (`YlGnBu`)** ve **Diverging (`RdBu`, `-1..+1`)** renk skalaları, sürekli renk skalası çubuğu (`colorRamp`) ve arka plan luminansına göre kontrast-duyarlı metin rengi (`contrastText`).
+  - Ham ondalıklı bölünme yerine gerçek `niceTicks` yuvarlak eksen ölçekleri, Y ekseni üstte yatay (`↑ Başlık`), ince solid yatay gridler, `tabular-nums` tipografi, doğrudan veri etiketleri, `R²` regresyon etiketi, altıgen ABD eyalet haritası (hex tile map), gerçek Chord dış yayları ve sağ kenardan taşmayan Sankey etiketleri.
+- **Analiz & Raporlama Grafikleri (`src/viz/charts.js`):** `Inter` yayın tipografisi, sola hizalı editoryal başlık, kesikli gridler yerine ince solid `#EDF0F4` ızgara ve `#94A3B8` eksen çizgileri.
+- **Prompt Galerisi (`assets/prompts/`):** 10 yeni AI görseli eklendi (`pm-26, 27, 28, 29, 31, 35, 38, 41, 45, 46` → toplam **39/50**). Kalan 11 slot (`30, 32–34, 39–40, 43–44, 48–50`) görsel üretim kotası sıfırlandığında tamamlanmak üzere kaydedildi.
+- **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v7.2`), `index.html` & `prompts-gallery.js` (`?v=7.2`) ve `dist/Kamgouz-Mobil-TekDosya.html` güncellendi.
 
 ---
 

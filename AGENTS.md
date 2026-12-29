@@ -1,14 +1,14 @@
-# Kamgouz — Proje Hafızası, Mimari Kurallar ve Yol Haritası (`v7.1`)
+# Kamgouz — Proje Hafızası, Mimari Kurallar ve Yol Haritası (`v7.2`)
 
 > Bu dosya Antigravity yerel ve bulut (**Remote Agents**) ajanları tarafından her oturumda otomatik okunur.
 > Depo: `https://github.com/cookatan/Kamgouz` · Canlı Site (GitHub Pages): `https://cookatan.github.io/Kamgouz/`
-> Sürüm Geçmişi (`v1.0 → v7.1`): [CHANGELOG.md](CHANGELOG.md)
+> Sürüm Geçmişi (`v1.0 → v7.2`): [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
 ## 1. Ajan Devam Protokolü
 - **Kullanıcı *"çalışmamız nerede kaldı?"* dediğinde:**
-  1. Bölüm 4'teki `v6.0` Faz 4'te bekleyen **21 görsel üretim** durumunu hatırlat (isteğe bağlı, kullanıcı onayıyla ve görsel kotası müsaitse üretilecek).
+  1. Bölüm 4'teki `v6.0` Faz 4'te bekleyen **11 görsel üretim** durumunu hatırlat (`30, 32–34, 39–40, 43–44, 48–50` — isteğe bağlı, kullanıcı onayıyla ve görsel kotası müsaitse üretilecek).
   2. Bölüm 6'daki kalan `[ ]` teknik borç maddesini (`v6.2.4` `--embed-prompts`) özetle.
 - **Kullanıcı *"şuradan / Faz X'ten / devam et"* dediğinde:**
   1. İlgili fazın veya iyileştirme maddesinin tüm alt gereksinimlerini uygula.
@@ -34,7 +34,7 @@
 - [x] **İstatistik Motoru & Raporlama:** Hacettepe İstatistik kapsamına dayalı 31 test, varsayım denetimi, 21 hazır örnek veri (`src/io/sample-datasets.js`), 11 karar şeması, çoklu test kuyruğu, A4 akademik rapor (PDF/Word/Quarto), 16:9 PowerPoint (`.pptx`) ve R / Python kod üretimi.
 - [x] **Eğitim:** 8 ders modülü ve 20 canlı vaka (`src/ui/education.js`).
 - [x] **174 Gerçek Örnek Verili Observable `@d3/gallery` Grafiği:** `src/viz/d3-dataset-adapter.js` + `src/viz/d3-gallery-renderers.js` + `src/ui/charts-gallery.js`.
-- [x] **50 `/kod` Prompt Galerisi & Tam Ekran Lightbox:** `src/viz/prismind-prompts-data.js` + `src/ui/prompts-gallery.js` + `#pm-lightbox` (**29/50** gerçek AI render tamamlandı, **21** slot bekliyor: `26–35, 38–41, 43–46, 48–50`).
+- [x] **50 `/kod` Prompt Galerisi & Tam Ekran Lightbox:** `src/viz/prismind-prompts-data.js` + `src/ui/prompts-gallery.js` + `#pm-lightbox` (**39/50** gerçek AI render tamamlandı, **11** slot bekliyor: `30, 32–34, 39–40, 43–44, 48–50`).
 
 ---
 
@@ -43,11 +43,19 @@
 - [x] **Faz 2 (`8287ce2`):** Veri hazırlama çekmecesi (`src/engine/data-prep.js`), APA 7 Tablo 1 kurucu (`src/report/table-builder.js`) ve kullanıcı verisiyle 174 D3 grafiği.
 - [x] **Faz 3 (`6ed775f`):** `LocalIndexedDBDriver`, `CloudAuthAdapter`, favorileme (`★`) ve `Hesabım` paneli (`src/ui/account-panel.js`).
 - [x] **Faz 4 — Eğitim çapraz bağlantıları (`324b079`):** `#edu-cross-links` ve 13 yeni prompt görseli (toplam **29/50**).
-- [ ] *(İsteğe bağlı — kullanıcı onayıyla ertelendi)* Kalan **21** fotogerçekçi prompt görseli (`26–35, 38–41, 43–46, 48–50`).
+- [ ] *(İsteğe bağlı — görsel kotası yenilenince)* Kalan **11** fotogerçekçi prompt görseli (`30, 32–34, 39–40, 43–44, 48–50`).
 
 ---
 
-## 5. `v7.1` — Kullanıcı Profili, Topluluk Blogu ve PDF Çıktı Düzeltmesi — `[TAMAMLANDI]`
+## 5. `v7.2` — Observable `@d3/gallery` Yayın Kalitesinde Grafikler & +10 Prompt Görseli (39/50) — `[TAMAMLANDI]`
+- [x] **Observable `@d3/gallery` Yayın Estetiği (`src/viz/d3-gallery-renderers.js`):** Tableau 10 dengeli renk paleti (tek seri çubuklarda steelblue `#4E79A7`), pürüzsüz RGB interpolasyonlu Sequential (`YlGnBu`) & Diverging (`RdBu`) skalalar, gerçek `niceTicks` yuvarlak eksen ölçekleri, Y ekseni üstte yatay (`↑ Başlık`), ince solid yatay ızgara, `tabular-nums` tipografi, doğrudan değer etiketleri, sürekli renk skalası çubuğu (`colorRamp`), kontrast-duyarlı hücre/dilim metinleri, altıgen harita (hex tile map), gerçek Chord yayları ve taşmayan Sankey etiketleri.
+- [x] **Analiz & Raporlama Grafikleri (`src/viz/charts.js`):** `Inter` yayın tipografisi, sola hizalı editoryal başlık, kesikli kaba gridler yerine ince `#EDF0F4` solid ızgaralar ve temiz `#94A3B8` eksenler.
+- [x] **+10 Yeni AI Prompt Görseli (`assets/prompts/`):** `pm-26, 27, 28, 29, 31, 35, 38, 41, 45, 46` (toplam **39/50** tamamlandı; kalan 11 slot görsel üretim kotası sıfırlandığında üretilecek).
+- [x] **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v7.2`), `index.html` & `prompts-gallery.js` (`?v=7.2`), `dist/Kamgouz-Mobil-TekDosya.html` yeniden derlendi; canlı tarayıcı (`1440×900` & `390×844`) 0 hata ile doğrulandı.
+
+---
+
+## 5B. `v7.1` — Kullanıcı Profili, Topluluk Blogu ve PDF Çıktı Düzeltmesi — `[TAMAMLANDI]`
 - [x] **Raporlama PDF Çıktı Hatası Çözüldü:** `src/ui/app.js` (`printReportModel` gizli izole `iframe` `#kamgouzPrintFrame`), `src/report/report-builder.js` (`buildStandaloneReportHTML` SVG değişken çözümleme + `@page`/`@media print`), `styles/main.css` (doğrudan `Ctrl+P` / `Cmd+P` güvenlik katmanı).
 - [x] **Çoklu Üyelik & Profil Sistemi (`src/io/storage-manager.js`, `src/ui/account-panel.js`):** `IndexedDB` v2 (`users` + `posts`), `PBKDF2-SHA256` / saf JS `SHA-256` karma, benzersiz kullanıcı adı & öneriler, telefon normalizasyonu ve tekrarlı/sahte numara engeli, canlı 4 kademeli şifre güç ölçer, 5 hatalı denemede 30 sn kilit, gerçek ad gizleme (`@kullanici_adi`), 2 yöntemli Şifremi Unuttum (Kurtarma Kodu VEYA Telefon + Güvenlik Sorusu), kullanıcı bazlı izole arşiv ve `guest` verilerini aktarma.
 - [x] **Topluluk / Blog Bölümü (`src/ui/community-blog.js`, `topluluk.html`):** Üst bar **`Topluluk`** sekmesi, 3 örnek paylaşım, kendi verileriyle rapor/grafik/R/Python paylaşma, beğeni, yorum, favorileme (`★`), XSS SVG temizliği, `.kamgouz-post.json` dışa/içe aktarma, `Ctrl+K` dizinleme, D3 ve Raporlama ekranlarından tek tıkla **"Toplulukta Paylaş"**.
