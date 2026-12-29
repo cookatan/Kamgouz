@@ -22,8 +22,8 @@
 ## 2. Mimari ve Tasarım Kuralları (Değişmez İlkeler)
 - **Sunucusuz Saf İstemci Yapısı:** Harici CDN / npm bağımlılığı olmadan saf HTML, CSS ve IIFE JS modülleri (`root.IAYB` / `root.Kamgouz`) kullanılır. Yüklenen kullanıcı verileri yalnızca tarayıcıda işlenir.
 - **Dil:** Tüm arayüz, grafik etiketleri, raporlar ve açıklamalar **Türkçe**dir.
-- **Renk Paleti (Tekil Kırık Beyaz Tema):**
-  - *Tekil Açık Tema (`data-theme="light"`):* `#F4F4F0` kırık beyaz zemin, `#FFFFFF` yüzey, `#DCDCD4` kenarlık, `#3A7374` teal, `#A37632` amber, `#0A0C0E` metin. Koyu tema ve tema değiştirme düğmeleri kaldırılmıştır.
+- **Renk Paleti (60-30-10 Al & Kırık Beyaz — Yalnızca Açık Tema):**
+  - `%60` `--bg-primary: #F7F5F2` (Sıcak Kırık Beyaz) ve `--surface-card: #FFFFFF` (Kart yüzeyi), `%30` `--bg-secondary: #2B1B17` / `--text-primary: #2B1B17` (Yağız Kahve-Siyah) ve `--text-muted: #5C4D49`, `%10` `--accent: #8B1E1E` / `--accent-hover: #6E1616` (Koyu Al / Vişne), `--border-subtle: rgba(43, 27, 23, 0.12)`. Koyu tema, tema değiştirici ve `prefers-color-scheme: dark` kesinlikle yoktur.
 - **Form & Estetik:** MacBook G2 squircle köşeler (`corner-shape: squircle`), emojisiz ve yumuşak AI-slop gradyanı olmayan editoryal görünüm.
 - **Üst Bar (`.topbar`):** En üste sıfır (`top: 0`), duyuru şeridi yok. Solda `Kamgouz` (`#brandHome` → Ana Sayfa), sağda `Eğitim`, `Araçlar` hover mega-menüleri ve **`Topluluk`** (`#btnNavCommunity` → Blog & Paylaşımlar) + `.joined-actions` (Kurulum, Arama, Hesabım `#btnAccountTop`, Hamburger).
 
@@ -46,7 +46,15 @@
 
 ---
 
-## 5. `v8.1` — Tekil Kırık Beyaz Tema, Tam Tarayıcı Geçmişi (`pushState` / `popstate`) ve Üst Bar Doğrudan Navigasyon — `[TAMAMLANDI]`
+## 5. `v9.0` — 60-30-10 Al & Kırık Beyaz Editoryal Tasarım Sistemi (`#F7F5F2` / `#2B1B17` / `#8B1E1E`) — `[TAMAMLANDI]`
+- [x] **`.agent-tools/` Referans Entegrasyonu (`.gitignore`):** `stylekit`, `obra/superpowers`, `addyosmani/agent-skills`, `mattpocock/skills` ve `linshenkx/prompt-optimizer` klonlanıp tasarım token, WCAG AA erişilebilirlik, anti-AI-slop ve doğrulama ilkeleri uygulandı.
+- [x] **Tekil Açık Tema `:root` Token Katmanı (`styles/main.css`, `index.html`, `manifest.json`, `flowchart.js`, `app.js`, yönlendirme `.html` dosyaları):** `--bg-primary: #F7F5F2`, `--bg-secondary: #2B1B17`, `--accent: #8B1E1E`, `--surface-card: #FFFFFF`, `--text-primary: #2B1B17`, `--text-muted: #5C4D49`, `--border-subtle: rgba(43, 27, 23, 0.12)`, `--accent-hover: #6E1616`; `Fraunces` + `Inter` + `JetBrains Mono` tipografi, `1px` kenarlıklar ve `:focus-visible` halkası.
+- [x] **Editoryal Hero (`index.html`, `styles/main.css`):** Sol hizalı başlık, tek cümlelik değer önerisi, tekil `#8B1E1E` CTA butonu ve sağda 2×2 modül özet kartı.
+- [x] **Canlı Tarayıcı & PWA Doğrulaması:** `sw.js` (`kamgouz-pwa-v9.0`), `dist/Kamgouz-Mobil-TekDosya.html`, `1440×900` masaüstü ve `390×844` mobil canlı doğrulama (`0` hata, `0` taşma).
+
+---
+
+## 5A. `v8.1` — Tekil Kırık Beyaz Tema, Tam Tarayıcı Geçmişi (`pushState` / `popstate`) ve Üst Bar Doğrudan Navigasyon — `[TAMAMLANDI]`
 - [x] **Tekil Kırık Beyaz Açık Tema (`index.html`, `styles/main.css`, `src/ui/app.js`, `manifest.json`, `src/viz/flowchart.js`, yönlendirme `.html` dosyaları):** `[data-theme="dark"]`, `#btnThemeTop`, `#btnTheme` ve tüm koyu mod kalıntıları kaldırıldı; `#F4F4F0` / `#FFFFFF` kalıcı tekil tema olarak sabitlendi.
 - [x] **Tam Tarayıcı Geri/İleri Geçmişi (`src/ui/app.js`, `charts-gallery.js`, `education.js`, `prompts-gallery.js`, `community-blog.js`):** Sayfa ve alt görünüm durumları (`?page=...&chart=...&cat=...&tab=...&mod=...&prompt=...&post=...&view=...`) `history.pushState` / `popstate` ile senkronize edildi.
 - [x] **Üst Bar & Mega-Menü Tıklama Kesinliği (`styles/main.css`, `src/ui/app.js`):** `.nav-mega-sheet::before` tıklama gölgesi kaldırıldı, `.topbar` `z-index: 90` yapıldı; herhangi bir alt görünümün derinindeyken üst bardan `Eğitim`, `Araçlar` veya `Topluluk` tıklandığında hedef sekme doğrudan açılır.

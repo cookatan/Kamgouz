@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="light">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kamgouz — İstatistik ve Veri Analizi Platformu</title>
   <meta name="description" content="Kamgouz: Hacettepe İstatistik ders kapsamına dayalı karar şeması, 174 D3 grafik galerisi, R & Python kod üretimi, eğitim ve akademik raporlama platformu." />
-  <meta name="theme-color" id="metaThemeColor" content="#F4F4F0" />
+  <meta name="theme-color" id="metaThemeColor" content="#F7F5F2" />
   <meta property="og:title" content="Kamgouz — İstatistik ve Veri Analizi Platformu" />
   <meta property="og:description" content="Otomatik varsayım denetimi, 31 istatistiksel test, 174 canlı D3 grafik, 50 görsel prompt ve R / Python kod motoru." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/media/showcase-workspace.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <script>
     (function () {
       try {
-        localStorage.setItem('kamgouz-theme', 'light');
+        localStorage.removeItem('kamgouz-theme');
         localStorage.removeItem('kamgouz_theme');
-        document.documentElement.setAttribute('data-theme', 'light');
-        var m = document.getElementById('metaThemeColor');
-        if (m) m.setAttribute('content', '#F4F4F0');
       } catch (e) {}
     })();
   </script>
@@ -30,7 +30,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles/main.css?v=8.1" />
+  <link rel="stylesheet" href="styles/main.css?v=9.0" />
 </head>
 <body>
   <!-- Yapışkan Üst Bar (En Üstte Sıfır) -->
@@ -205,37 +205,48 @@
        SAYFA 1: ANA SAYFA (Palantir.com Mimarisi — 7 Bölüm)
        ======================================================================== -->
   <section class="page-view active" id="page-home">
-    <!-- BÖLÜM 1: Tam Ekran Video / Canvas Hero -->
+    <!-- BÖLÜM 1: Editoryal Hero (60-30-10 Al & Kırık Beyaz) -->
     <section class="p-hero" id="home-hero">
-      <video id="heroBgVideo" class="hero-video" autoplay muted loop playsinline></video>
-      <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
-      <div class="hero-scrim" aria-hidden="true"></div>
-
       <div class="hero-inner">
-        <div class="hero-top-tag">KAMGOUZ · HACETTEPE İSTATİSTİK MÜHENDİSLİĞİ ALTYAPISI</div>
-        <h2 class="hero-title">
-          Veriden Karara,<br />
-          <span class="turq">Varsayımdan Kanıta.</span>
-        </h2>
-        <p class="hero-lead">
-          Ham veri setlerini otomatik ölçme düzeyi profilleme, varsayım denetimi, 31 istatistiksel test, 174 canlı D3 görselleştirme, 50 görsel prompt ve R / Python kod üretimiyle tek merkezde birleştiren akademik karar platformu.
-        </p>
-
-        <div class="hero-actions">
-          <button type="button" class="k-btn k-btn-primary" data-goto-page="report">Araçları Aç (Rapor &amp; Analiz)</button>
-          <button type="button" class="k-btn k-btn-ghost" data-goto-page="charts">174 D3 Grafiği Keşfet</button>
-          <button type="button" class="k-btn k-btn-ghost" data-goto-page="prompts">50 Görsel Prompt</button>
+        <div class="hero-copy">
+          <div class="hero-top-tag">KAMGOUZ · AKADEMİK İSTATİSTİK VE VERİ ANALİZİ</div>
+          <h2 class="hero-title">
+            Veriden Karara,<br />
+            <span class="accent-ink">Varsayımdan Kanıta.</span>
+          </h2>
+          <p class="hero-lead">
+            Otomatik varsayım denetimi, 31 istatistiksel test, 174 D3 görselleştirme ve R / Python kod üretimini tek çalışma alanında birleştiren akademik karar platformu.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="k-btn k-btn-primary hero-cta" data-goto-page="analysis">Analiz Stüdyosunu Aç →</button>
+          </div>
         </div>
 
-        <div class="hero-video-slot">
-          <label class="k-btn k-btn-ghost k-btn-sm" for="heroVideoInput">Özel Arka Plan Videosu Yükle (.mp4 / .webm)</label>
-          <input type="file" id="heroVideoInput" accept="video/*" hidden />
-        </div>
-      </div>
-
-      <div class="hero-controls">
-        <button type="button" class="circle-icon-btn" id="btnHeroPlayPause" aria-label="Arka plan animasyonunu duraklat veya oynat" title="Oynat / Duraklat">❚❚</button>
-        <a href="#home-showcase" class="circle-icon-btn" aria-label="Aşağı kaydır" title="Aşağı Kaydır">↓</a>
+        <aside class="hero-spec-panel" aria-label="Platform Yetenek Özeti">
+          <div class="hero-spec-head">ÇALIŞMA ALANI MODÜLLERİ</div>
+          <div class="hero-spec-grid">
+            <button type="button" class="hero-spec-item" data-goto-page="analysis">
+              <strong>31</strong>
+              <span>İstatistiksel Test</span>
+              <small>Otomatik varsayım denetimi</small>
+            </button>
+            <button type="button" class="hero-spec-item" data-goto-page="charts">
+              <strong>174</strong>
+              <span>D3.js Grafiği</span>
+              <small>Python &amp; R çıktı stilleri</small>
+            </button>
+            <button type="button" class="hero-spec-item" data-goto-page="education">
+              <strong>8</strong>
+              <span>Eğitim Modülü</span>
+              <small>20 canlı akademik vaka</small>
+            </button>
+            <button type="button" class="hero-spec-item" data-goto-page="report">
+              <strong>A4</strong>
+              <span>Birleşik Raporlama</span>
+              <small>PDF, Word, PPTX &amp; Quarto</small>
+            </button>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -446,7 +457,7 @@
       </div>
       <div class="p-container p-footer-bottom">
         <span>© Kamgouz · Çevrimdışı İstatistik Analiz Platformu</span>
-        <span>v6.0 · 60-30-10 Koyu &amp; Kırık Beyaz Editoryal Mimari</span>
+        <span>v9.0 · 60-30-10 Al &amp; Kırık Beyaz Editoryal Tasarım Sistemi</span>
       </div>
     </footer>
   </section>
@@ -1177,41 +1188,41 @@
     </div>
   </div>
 
-  <script src="src/vendor/d3.v7.min.js?v=8.1"></script>
-  <script src="src/vendor/topojson-client.min.js?v=8.1"></script>
-  <script src="src/vendor/d3-sankey.min.js?v=8.1"></script>
-  <script src="src/vendor/kamgouz-geo.js?v=8.1"></script>
-  <script src="src/core/distributions.js?v=8.1"></script>
-  <script src="src/core/descriptive.js?v=8.1"></script>
-  <script src="src/core/assumptions.js?v=8.1"></script>
-  <script src="src/core/tests.js?v=8.1"></script>
-  <script src="src/core/multivariate.js?v=8.1"></script>
-  <script src="src/io/parser.js?v=8.1"></script>
-  <script src="src/io/sample-datasets.js?v=8.1"></script>
-  <script src="src/io/storage-manager.js?v=8.1"></script>
-  <script src="src/viz/d3-dataset-adapter.js?v=8.1"></script>
-  <script src="src/engine/profiler.js?v=8.1"></script>
-  <script src="src/engine/data-prep.js?v=8.1"></script>
-  <script src="src/engine/decision-tree.js?v=8.1"></script>
-  <script src="src/engine/interpreter.js?v=8.1"></script>
-  <script src="src/engine/r-codegen.js?v=8.1"></script>
-  <script src="src/viz/flowchart.js?v=8.1"></script>
-  <script src="src/viz/output-palettes.js?v=8.1"></script>
-  <script src="src/viz/charts.js?v=8.1"></script>
-  <script src="src/viz/d3-gallery-data.js?v=8.1"></script>
-  <script src="src/viz/d3-gallery-renderers.js?v=8.1"></script>
-  <script src="src/viz/prismind-prompts-data.js?v=8.1"></script>
-  <script src="src/report/pptx-exporter.js?v=8.1"></script>
-  <script src="src/report/table-builder.js?v=8.1"></script>
-  <script src="src/report/report-builder.js?v=8.1"></script>
-  <script src="src/report/slides-builder.js?v=8.1"></script>
-  <script src="src/ui/custom-select.js?v=8.1"></script>
-  <script src="src/ui/education.js?v=8.1"></script>
-  <script src="src/ui/charts-gallery.js?v=8.1"></script>
-  <script src="src/ui/prompts-gallery.js?v=8.1"></script>
-  <script src="src/ui/command-palette.js?v=8.1"></script>
-  <script src="src/ui/account-panel.js?v=8.1"></script>
-  <script src="src/ui/community-blog.js?v=8.1"></script>
-  <script src="src/ui/app.js?v=8.1"></script>
+  <script src="src/vendor/d3.v7.min.js?v=9.0"></script>
+  <script src="src/vendor/topojson-client.min.js?v=9.0"></script>
+  <script src="src/vendor/d3-sankey.min.js?v=9.0"></script>
+  <script src="src/vendor/kamgouz-geo.js?v=9.0"></script>
+  <script src="src/core/distributions.js?v=9.0"></script>
+  <script src="src/core/descriptive.js?v=9.0"></script>
+  <script src="src/core/assumptions.js?v=9.0"></script>
+  <script src="src/core/tests.js?v=9.0"></script>
+  <script src="src/core/multivariate.js?v=9.0"></script>
+  <script src="src/io/parser.js?v=9.0"></script>
+  <script src="src/io/sample-datasets.js?v=9.0"></script>
+  <script src="src/io/storage-manager.js?v=9.0"></script>
+  <script src="src/viz/d3-dataset-adapter.js?v=9.0"></script>
+  <script src="src/engine/profiler.js?v=9.0"></script>
+  <script src="src/engine/data-prep.js?v=9.0"></script>
+  <script src="src/engine/decision-tree.js?v=9.0"></script>
+  <script src="src/engine/interpreter.js?v=9.0"></script>
+  <script src="src/engine/r-codegen.js?v=9.0"></script>
+  <script src="src/viz/flowchart.js?v=9.0"></script>
+  <script src="src/viz/output-palettes.js?v=9.0"></script>
+  <script src="src/viz/charts.js?v=9.0"></script>
+  <script src="src/viz/d3-gallery-data.js?v=9.0"></script>
+  <script src="src/viz/d3-gallery-renderers.js?v=9.0"></script>
+  <script src="src/viz/prismind-prompts-data.js?v=9.0"></script>
+  <script src="src/report/pptx-exporter.js?v=9.0"></script>
+  <script src="src/report/table-builder.js?v=9.0"></script>
+  <script src="src/report/report-builder.js?v=9.0"></script>
+  <script src="src/report/slides-builder.js?v=9.0"></script>
+  <script src="src/ui/custom-select.js?v=9.0"></script>
+  <script src="src/ui/education.js?v=9.0"></script>
+  <script src="src/ui/charts-gallery.js?v=9.0"></script>
+  <script src="src/ui/prompts-gallery.js?v=9.0"></script>
+  <script src="src/ui/command-palette.js?v=9.0"></script>
+  <script src="src/ui/account-panel.js?v=9.0"></script>
+  <script src="src/ui/community-blog.js?v=9.0"></script>
+  <script src="src/ui/app.js?v=9.0"></script>
 </body>
 </html>

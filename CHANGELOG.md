@@ -10,6 +10,7 @@
 
 | Sürüm | Tarih / Referans | Öne Çıkan Dönüm Noktası | Kapsam / Modül Sayısı |
 | :--- | :--- | :--- | :--- |
+| **`v9.0`** | 2026-12-30 · `main` | 60-30-10 Al & Kırık Beyaz yalnızca açık tema (`#F7F5F2` / `#2B1B17` / `#8B1E1E`), `Fraunces`/`Inter` tipografi, editoryal Hero ve WCAG AA `:focus-visible` cilası | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v9.0` |
 | **`v8.1`** | 2026-12-29 · `main` | Tekil kırık beyaz tema (`#F4F4F0` / `#FFFFFF`), tam tarayıcı Geri/İleri geçmişi (`pushState`/`popstate` + alt görünümler) ve üst bar doğrudan navigasyon düzeltmesi | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v8.1` |
 | **`v8.0`** | 2026-12-29 · `main` | Gerçek `d3.v7.min.js` + TopoJSON haritalar (177 ülke, ABD 50 eyalet, Türkiye 81 il), 360° döndürülebilir 3B küre ve beyaz kağıt üzerinde `Python · Matplotlib` / `R · ggplot2` çıktı stilleri | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v8.0` |
 | **`v7.3`** | 2026-12-29 · `main` | 16 yeni Observable `@d3/gallery` veri seti (**37 hazır set**), 174 grafiğe otomatik en uygun veri eşlemesi, Türkiye 81 il/Dünya/ABD/Uçuş/Deprem haritaları ve mobil detay düzeltmesi | **32 JS modülü** · `kamgouz-pwa-v7.3` |
@@ -22,6 +23,17 @@
 | **`v3.0`** | Mimari dönüm noktası (`v4.0` öncesi) | 8 Hacettepe İstatistik eğitim modülü (20 canlı vaka), çok sayfalı arayüz ve özel açılır menüler | 17+ JS modülü |
 | **`v2.0`** | Mimari dönüm noktası (`v3.0` öncesi) | Çoklu-test akademik rapor üretici (PDF/HTML/Word/Quarto) ve 16:9 saf JS PowerPoint (`.pptx`) dışa aktarıcı | 14+ JS modülü |
 | **`v1.0`** | Mimari dönüm noktası (çekirdek) | Sunucusuz istatistiksel analiz, varsayım denetimi, 31 test, 11 karar şeması, Türkçe yorumlayıcı ve R/Python kod üretici | 11 çekirdek JS modülü |
+
+---
+
+## `v9.0` — 60-30-10 Al & Kırık Beyaz Editoryal Tasarım Sistemi (`#F7F5F2` / `#2B1B17` / `#8B1E1E`)
+**Tarih:** 2026-12-30 · **Özet:** `.agent-tools/` referans repolarındaki token, anti-AI-slop ve erişilebilirlik standartları uygulanarak site tekil 60-30-10 Al & Kırık Beyaz açık temaya, `Fraunces` + `Inter` tipografiye ve sade editoryal Hero mimarisine geçirildi.
+
+### Eklenenler & Güncellenenler
+- **`:root` Tasarım Tokenları (`styles/main.css`):** `%60` `#F7F5F2` / `#FFFFFF`, `%30` `#2B1B17` / `#5C4D49`, `%10` `#8B1E1E` / `#6E1616` ve `1px solid var(--border-subtle)` ince kenarlıklar; kalın gölgeler ve eski teal/amber sabitleri kaldırıldı.
+- **Tipografi & Erişilebilirlik (`index.html`, `styles/main.css`):** Başlıklarda `Fraunces`, gövdede `Inter`, kodlarda `JetBrains Mono`; tüm etkileşimli öğelerde `2px solid var(--accent)` `:focus-visible` klavye odak halkası.
+- **Editoryal Hero (`index.html`, `styles/main.css`):** Video/canvas arka plan gürültüsü kaldırıldı; sol hizalı başlık, tek cümlelik değer önerisi, tek `#8B1E1E` CTA butonu ve sağda 2×2 modül özet kartı eklendi.
+- **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v9.0`), `index.html` & `prompts-gallery.js` (`?v=9.0`) ve `dist/Kamgouz-Mobil-TekDosya.html` güncellendi.
 
 ---
 

@@ -1765,7 +1765,7 @@
       const tick = () => {
         if (!animPaused && state.page === 'home') {
           const w = canvas.width, h = canvas.height;
-          ctx.fillStyle = '#F4F4F0';
+          ctx.fillStyle = '#F7F5F2';
           ctx.fillRect(0, 0, w, h);
           nodes.forEach(n => {
             n.x += n.vx; n.y += n.vy;
@@ -1778,7 +1778,7 @@
               const dy = (nodes[i].y - nodes[j].y) * h;
               const d = Math.hypot(dx, dy);
               if (d < 190) {
-                ctx.strokeStyle = `rgba(58, 115, 116, ${(1 - d / 190) * 0.24})`;
+                ctx.strokeStyle = `rgba(43, 27, 23, ${(1 - d / 190) * 0.16})`;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(nodes[i].x * w, nodes[i].y * h);
@@ -1786,7 +1786,7 @@
                 ctx.stroke();
               }
             }
-            ctx.fillStyle = (i % 4 === 0) ? '#A37632' : '#3A7374';
+            ctx.fillStyle = (i % 4 === 0) ? '#8B1E1E' : '#2B1B17';
             ctx.fillRect(nodes[i].x * w - 1.5, nodes[i].y * h - 1.5, 3, 3);
           }
         }

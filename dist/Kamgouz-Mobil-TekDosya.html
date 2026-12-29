@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="light">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kamgouz — İstatistik ve Veri Analizi Platformu</title>
   <meta name="description" content="Kamgouz: Hacettepe İstatistik ders kapsamına dayalı karar şeması, 174 D3 grafik galerisi, R & Python kod üretimi, eğitim ve akademik raporlama platformu." />
-  <meta name="theme-color" id="metaThemeColor" content="#F4F4F0" />
+  <meta name="theme-color" id="metaThemeColor" content="#F7F5F2" />
   <meta property="og:title" content="Kamgouz — İstatistik ve Veri Analizi Platformu" />
   <meta property="og:description" content="Otomatik varsayım denetimi, 31 istatistiksel test, 174 canlı D3 grafik, 50 görsel prompt ve R / Python kod motoru." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/media/showcase-workspace.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <script>
     (function () {
       try {
-        localStorage.setItem('kamgouz-theme', 'light');
+        localStorage.removeItem('kamgouz-theme');
         localStorage.removeItem('kamgouz_theme');
-        document.documentElement.setAttribute('data-theme', 'light');
-        var m = document.getElementById('metaThemeColor');
-        if (m) m.setAttribute('content', '#F4F4F0');
       } catch (e) {}
     })();
   </script>
@@ -31,71 +31,85 @@
   <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
   <style>
 /* ============================================================================
- * Kamgouz — Tekil Kırık Beyaz Tema (#F4F4F0 / #FFFFFF · #3A7374 · #A37632)
+ * Kamgouz — 60-30-10 Al & Kırık Beyaz Editoryal Tasarım Sistemi (v9.0)
  * ----------------------------------------------------------------------------
- * - Tekil Tema (:root / [data-theme="light"]): Kırık Beyaz (#F4F4F0 / #FFFFFF)
+ * - Yalnızca Açık Tema:
+ *   %60 --bg-primary (#F7F5F2) / --surface-card (#FFFFFF)
+ *   %30 --bg-secondary (#2B1B17) / --text-muted (#5C4D49)
+ *   %10 --accent (#8B1E1E) / --accent-hover (#6E1616)
  * ============================================================================ */
 
-:root,
-[data-theme="light"] {
+:root {
   color-scheme: light;
-  /* Açık Tema (Kırık Beyaz) */
-  --bg-main: #F4F4F0;
-  --bg-surface: #FFFFFF;
-  --border-subtle: #DCDCD4;
-  --text-primary: #0A0C0E;
-  --text-secondary: #525A65;
-  --text-muted: #767E8A;
-  --accent-teal: #3A7374;
-  --accent-teal-hover: #2E5D5E;
-  --accent-teal-soft: rgba(58, 115, 116, 0.14);
-  --accent-amber: #A37632;
-  --accent-amber-hover: #8B6328;
-  --accent-amber-soft: rgba(163, 118, 50, 0.14);
+  /* 60-30-10 Ana Palet: Al & Kırık Beyaz */
+  --bg-primary: #F7F5F2;      /* %60 - Sıcak Kırık Beyaz (Ana arka plan / yüzey) */
+  --bg-secondary: #2B1B17;    /* %30 - Yağız Kahve-Siyah (Kart vurguları, menü, ana metin) */
+  --accent: #8B1E1E;          /* %10 - Koyu Al / Vişne (Ana butonlar, CTA, aktif durumlar) */
 
-  --bg: var(--bg-main);
-  --bg-elev: #ECECE6;
-  --surface: var(--bg-surface);
-  --surface-2: #E6E6DE;
-  --surface-hover: #DFDFD5;
+  /* Türetilmiş Yardımcı Tonlar (Kontrast ve Hiyerarşi için) */
+  --surface-card: #FFFFFF;    /* Kart içi ayrışma için temiz yüzey */
+  --text-primary: #2B1B17;    /* Ana metin */
+  --text-muted: #5C4D49;      /* İkincil açıklama metinleri */
+  --border-subtle: rgba(43, 27, 23, 0.12); /* 1px ince kenarlık */
+  --accent-hover: #6E1616;    /* Buton üzerine gelme (hover) tonu */
+
+  /* Anlamsal Arayüz Tokenları (Tümü kök paletten türetilir) */
+  --bg-main: var(--bg-primary);
+  --bg-surface: var(--surface-card);
+  --text-secondary: var(--text-muted);
+  --accent-soft: rgba(139, 30, 30, 0.08);
+  --secondary-soft: rgba(43, 27, 23, 0.06);
+
+  --accent-teal: var(--accent);
+  --accent-teal-hover: var(--accent-hover);
+  --accent-teal-soft: var(--accent-soft);
+  --accent-amber: var(--bg-secondary);
+  --accent-amber-hover: #1A100E;
+  --accent-amber-soft: var(--secondary-soft);
+
+  --bg: var(--bg-primary);
+  --bg-elev: #EFECE6;
+  --surface: var(--surface-card);
+  --surface-2: #EAE5DD;
+  --surface-hover: #E3DDD3;
   --border: var(--border-subtle);
-  --border-strong: #C6C6BC;
+  --border-strong: rgba(43, 27, 23, 0.22);
 
   --text-main: var(--text-primary);
   --text-soft: var(--text-muted);
 
-  --turq: var(--accent-teal);
-  --turq-dim: var(--accent-teal-hover);
+  --turq: var(--accent);
+  --turq-dim: var(--accent-hover);
   --turq-ink: #FFFFFF;
-  --turq-hover: var(--accent-teal-hover);
+  --turq-hover: var(--accent-hover);
 
-  --primary: var(--accent-teal);
-  --primary-ink: var(--accent-teal);
-  --danger: #DC2626;
-  --ok: #3A7374;
-  --warn: var(--accent-amber);
+  --primary: var(--accent);
+  --primary-ink: var(--accent);
+  --danger: #B91C1C;
+  --ok: #2E6B4E;
+  --warn: #8B4513;
 
-  --hero-scrim: rgba(244, 244, 240, 0.56);
-  --code-bg: #EAEAE2;
-  --code-ink: #0A0C0E;
+  --hero-scrim: rgba(247, 245, 242, 0.72);
+  --code-bg: #EFECE6;
+  --code-ink: var(--text-primary);
 
-  /* D3 & Karar Şeması Grafik Paleti (Kırık Beyaz) */
-  --d3-bg: var(--bg-surface);
+  /* D3 & Karar Şeması Grafik Paleti */
+  --d3-bg: var(--surface-card);
   --d3-border: var(--border-subtle);
-  --d3-grid: #EAEAE2;
-  --d3-axis: #9AA1AC;
+  --d3-grid: rgba(43, 27, 23, 0.08);
+  --d3-axis: rgba(43, 27, 23, 0.38);
   --d3-ink: var(--text-primary);
-  --d3-muted: var(--text-secondary);
-  --d3-c1: var(--accent-teal);
-  --d3-c2: var(--accent-amber);
-  --d3-c3: #525A65;
-  --d3-c4: #2E5D5E;
-  --d3-c5: #8B6328;
-  --d3-c6: #B45309;
-  --d3-c7: #4A8B8C;
+  --d3-muted: var(--text-muted);
+  --d3-c1: var(--accent);
+  --d3-c2: var(--bg-secondary);
+  --d3-c3: var(--text-muted);
+  --d3-c4: var(--accent-hover);
+  --d3-c5: #7A5C54;
+  --d3-c6: #A04040;
+  --d3-c7: #4B3832;
 
-  --chart-bg: #ffffff;
-  --chart-ink: #0f172a;
+  --chart-bg: var(--surface-card);
+  --chart-ink: var(--text-primary);
 
   /* MacBook G2 Sürekli Köşe Yarıçapları */
   --r-xs: 7px;
@@ -106,7 +120,10 @@
 
   /* Hareket & Yazı Tipi Belirteçleri */
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-  --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --mono: var(--font-mono);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -119,18 +136,30 @@ html {
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
-  color: var(--text-main);
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-a { color: var(--turq); text-decoration: none; }
-a:hover { text-decoration: underline; }
-code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+code, pre { font-family: var(--font-mono); }
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[role="menuitem"]:focus-visible,
+[role="tab"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* Yapışkan Üst Bar (En Üstte Sıfır) */
 .topbar {
@@ -230,7 +259,7 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   flex-direction: column;
   gap: 4px;
   z-index: 80;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 10px 28px rgba(43, 27, 23, 0.08);
 }
 .nav-dropdown.open .nav-drop-menu { display: flex; }
 .nav-drop-item {
@@ -265,7 +294,7 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   background: var(--bg);
   border-bottom: 1px solid var(--border-strong);
   padding: 28px 48px 32px;
-  box-shadow: 0 20px 48px rgba(10, 12, 14, 0.12);
+  box-shadow: 0 12px 32px rgba(43, 27, 23, 0.08);
   display: none;
   animation: megaReveal .16s var(--ease-smooth);
 }
@@ -453,14 +482,15 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   margin-bottom: 10px;
 }
 .p-h2, .k-h2 {
-  margin: 0 0 10px 0;
+  margin: 0 0 12px 0;
+  font-family: var(--font-display);
   font-size: clamp(26px, 3.2vw, 42px);
   font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.12;
-  color: var(--text-main);
+  letter-spacing: -0.02em;
+  line-height: 1.14;
+  color: var(--text-primary);
 }
-.k-h3 { margin: 0; font-size: 18px; font-weight: 600; color: var(--text-main); }
+.k-h3 { margin: 0; font-family: var(--font-display); font-size: 19px; font-weight: 600; color: var(--text-primary); }
 .k-muted { color: var(--text-muted); font-size: 14px; margin: 0; }
 
 /* Düğmeler & Haplar (G2 Squircle) */
@@ -528,97 +558,110 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
  * ============================================================================ */
 .p-hero {
   position: relative;
-  min-height: calc(100vh - 62px);
-  display: flex;
-  align-items: center;
-  border-bottom: 1px solid var(--border);
-  overflow: hidden;
-  background: var(--bg);
-}
-.hero-video, .hero-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.hero-video { display: none; z-index: 1; }
-.hero-video.ready { display: block; }
-.hero-canvas { z-index: 1; }
-.hero-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--hero-scrim);
-  z-index: 2;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+  padding: 72px 0 84px;
 }
 .hero-inner {
-  position: relative;
-  z-index: 3;
   max-width: 1360px;
   margin: 0 auto;
-  padding: 64px 28px;
+  padding: 0 28px;
   width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+  gap: 48px;
+  align-items: center;
 }
+.hero-copy { min-width: 0; }
 .hero-top-tag {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  color: var(--turq);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
   margin-bottom: 18px;
 }
 .hero-title {
-  margin: 0 0 22px 0;
-  font-size: clamp(42px, 6.4vw, 88px);
+  margin: 0 0 20px 0;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5.2vw, 72px);
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
-  color: var(--text-main);
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  color: var(--text-primary);
 }
-.hero-title .turq { color: var(--turq); }
+.hero-title .turq,
+.hero-title .accent-ink { color: var(--accent); }
 .hero-lead {
-  max-width: 680px;
-  font-size: 16px;
+  max-width: 580px;
+  font-size: 16.5px;
+  line-height: 1.65;
   color: var(--text-muted);
-  margin: 0 0 28px 0;
+  margin: 0 0 30px 0;
 }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
-.hero-video-slot {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  border: 1px dashed var(--turq-dim);
-  border-radius: var(--r-xl);
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-cta { padding: 13px 24px; font-size: 13.5px; }
+.hero-spec-panel {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
   corner-shape: squircle;
-  background: var(--surface);
-}
-.ph-badge { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--turq); }
-.hero-controls {
-  position: absolute;
-  right: 28px;
-  bottom: 28px;
-  z-index: 4;
+  padding: 24px;
   display: flex;
-  gap: 10px;
+  flex-direction: column;
+  gap: 16px;
 }
-.circle-icon-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text-main);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.hero-spec-head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.hero-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.hero-spec-item {
+  appearance: none;
+  text-align: left;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  corner-shape: squircle;
+  padding: 16px;
   cursor: pointer;
-  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color .18s var(--ease-smooth), background-color .18s var(--ease-smooth);
 }
-.circle-icon-btn:hover { border-color: var(--turq); color: var(--turq); text-decoration: none; }
-
+.hero-spec-item:hover {
+  border-color: var(--accent);
+  background: var(--surface-card);
+}
+.hero-spec-item strong {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--bg-secondary);
+}
+.hero-spec-item span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.hero-spec-item small {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
 .p-section {
-  padding: 80px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 88px 0;
+  border-bottom: 1px solid var(--border-subtle);
   transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .p-section-head {
@@ -662,11 +705,12 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
 /* Scroll-Reveal Manifesto (Yumuşak Kaydırma Geçişi) */
 .manifesto-stack { display: flex; flex-direction: column; gap: 16px; }
 .reveal-line {
-  font-size: clamp(28px, 4.2vw, 56px);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4.2vw, 54px);
   font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.12;
-  color: var(--text-soft);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text-muted);
   opacity: 0.45;
   transform: translateY(18px);
   transition: color 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
@@ -698,22 +742,22 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
 .chamfer-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 18px;
+  gap: 22px;
 }
 .chamfer-card {
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--r-lg);
   corner-shape: squircle;
-  padding: 26px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.chamfer-card:hover { border-color: var(--turq); background: var(--surface-2); transform: translateY(-3px); }
-.ch-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--turq); }
-.chamfer-card h4 { margin: 0; font-size: 19px; color: var(--text-main); }
+.chamfer-card:hover { border-color: var(--accent); background: var(--surface-card); transform: translateY(-2px); }
+.ch-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--accent); }
+.chamfer-card h4 { margin: 0; font-family: var(--font-display); font-size: 20px; color: var(--text-primary); }
 .chamfer-card p { margin: 0; font-size: 13.5px; color: var(--text-muted); flex: 1; }
 .ch-actions { display: flex; gap: 8px; margin-top: 6px; }
 
@@ -886,9 +930,9 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   font-size: 11.5px;
 }
 .d3-globe-controls .k-btn.is-active {
-  background: #1F77B4;
+  background: var(--accent);
   color: #FFFFFF;
-  border-color: #1F77B4;
+  border-color: var(--accent);
 }
 .d3-dataset-bar {
   display: flex;
@@ -967,9 +1011,9 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   font-weight: 700;
   padding: 4px 8px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--accent-teal);
-  border: 1px solid rgba(58, 115, 116, 0.38);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--accent);
+  border: 1px solid var(--border-subtle);
   backdrop-filter: blur(6px);
 }
 .pm-thumb-fmt {
@@ -1049,7 +1093,7 @@ code, pre { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, mo
   padding: 6px 10px;
   font-size: 11.5px;
   color: var(--text-main);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 8px 22px rgba(43, 27, 23, 0.10);
 }
 .d3-tooltip strong { display: block; color: var(--turq); }
 .d3-tooltip span { font-family: monospace; color: var(--text-muted); }
@@ -1381,7 +1425,7 @@ tr.sig-row { background: var(--surface-2); }
   corner-shape: squircle;
   display: none;
   flex-direction: column;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 12px 32px rgba(43, 27, 23, 0.10);
   overflow: hidden;
 }
 .cs-menu.open { display: flex; }
@@ -1671,7 +1715,8 @@ tr.sig-row { background: var(--surface-2); }
 .reason-list { margin: 8px 0 0 18px; color: var(--text-muted); font-size: 13px; }
 
 @media (max-width: 960px) {
-  .app-shell, .workspace, .edu-shell, .builder-grid, .overlay-grid, .p-footer-grid, .d3-info-grid { grid-template-columns: minmax(0, 1fr); }
+  .app-shell, .workspace, .edu-shell, .builder-grid, .overlay-grid, .p-footer-grid, .d3-info-grid, .hero-inner { grid-template-columns: minmax(0, 1fr); }
+  .hero-inner { gap: 28px; }
   .p-index-row { grid-template-columns: 64px 1fr; }
   .idx-cta { display: none; }
   .meta-bar, .row-2 { grid-template-columns: 1fr; }
@@ -1698,7 +1743,7 @@ tr.sig-row { background: var(--surface-2); }
 
 .cs-menu.cs-mobile-sheet {
   border-radius: var(--r-xl);
-  box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 -8px 24px rgba(43, 27, 23, 0.10);
 }
 .cs-menu.cs-mobile-sheet .cs-option { min-height: 42px; font-size: 14px; }
 
@@ -1794,12 +1839,13 @@ tr.sig-row { background: var(--surface-2); }
     height: 56px;
     padding: 0 14px;
   }
-  .p-hero { min-height: calc(100svh - 118px); }
-  .hero-inner { padding: 36px 16px 76px; }
-  .hero-title { font-size: clamp(30px, 9vw, 44px); }
+  .p-hero { padding: 40px 0 48px; }
+  .hero-inner { padding: 0 14px; gap: 22px; }
+  .hero-title { font-size: clamp(32px, 9vw, 44px); }
   .hero-actions .k-btn { width: 100%; }
-  .hero-video-slot { width: 100%; flex-direction: column; align-items: stretch; text-align: center; }
-  .p-section { padding: 48px 0; }
+  .hero-spec-panel { padding: 16px; }
+  .hero-spec-grid { grid-template-columns: 1fr; }
+  .p-section { padding: 52px 0; }
   .content-drawer.palantir-overlay { padding: 18px 16px calc(84px + env(safe-area-inset-bottom)); }
   .overlay-nav-item { font-size: 18px; padding: 11px 4px; }
 
@@ -2009,7 +2055,7 @@ tr.sig-row { background: var(--surface-2); }
   border-radius: 6px;
   background: var(--accent-teal-soft);
   color: var(--accent-teal);
-  border: 1px solid rgba(74, 139, 140, 0.38);
+  border: 1px solid var(--border-subtle);
 }
 .pm-tag { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
 .pm-desc { font-size: 12.5px; color: var(--text-secondary); margin: 0; line-height: 1.5; }
@@ -2144,7 +2190,7 @@ tr.sig-row { background: var(--surface-2); }
   border: 1px solid var(--border-strong);
   border-radius: var(--r-xl);
   corner-shape: squircle;
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 12px 32px rgba(43, 27, 23, 0.12);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -2261,7 +2307,7 @@ tr.sig-row { background: var(--surface-2); }
 .cmd-badge-education { border-color: var(--accent-teal); color: var(--accent-teal); background: var(--accent-teal-soft); }
 .cmd-badge-test { border-color: var(--accent-amber); color: var(--accent-amber); background: var(--accent-amber-soft); }
 .cmd-badge-chart { border-color: var(--border-strong); color: var(--text-primary); }
-.cmd-badge-prompt { border-color: rgba(74, 139, 140, 0.5); color: var(--accent-teal); }
+.cmd-badge-prompt { border-color: var(--accent); color: var(--accent); }
 .cmd-item-copy { min-width: 0; flex: 1; }
 .cmd-item-copy strong {
   display: block;
@@ -2352,7 +2398,7 @@ tr.sig-row { background: var(--surface-2); }
   z-index: 150;
   background: var(--bg-surface);
   border-left: 1px solid var(--border-strong);
-  box-shadow: -20px 0 56px rgba(0, 0, 0, 0.4);
+  box-shadow: -8px 0 28px rgba(43, 27, 23, 0.10);
   display: flex;
   flex-direction: column;
   transform: translateX(102%);
@@ -2575,7 +2621,7 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
   background: var(--accent-amber-soft);
   color: var(--accent-amber);
 }
-.fav-filter-pill { border-color: rgba(184, 138, 68, 0.45); }
+.fav-filter-pill { border-color: var(--border-strong); }
 .fav-filter-pill.active { background: var(--accent-amber); border-color: var(--accent-amber); color: #FFFFFF; }
 
 .acc-profile-card {
@@ -2685,7 +2731,7 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
   transition: border-color 120ms var(--ease-smooth), background-color 120ms var(--ease-smooth);
 }
 .edu-cross-chip:hover { border-color: var(--accent-teal); background: var(--accent-teal-soft); color: var(--accent-teal); }
-.edu-cross-chip.tool { border-color: rgba(184, 138, 68, 0.5); }
+.edu-cross-chip.tool { border-color: var(--border-strong); }
 .edu-cross-chip.tool:hover { border-color: var(--accent-amber); background: var(--accent-amber-soft); color: var(--accent-amber); }
 @media (max-width: 680px) {
   .edu-cross-grid { grid-template-columns: minmax(0, 1fr); }
@@ -3285,37 +3331,48 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
        SAYFA 1: ANA SAYFA (Palantir.com Mimarisi — 7 Bölüm)
        ======================================================================== -->
   <section class="page-view active" id="page-home">
-    <!-- BÖLÜM 1: Tam Ekran Video / Canvas Hero -->
+    <!-- BÖLÜM 1: Editoryal Hero (60-30-10 Al & Kırık Beyaz) -->
     <section class="p-hero" id="home-hero">
-      <video id="heroBgVideo" class="hero-video" autoplay muted loop playsinline></video>
-      <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
-      <div class="hero-scrim" aria-hidden="true"></div>
-
       <div class="hero-inner">
-        <div class="hero-top-tag">KAMGOUZ · HACETTEPE İSTATİSTİK MÜHENDİSLİĞİ ALTYAPISI</div>
-        <h2 class="hero-title">
-          Veriden Karara,<br />
-          <span class="turq">Varsayımdan Kanıta.</span>
-        </h2>
-        <p class="hero-lead">
-          Ham veri setlerini otomatik ölçme düzeyi profilleme, varsayım denetimi, 31 istatistiksel test, 174 canlı D3 görselleştirme, 50 görsel prompt ve R / Python kod üretimiyle tek merkezde birleştiren akademik karar platformu.
-        </p>
-
-        <div class="hero-actions">
-          <button type="button" class="k-btn k-btn-primary" data-goto-page="report">Araçları Aç (Rapor &amp; Analiz)</button>
-          <button type="button" class="k-btn k-btn-ghost" data-goto-page="charts">174 D3 Grafiği Keşfet</button>
-          <button type="button" class="k-btn k-btn-ghost" data-goto-page="prompts">50 Görsel Prompt</button>
+        <div class="hero-copy">
+          <div class="hero-top-tag">KAMGOUZ · AKADEMİK İSTATİSTİK VE VERİ ANALİZİ</div>
+          <h2 class="hero-title">
+            Veriden Karara,<br />
+            <span class="accent-ink">Varsayımdan Kanıta.</span>
+          </h2>
+          <p class="hero-lead">
+            Otomatik varsayım denetimi, 31 istatistiksel test, 174 D3 görselleştirme ve R / Python kod üretimini tek çalışma alanında birleştiren akademik karar platformu.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="k-btn k-btn-primary hero-cta" data-goto-page="analysis">Analiz Stüdyosunu Aç →</button>
+          </div>
         </div>
 
-        <div class="hero-video-slot">
-          <label class="k-btn k-btn-ghost k-btn-sm" for="heroVideoInput">Özel Arka Plan Videosu Yükle (.mp4 / .webm)</label>
-          <input type="file" id="heroVideoInput" accept="video/*" hidden />
-        </div>
-      </div>
-
-      <div class="hero-controls">
-        <button type="button" class="circle-icon-btn" id="btnHeroPlayPause" aria-label="Arka plan animasyonunu duraklat veya oynat" title="Oynat / Duraklat">❚❚</button>
-        <a href="#home-showcase" class="circle-icon-btn" aria-label="Aşağı kaydır" title="Aşağı Kaydır">↓</a>
+        <aside class="hero-spec-panel" aria-label="Platform Yetenek Özeti">
+          <div class="hero-spec-head">ÇALIŞMA ALANI MODÜLLERİ</div>
+          <div class="hero-spec-grid">
+            <button type="button" class="hero-spec-item" data-goto-page="analysis">
+              <strong>31</strong>
+              <span>İstatistiksel Test</span>
+              <small>Otomatik varsayım denetimi</small>
+            </button>
+            <button type="button" class="hero-spec-item" data-goto-page="charts">
+              <strong>174</strong>
+              <span>D3.js Grafiği</span>
+              <small>Python &amp; R çıktı stilleri</small>
+            </button>
+            <button type="button" class="hero-spec-item" data-goto-page="education">
+              <strong>8</strong>
+              <span>Eğitim Modülü</span>
+              <small>20 canlı akademik vaka</small>
+            </button>
+            <button type="button" class="hero-spec-item" data-goto-page="report">
+              <strong>A4</strong>
+              <span>Birleşik Raporlama</span>
+              <small>PDF, Word, PPTX &amp; Quarto</small>
+            </button>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -3526,7 +3583,7 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
       </div>
       <div class="p-container p-footer-bottom">
         <span>© Kamgouz · Çevrimdışı İstatistik Analiz Platformu</span>
-        <span>v6.0 · 60-30-10 Koyu &amp; Kırık Beyaz Editoryal Mimari</span>
+        <span>v9.0 · 60-30-10 Al &amp; Kırık Beyaz Editoryal Tasarım Sistemi</span>
       </div>
     </footer>
   </section>
@@ -14211,8 +14268,8 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
       if (e.label) {
         const lx = (x1 + x2) / 2;
         const ly = midY - 4;
-        edgesSvg += `<rect x="${lx - Math.max(24, e.label.length * 3.4)}" y="${ly - 10}" width="${Math.max(48, e.label.length * 6.8)}" height="18" rx="9" fill="${isActive ? 'var(--surface-2, #E6E6DE)' : 'var(--bg-elev, #ECECE6)'}" stroke="${isActive ? 'var(--d3-c1, #3A7374)' : 'var(--d3-axis, #9AA1AC)'}" stroke-width="1"/>`;
-        edgesSvg += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="10.5" font-weight="${isActive ? '700' : '500'}" fill="${isActive ? 'var(--d3-c1, #3A7374)' : 'var(--d3-muted, #525A65)'}">${esc(e.label)}</text>`;
+        edgesSvg += `<rect x="${lx - Math.max(24, e.label.length * 3.4)}" y="${ly - 10}" width="${Math.max(48, e.label.length * 6.8)}" height="18" rx="9" fill="${isActive ? 'var(--surface-2, #EAE5DD)' : 'var(--bg-elev, #EFECE6)'}" stroke="${isActive ? 'var(--d3-c1, #8B1E1E)' : 'var(--d3-axis, #5C4D49)'}" stroke-width="1"/>`;
+        edgesSvg += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="10.5" font-weight="${isActive ? '700' : '500'}" fill="${isActive ? 'var(--d3-c1, #8B1E1E)' : 'var(--d3-muted, #5C4D49)'}">${esc(e.label)}</text>`;
       }
     }
 
@@ -14225,7 +14282,7 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
       const clickAttr = (n.kind === 'test') ? `data-test-id="${n.id}" style="cursor:pointer"` : '';
       const subSvg = n.sub ? `<text x="${n.x}" y="${n.y + 12}" text-anchor="middle" font-size="10.5" class="fc-sub">${esc(n.sub)}</text>` : '';
       const titleY = n.sub ? n.y - 5 : n.y + 4;
-      const badge = isWinner ? `<circle cx="${n.x + n.w / 2 - 8}" cy="${n.y - n.h / 2 + 8}" r="10" fill="var(--d3-c1, #3A7374)" stroke="var(--bg, #F4F4F0)" stroke-width="1.6"/><polyline points="${n.x + n.w / 2 - 12.2},${n.y - n.h / 2 + 8} ${n.x + n.w / 2 - 9.2},${n.y - n.h / 2 + 11.2} ${n.x + n.w / 2 - 3.6},${n.y - n.h / 2 + 5}" fill="none" stroke="var(--turq-ink, #FFFFFF)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+      const badge = isWinner ? `<circle cx="${n.x + n.w / 2 - 8}" cy="${n.y - n.h / 2 + 8}" r="10" fill="var(--d3-c1, #8B1E1E)" stroke="var(--bg, #F7F5F2)" stroke-width="1.6"/><polyline points="${n.x + n.w / 2 - 12.2},${n.y - n.h / 2 + 8} ${n.x + n.w / 2 - 9.2},${n.y - n.h / 2 + 11.2} ${n.x + n.w / 2 - 3.6},${n.y - n.h / 2 + 5}" fill="none" stroke="var(--turq-ink, #FFFFFF)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : '';
       nodesSvg += `
         <g class="${cls}" ${clickAttr}>
           <rect x="${n.x - n.w / 2}" y="${n.y - n.h / 2}" width="${n.w}" height="${n.h}" rx="${rx}" />
@@ -14239,10 +14296,10 @@ table.apa-table tr.apa-sig td:last-child { font-weight: 700; color: var(--accent
       <svg class="flowchart-svg" viewBox="0 0 ${tree.w + 40} ${tree.h + 20}" width="100%" role="img" aria-label="İstatistiksel karar şeması">
         <defs>
           <marker id="${markerId}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-axis, #9AA1AC)"/>
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-axis, #5C4D49)"/>
           </marker>
           <marker id="${markerActiveId}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-c1, #3A7374)"/>
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-c1, #8B1E1E)"/>
           </marker>
         </defs>
         <g transform="translate(20, 10)">
@@ -23477,7 +23534,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       return `
       <article class="pm-card">
         <div class="pm-thumb" data-pm-zoom="${esc(item.id)}" role="button" tabindex="0" aria-label="${esc(item.code)} görselini büyüt">
-          <img src="${esc(item.image)}?v=8.1" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
+          <img src="${esc(item.image)}?v=9.0" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" loading="lazy" decoding="async" />
           <span class="pm-thumb-code">${esc(item.code)}</span>
           <span class="pm-thumb-fmt">${esc(item.format)}</span>
         </div>
@@ -23671,7 +23728,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       lb.querySelector('#pm-lb-code').textContent = `${item.code} (${item.format})`;
       lb.querySelector('#pm-lb-cat').textContent = item.catLabel;
       const img = lb.querySelector('#pm-lb-img');
-      img.src = `${item.image}?v=8.1`;
+      img.src = `${item.image}?v=9.0`;
       img.alt = `${item.code} — ${item.desc}`;
       lb.querySelector('#pm-lb-desc').textContent = item.desc;
       lb.querySelector('#pm-lb-prompt').textContent = item.prompt;
@@ -27930,7 +27987,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
       const tick = () => {
         if (!animPaused && state.page === 'home') {
           const w = canvas.width, h = canvas.height;
-          ctx.fillStyle = '#F4F4F0';
+          ctx.fillStyle = '#F7F5F2';
           ctx.fillRect(0, 0, w, h);
           nodes.forEach(n => {
             n.x += n.vx; n.y += n.vy;
@@ -27943,7 +28000,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
               const dy = (nodes[i].y - nodes[j].y) * h;
               const d = Math.hypot(dx, dy);
               if (d < 190) {
-                ctx.strokeStyle = `rgba(58, 115, 116, ${(1 - d / 190) * 0.24})`;
+                ctx.strokeStyle = `rgba(43, 27, 23, ${(1 - d / 190) * 0.16})`;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(nodes[i].x * w, nodes[i].y * h);
@@ -27951,7 +28008,7 @@ ${(m.problems || []).map(p => `- **P${p.number}:** ${p.academicSentence}`).join(
                 ctx.stroke();
               }
             }
-            ctx.fillStyle = (i % 4 === 0) ? '#A37632' : '#3A7374';
+            ctx.fillStyle = (i % 4 === 0) ? '#8B1E1E' : '#2B1B17';
             ctx.fillRect(nodes[i].x * w - 1.5, nodes[i].y * h - 1.5, 3, 3);
           }
         }

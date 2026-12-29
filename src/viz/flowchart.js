@@ -274,8 +274,8 @@
       if (e.label) {
         const lx = (x1 + x2) / 2;
         const ly = midY - 4;
-        edgesSvg += `<rect x="${lx - Math.max(24, e.label.length * 3.4)}" y="${ly - 10}" width="${Math.max(48, e.label.length * 6.8)}" height="18" rx="9" fill="${isActive ? 'var(--surface-2, #E6E6DE)' : 'var(--bg-elev, #ECECE6)'}" stroke="${isActive ? 'var(--d3-c1, #3A7374)' : 'var(--d3-axis, #9AA1AC)'}" stroke-width="1"/>`;
-        edgesSvg += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="10.5" font-weight="${isActive ? '700' : '500'}" fill="${isActive ? 'var(--d3-c1, #3A7374)' : 'var(--d3-muted, #525A65)'}">${esc(e.label)}</text>`;
+        edgesSvg += `<rect x="${lx - Math.max(24, e.label.length * 3.4)}" y="${ly - 10}" width="${Math.max(48, e.label.length * 6.8)}" height="18" rx="9" fill="${isActive ? 'var(--surface-2, #EAE5DD)' : 'var(--bg-elev, #EFECE6)'}" stroke="${isActive ? 'var(--d3-c1, #8B1E1E)' : 'var(--d3-axis, #5C4D49)'}" stroke-width="1"/>`;
+        edgesSvg += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="10.5" font-weight="${isActive ? '700' : '500'}" fill="${isActive ? 'var(--d3-c1, #8B1E1E)' : 'var(--d3-muted, #5C4D49)'}">${esc(e.label)}</text>`;
       }
     }
 
@@ -288,7 +288,7 @@
       const clickAttr = (n.kind === 'test') ? `data-test-id="${n.id}" style="cursor:pointer"` : '';
       const subSvg = n.sub ? `<text x="${n.x}" y="${n.y + 12}" text-anchor="middle" font-size="10.5" class="fc-sub">${esc(n.sub)}</text>` : '';
       const titleY = n.sub ? n.y - 5 : n.y + 4;
-      const badge = isWinner ? `<circle cx="${n.x + n.w / 2 - 8}" cy="${n.y - n.h / 2 + 8}" r="10" fill="var(--d3-c1, #3A7374)" stroke="var(--bg, #F4F4F0)" stroke-width="1.6"/><polyline points="${n.x + n.w / 2 - 12.2},${n.y - n.h / 2 + 8} ${n.x + n.w / 2 - 9.2},${n.y - n.h / 2 + 11.2} ${n.x + n.w / 2 - 3.6},${n.y - n.h / 2 + 5}" fill="none" stroke="var(--turq-ink, #FFFFFF)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+      const badge = isWinner ? `<circle cx="${n.x + n.w / 2 - 8}" cy="${n.y - n.h / 2 + 8}" r="10" fill="var(--d3-c1, #8B1E1E)" stroke="var(--bg, #F7F5F2)" stroke-width="1.6"/><polyline points="${n.x + n.w / 2 - 12.2},${n.y - n.h / 2 + 8} ${n.x + n.w / 2 - 9.2},${n.y - n.h / 2 + 11.2} ${n.x + n.w / 2 - 3.6},${n.y - n.h / 2 + 5}" fill="none" stroke="var(--turq-ink, #FFFFFF)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : '';
       nodesSvg += `
         <g class="${cls}" ${clickAttr}>
           <rect x="${n.x - n.w / 2}" y="${n.y - n.h / 2}" width="${n.w}" height="${n.h}" rx="${rx}" />
@@ -302,10 +302,10 @@
       <svg class="flowchart-svg" viewBox="0 0 ${tree.w + 40} ${tree.h + 20}" width="100%" role="img" aria-label="İstatistiksel karar şeması">
         <defs>
           <marker id="${markerId}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-axis, #9AA1AC)"/>
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-axis, #5C4D49)"/>
           </marker>
           <marker id="${markerActiveId}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-c1, #3A7374)"/>
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--d3-c1, #8B1E1E)"/>
           </marker>
         </defs>
         <g transform="translate(20, 10)">
