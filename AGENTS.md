@@ -46,7 +46,15 @@
 
 ---
 
-## 5. `v9.0` — 60-30-10 Al & Kırık Beyaz Editoryal Tasarım Sistemi (`#F7F5F2` / `#2B1B17` / `#8B1E1E`) — `[TAMAMLANDI]`
+## 5. `v9.1` — Denetim Düzeltmeleri, Açık Tema WebP Vitrin & 50/50 WebP Promptlar — `[TAMAMLANDI]`
+- [x] **Görseller & WebP Optimizasyonu:** Eski koyu tema PNG vitrin görselleri (`2,38 MB`) yeni 60-30-10 açık tema `assets/media/showcase-workspace.webp` (`35 KB`) + `engine-architecture.webp` (`82 KB`) ve `og-cover.jpg` ile değiştirildi; kalan 11 prompt slotu tamamlanarak **50/50** prompt görseli `.webp` formatına (`1,79 MB`) dönüştürüldü.
+- [x] **Erişilebilirlik (A11y) & SEO:** Tekil `<main id="mainContent">`, `.skip-link`, Hero'da tek görünür `<h1>`, dinamik `document.title`, 5 eksik form `aria-label`/`<label>`, mutlak `og:image`/`canonical`/`twitter:card`, 7 yönlendirme HTML meta etiketleri ve Footer (`© 2026 Kamgouz`, `Topluluk`, GitHub linki) tamamlandı.
+- [x] **UI/UX & Grafik Düzeltmeleri:** `.topbar-inner` `1360px` hizalaması, opak `2×2` `Araçlar` mega-menüsü, `:active` durumları, `#pasteErrorBox` satır içi hata kutusu, `Tukey HSD` sağ etiket ayrışması, `768px` 2 sütunlu D3 galeri önizleme dengesi, Topluluk örnek SVG paleti (`#8B1E1E`/`#2B1B17`) ve ölü Hero JS/CSS temizliği uygulandı.
+- [x] **Doğrulama & Tek Dosya:** `sw.js` (`kamgouz-pwa-v9.1`), `dist/Kamgouz-Mobil-TekDosya.html` (`2,76 MB`), WebKit `jsc` ve canlı tarayıcı (`360×800`, `768×1024`, `1280×800`, `1920×1080`) sıfır hata ile doğrulandı.
+
+---
+
+## 5A. `v9.0` — 60-30-10 Al & Kırık Beyaz Editoryal Tasarım Sistemi (`#F7F5F2` / `#2B1B17` / `#8B1E1E`) — `[TAMAMLANDI]`
 - [x] **`.agent-tools/` Referans Entegrasyonu (`.gitignore`):** `stylekit`, `obra/superpowers`, `addyosmani/agent-skills`, `mattpocock/skills` ve `linshenkx/prompt-optimizer` klonlanıp tasarım token, WCAG AA erişilebilirlik, anti-AI-slop ve doğrulama ilkeleri uygulandı.
 - [x] **Tekil Açık Tema `:root` Token Katmanı (`styles/main.css`, `index.html`, `manifest.json`, `flowchart.js`, `app.js`, yönlendirme `.html` dosyaları):** `--bg-primary: #F7F5F2`, `--bg-secondary: #2B1B17`, `--accent: #8B1E1E`, `--surface-card: #FFFFFF`, `--text-primary: #2B1B17`, `--text-muted: #5C4D49`, `--border-subtle: rgba(43, 27, 23, 0.12)`, `--accent-hover: #6E1616`; `Fraunces` + `Inter` + `JetBrains Mono` tipografi, `1px` kenarlıklar ve `:focus-visible` halkası.
 - [x] **Editoryal Hero (`index.html`, `styles/main.css`):** Sol hizalı başlık, tek cümlelik değer önerisi, tekil `#8B1E1E` CTA butonu ve sağda 2×2 modül özet kartı.

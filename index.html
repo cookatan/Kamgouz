@@ -9,7 +9,14 @@
   <meta property="og:title" content="Kamgouz — İstatistik ve Veri Analizi Platformu" />
   <meta property="og:description" content="Otomatik varsayım denetimi, 31 istatistiksel test, 174 canlı D3 grafik, 50 görsel prompt ve R / Python kod motoru." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="assets/media/showcase-workspace.png" />
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:url" content="https://cookatan.github.io/Kamgouz/" />
+  <meta property="og:image" content="https://cookatan.github.io/Kamgouz/assets/media/og-cover.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Kamgouz — İstatistik ve Veri Analizi Platformu" />
+  <meta name="twitter:description" content="Otomatik varsayım denetimi, 31 istatistiksel test, 174 canlı D3 grafik, 50 görsel prompt ve R / Python kod motoru." />
+  <meta name="twitter:image" content="https://cookatan.github.io/Kamgouz/assets/media/og-cover.jpg" />
+  <link rel="canonical" href="https://cookatan.github.io/Kamgouz/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -30,17 +37,19 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles/main.css?v=9.0" />
+  <link rel="stylesheet" href="styles/main.css?v=9.1" />
 </head>
 <body>
+  <a href="#mainContent" class="skip-link">Ana içeriğe atla</a>
   <!-- Yapışkan Üst Bar (En Üstte Sıfır) -->
   <header class="topbar">
-    <div class="topbar-left">
-      <div class="brand" id="brandHome" role="button" tabindex="0" title="Kamgouz Ana Sayfa">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <h1>Kamgouz</h1>
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <div class="brand" id="brandHome" role="button" tabindex="0" title="Kamgouz Ana Sayfa">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-title">Kamgouz</span>
+        </div>
       </div>
-    </div>
 
     <div class="topbar-right">
       <nav class="main-nav" role="navigation" aria-label="Ana menü">
@@ -146,6 +155,7 @@
         </button>
       </div>
     </div>
+    </div>
   </header>
 
   <!-- Tam Ekran Palantir Tarzı Hamburger Overlay (100vw × 100vh) -->
@@ -190,7 +200,7 @@
       <div class="overlay-col">
         <div class="drawer-section-title">PLATFORM VİTRİNİ</div>
         <div class="overlay-media-box">
-          <img src="assets/media/showcase-workspace.png" alt="Kamgouz İstatistiksel Analiz Stüdyosu" class="overlay-media-img" loading="lazy" />
+          <img src="assets/media/showcase-workspace.webp" alt="Kamgouz İstatistiksel Analiz Stüdyosu" class="overlay-media-img" width="1344" height="756" loading="lazy" decoding="async" />
         </div>
         <div class="overlay-stats">
           <div><strong>31</strong><span>İstatistik Testi</span></div>
@@ -201,8 +211,9 @@
     </div>
   </aside>
 
+  <main id="mainContent" tabindex="-1">
   <!-- ========================================================================
-       SAYFA 1: ANA SAYFA (Palantir.com Mimarisi — 7 Bölüm)
+       SAYFA 1: ANA SAYFA (Editoryal 60-30-10 Mimarisi)
        ======================================================================== -->
   <section class="page-view active" id="page-home">
     <!-- BÖLÜM 1: Editoryal Hero (60-30-10 Al & Kırık Beyaz) -->
@@ -210,10 +221,10 @@
       <div class="hero-inner">
         <div class="hero-copy">
           <div class="hero-top-tag">KAMGOUZ · AKADEMİK İSTATİSTİK VE VERİ ANALİZİ</div>
-          <h2 class="hero-title">
+          <h1 class="hero-title">
             Veriden Karara,<br />
             <span class="accent-ink">Varsayımdan Kanıta.</span>
-          </h2>
+          </h1>
           <p class="hero-lead">
             Otomatik varsayım denetimi, 31 istatistiksel test, 174 D3 görselleştirme ve R / Python kod üretimini tek çalışma alanında birleştiren akademik karar platformu.
           </p>
@@ -269,7 +280,7 @@
         <div class="showcase-grid">
           <div class="showcase-media-box showcase-media-split">
             <div class="showcase-img-wrap">
-              <img src="assets/media/showcase-workspace.png" alt="Kamgouz Analiz ve Karar Akışı Vitrini" class="showcase-hero-img" loading="lazy" />
+              <img src="assets/media/showcase-workspace.webp" alt="Kamgouz Analiz ve Karar Akışı Vitrini" class="showcase-hero-img" width="1344" height="756" loading="lazy" decoding="async" />
             </div>
             <div class="showcase-copy-wrap">
               <div class="k-eyebrow">ETKİLEŞİMLİ MODÜL VİTRİNİ</div>
@@ -358,7 +369,7 @@
     <section class="p-section p-media-band" id="home-media-band">
       <div class="p-container">
         <div class="band-media-box band-visual-wrap">
-          <img src="assets/media/engine-architecture.png" alt="Kamgouz Çevrimdışı Karar Motoru Mimarisi" class="band-arch-img" loading="lazy" />
+          <img src="assets/media/engine-architecture.webp" alt="Kamgouz Çevrimdışı Karar Motoru Mimarisi" class="band-arch-img" width="1344" height="756" loading="lazy" decoding="async" />
           <div class="band-visual-caption">
             <div class="k-eyebrow">GİZLİLİK VE HESAPLAMA MİMARİSİ</div>
             <h3>Çevrimdışı, Sıfır Sunucu Bağımlılığı</h3>
@@ -447,17 +458,19 @@
           <button type="button" class="f-link" data-goto-page="analysis">Araçlar · İstatistiksel Analiz</button>
           <button type="button" class="f-link" data-goto-page="charts">Araçlar · Grafikler (174 D3)</button>
           <button type="button" class="f-link" data-goto-page="prompts">Araçlar · Promptlar (50 /kod)</button>
+          <button type="button" class="f-link" data-goto-page="community">Topluluk · Blog &amp; Paylaşımlar</button>
         </div>
         <div>
           <div class="f-head">KOD &amp; ÇIKTI</div>
           <span class="f-text">R (ggplot2, stats, car)</span>
           <span class="f-text">Python (SciPy, Statsmodels, Seaborn)</span>
           <span class="f-text">PDF, Word (.doc), PPTX, Quarto</span>
+          <a class="f-link" href="https://github.com/cookatan/Kamgouz" target="_blank" rel="noopener noreferrer">GitHub Deposu (cookatan/Kamgouz)</a>
         </div>
       </div>
       <div class="p-container p-footer-bottom">
-        <span>© Kamgouz · Çevrimdışı İstatistik Analiz Platformu</span>
-        <span>v9.0 · 60-30-10 Al &amp; Kırık Beyaz Editoryal Tasarım Sistemi</span>
+        <span>© 2026 Kamgouz · Akademik İstatistik ve Veri Analizi Platformu</span>
+        <span>v9.1 · 60-30-10 Al &amp; Kırık Beyaz Editoryal Tasarım Sistemi</span>
       </div>
     </footer>
   </section>
@@ -473,7 +486,7 @@
             <h2 class="card-title">Ders Modülleri (8)</h2>
           </div>
           <div class="field" style="margin-bottom:10px;">
-            <input type="text" id="eduSearchInput" placeholder="Konu veya ders ara (ör. ANOVA, İST432)" />
+            <input type="text" id="eduSearchInput" aria-label="Eğitim modülü veya ders ara" placeholder="Konu veya ders ara (ör. ANOVA, İST432)" />
           </div>
           <div id="eduNavList" class="edu-nav-list"></div>
         </div>
@@ -505,7 +518,7 @@
         </div>
       </div>
     </div>
-    <main class="app-shell">
+    <div class="app-shell">
       <aside class="sidebar">
         <section class="card" id="an-sec-data">
           <div class="card-header">
@@ -585,8 +598,8 @@
           </div>
           <div class="palette-swatches" id="paletteSwatchesAn"></div>
           <div class="custom-color-row" id="customColorWrapAn" style="display:none;">
-            <label>Ana Renk <input type="color" id="customColorPrimaryAn" value="#1D4ED8" /></label>
-            <label>Vurgu Rengi <input type="color" id="customColorAccentAn" value="#0F766E" /></label>
+            <label for="customColorPrimaryAn">Ana Renk <input type="color" id="customColorPrimaryAn" aria-label="Analiz özel ana renk" value="#1D4ED8" /></label>
+            <label for="customColorAccentAn">Vurgu Rengi <input type="color" id="customColorAccentAn" aria-label="Analiz özel vurgu rengi" value="#0F766E" /></label>
           </div>
         </section>
       </aside>
@@ -662,7 +675,7 @@
           </div>
         </div>
       </section>
-    </main>
+    </div>
   </section>
 
   <!-- ========================================================================
@@ -737,12 +750,12 @@
         </div>
         <div class="palette-bar-controls">
           <div style="min-width:250px;">
-            <select id="outputPaletteSelectRpt"></select>
+            <select id="outputPaletteSelectRpt" aria-label="Rapor ve grafik renk şeması seç"></select>
           </div>
           <div class="palette-swatches" id="paletteSwatchesRpt"></div>
           <div class="custom-color-row" id="customColorWrapRpt" style="display:none;margin-top:0;">
-            <label>Ana <input type="color" id="customColorPrimaryRpt" value="#1D4ED8" /></label>
-            <label>Vurgu <input type="color" id="customColorAccentRpt" value="#0F766E" /></label>
+            <label for="customColorPrimaryRpt">Ana <input type="color" id="customColorPrimaryRpt" aria-label="Rapor özel ana renk" value="#1D4ED8" /></label>
+            <label for="customColorAccentRpt">Vurgu <input type="color" id="customColorAccentRpt" aria-label="Rapor özel vurgu rengi" value="#0F766E" /></label>
           </div>
         </div>
       </div>
@@ -815,7 +828,7 @@
                 <input type="text" id="t1Title" placeholder="Tablo 1. Demografik ve Betimsel Özellikler" />
               </div>
               <div class="field">
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;font-size:12px;">
+                <label for="t1IncludeP" style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;font-size:12px;">
                   <input type="checkbox" id="t1IncludeP" checked /> Karşılaştırma p-değeri sütunu ekle
                 </label>
               </div>
@@ -918,8 +931,9 @@
       </div>
     </div>
   </section>
+  </main>
 
-  <!-- Mobil Alt Uygulama Sekme Çubuğu (3 Ana Başlık) -->
+  <!-- Mobil Alt Uygulama Sekme Çubuğu (4 Ana Başlık) -->
   <nav class="mobile-tabbar" id="mobileTabbar" aria-label="Mobil uygulama menüsü">
     <button type="button" class="m-tab-btn active" data-mobile-page="home">
       <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1003,7 +1017,8 @@
     <div class="modal">
       <div class="modal-header"><h3>Excel / Metin Verisi Yapıştır</h3><button type="button" class="btn btn-sm" id="closePasteModal">Kapat</button></div>
       <p style="font-size:12.5px;color:var(--text-muted);margin-top:0;">Excel'den veya CSV dosyasından kopyaladığınız tabloyu başlık satırıyla yapıştırın.</p>
-      <textarea id="pasteArea" rows="10" placeholder="Grup;Skor&#10;A;12,5&#10;A;14,2&#10;B;18,1&#10;B;17,4"></textarea>
+      <div id="pasteErrorBox" class="error-box" role="alert" style="display:none;margin-bottom:10px;"></div>
+      <textarea id="pasteArea" aria-label="Yapıştırılacak tablo veya CSV verisi" rows="10" placeholder="Grup;Skor&#10;A;12,5&#10;A;14,2&#10;B;18,1&#10;B;17,4"></textarea>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;"><button type="button" class="btn" id="cancelPaste">İptal</button><button type="button" class="btn btn-primary" id="applyPaste">Veriyi Yükle</button></div>
     </div>
   </div>
@@ -1172,7 +1187,7 @@
           <circle cx="9" cy="9" r="5.5" />
           <line x1="13.2" y1="13.2" x2="17" y2="17" />
         </svg>
-        <input type="search" id="cmdPaletteInput" class="cmd-input" placeholder="Eğitim modülü, test, D3 grafik veya /kod prompt ara..." autocomplete="off" spellcheck="false" />
+        <input type="search" id="cmdPaletteInput" class="cmd-input" aria-label="Eğitim modülü, test, D3 grafik veya prompt ara" placeholder="Eğitim modülü, test, D3 grafik veya /kod prompt ara..." autocomplete="off" spellcheck="false" />
         <button type="button" class="cmd-close-btn" id="cmdPaletteClose" aria-label="Aramayı kapat">ESC</button>
       </div>
       <div class="cmd-scopes" id="cmdPaletteScopes" role="tablist" aria-label="Arama kategorileri"></div>
@@ -1188,41 +1203,41 @@
     </div>
   </div>
 
-  <script src="src/vendor/d3.v7.min.js?v=9.0"></script>
-  <script src="src/vendor/topojson-client.min.js?v=9.0"></script>
-  <script src="src/vendor/d3-sankey.min.js?v=9.0"></script>
-  <script src="src/vendor/kamgouz-geo.js?v=9.0"></script>
-  <script src="src/core/distributions.js?v=9.0"></script>
-  <script src="src/core/descriptive.js?v=9.0"></script>
-  <script src="src/core/assumptions.js?v=9.0"></script>
-  <script src="src/core/tests.js?v=9.0"></script>
-  <script src="src/core/multivariate.js?v=9.0"></script>
-  <script src="src/io/parser.js?v=9.0"></script>
-  <script src="src/io/sample-datasets.js?v=9.0"></script>
-  <script src="src/io/storage-manager.js?v=9.0"></script>
-  <script src="src/viz/d3-dataset-adapter.js?v=9.0"></script>
-  <script src="src/engine/profiler.js?v=9.0"></script>
-  <script src="src/engine/data-prep.js?v=9.0"></script>
-  <script src="src/engine/decision-tree.js?v=9.0"></script>
-  <script src="src/engine/interpreter.js?v=9.0"></script>
-  <script src="src/engine/r-codegen.js?v=9.0"></script>
-  <script src="src/viz/flowchart.js?v=9.0"></script>
-  <script src="src/viz/output-palettes.js?v=9.0"></script>
-  <script src="src/viz/charts.js?v=9.0"></script>
-  <script src="src/viz/d3-gallery-data.js?v=9.0"></script>
-  <script src="src/viz/d3-gallery-renderers.js?v=9.0"></script>
-  <script src="src/viz/prismind-prompts-data.js?v=9.0"></script>
-  <script src="src/report/pptx-exporter.js?v=9.0"></script>
-  <script src="src/report/table-builder.js?v=9.0"></script>
-  <script src="src/report/report-builder.js?v=9.0"></script>
-  <script src="src/report/slides-builder.js?v=9.0"></script>
-  <script src="src/ui/custom-select.js?v=9.0"></script>
-  <script src="src/ui/education.js?v=9.0"></script>
-  <script src="src/ui/charts-gallery.js?v=9.0"></script>
-  <script src="src/ui/prompts-gallery.js?v=9.0"></script>
-  <script src="src/ui/command-palette.js?v=9.0"></script>
-  <script src="src/ui/account-panel.js?v=9.0"></script>
-  <script src="src/ui/community-blog.js?v=9.0"></script>
-  <script src="src/ui/app.js?v=9.0"></script>
+  <script src="src/vendor/d3.v7.min.js?v=9.1" defer></script>
+  <script src="src/vendor/topojson-client.min.js?v=9.1" defer></script>
+  <script src="src/vendor/d3-sankey.min.js?v=9.1" defer></script>
+  <script src="src/vendor/kamgouz-geo.js?v=9.1" defer></script>
+  <script src="src/core/distributions.js?v=9.1" defer></script>
+  <script src="src/core/descriptive.js?v=9.1" defer></script>
+  <script src="src/core/assumptions.js?v=9.1" defer></script>
+  <script src="src/core/tests.js?v=9.1" defer></script>
+  <script src="src/core/multivariate.js?v=9.1" defer></script>
+  <script src="src/io/parser.js?v=9.1" defer></script>
+  <script src="src/io/sample-datasets.js?v=9.1" defer></script>
+  <script src="src/io/storage-manager.js?v=9.1" defer></script>
+  <script src="src/viz/d3-dataset-adapter.js?v=9.1" defer></script>
+  <script src="src/engine/profiler.js?v=9.1" defer></script>
+  <script src="src/engine/data-prep.js?v=9.1" defer></script>
+  <script src="src/engine/decision-tree.js?v=9.1" defer></script>
+  <script src="src/engine/interpreter.js?v=9.1" defer></script>
+  <script src="src/engine/r-codegen.js?v=9.1" defer></script>
+  <script src="src/viz/flowchart.js?v=9.1" defer></script>
+  <script src="src/viz/output-palettes.js?v=9.1" defer></script>
+  <script src="src/viz/charts.js?v=9.1" defer></script>
+  <script src="src/viz/d3-gallery-data.js?v=9.1" defer></script>
+  <script src="src/viz/d3-gallery-renderers.js?v=9.1" defer></script>
+  <script src="src/viz/prismind-prompts-data.js?v=9.1" defer></script>
+  <script src="src/report/pptx-exporter.js?v=9.1" defer></script>
+  <script src="src/report/table-builder.js?v=9.1" defer></script>
+  <script src="src/report/report-builder.js?v=9.1" defer></script>
+  <script src="src/report/slides-builder.js?v=9.1" defer></script>
+  <script src="src/ui/custom-select.js?v=9.1" defer></script>
+  <script src="src/ui/education.js?v=9.1" defer></script>
+  <script src="src/ui/charts-gallery.js?v=9.1" defer></script>
+  <script src="src/ui/prompts-gallery.js?v=9.1" defer></script>
+  <script src="src/ui/command-palette.js?v=9.1" defer></script>
+  <script src="src/ui/account-panel.js?v=9.1" defer></script>
+  <script src="src/ui/community-blog.js?v=9.1" defer></script>
+  <script src="src/ui/app.js?v=9.1" defer></script>
 </body>
 </html>

@@ -500,11 +500,24 @@
   /* --------------------------------------------------------------------------
    * Sayfa Yönlendirme ve Sekme Yönetimi
    * ------------------------------------------------------------------------ */
+  const PAGE_TITLES = {
+    home: 'Kamgouz — İstatistik ve Veri Analizi Platformu',
+    education: 'Eğitim Modülleri — Kamgouz',
+    analysis: 'İstatistiksel Analiz (31 Test) — Kamgouz',
+    charts: '174 D3 Grafik Galerisi — Kamgouz',
+    prompts: '50 Görsel Prompt Kütüphanesi — Kamgouz',
+    report: 'Birleşik Raporlama ve Sunum — Kamgouz',
+    community: 'Topluluk ve Araştırma Günlüğü — Kamgouz'
+  };
+
   function setPage(page, opts) {
     opts = opts || {};
     const valid = ['home', 'education', 'analysis', 'charts', 'prompts', 'report', 'community'];
     const target = valid.includes(page) ? page : 'home';
     state.page = target;
+    if (typeof document !== 'undefined' && PAGE_TITLES[target]) {
+      document.title = PAGE_TITLES[target];
+    }
 
     closeTransientOverlays();
 
@@ -1524,7 +1537,7 @@
     });
     $('btnFullscreenSlides').addEventListener('click', () => {
       if (!state.slideDeck) return;
-      window.open(URL.createObjectURL(new Blob([slides.buildStandaloneSlidesHTML(state.slideDeck)], { type: 'text/html;charset=utf-8' })), '_blank');
+      window.open(URL.createObjectURL(new Blob([slides.buildStandaloneSlidesHTML(state.slideDeck)], { type: 'text/html;charset=utf-8' })), '_blank', 'noopener,noreferrer');
     });
 
     document.addEventListener('keydown', e => {
@@ -1535,18 +1548,29 @@
     });
 
     // Modallar
-    $('btnPaste').addEventListener('click', () => $('pasteModal').classList.add('open'));
+    const clearPasteErr = () => {
+      const box = $('pasteErrorBox');
+      if (box) { box.style.display = 'none'; box.textContent = ''; }
+    };
+    $('btnPaste').addEventListener('click', () => { clearPasteErr(); $('pasteModal').classList.add('open'); });
     $('closePasteModal').addEventListener('click', () => $('pasteModal').classList.remove('open'));
     $('cancelPaste').addEventListener('click', () => $('pasteModal').classList.remove('open'));
     $('applyPaste').addEventListener('click', () => {
       try {
+        clearPasteErr();
         const parsed = parser.parseCSV($('pasteArea').value);
         state.sampleKey = null;
         $('sampleMeta').textContent = 'Kullanıcı tarafından yapıştırılan veri seti.';
         setDataset('Yapıştırılan Veri', parsed.headers, parsed.rows);
         $('pasteModal').classList.remove('open');
         setPage('analysis');
-      } catch (err) { alert(err.message); }
+      } catch (err) {
+        const box = $('pasteErrorBox');
+        if (box) {
+          box.textContent = 'Veri ayrıştırılamadı: ' + err.message;
+          box.style.display = 'block';
+        }
+      }
     });
     $('closeTestModal').addEventListener('click', () => $('testModal').classList.remove('open'));
     $('btnPreviewData').addEventListener('click', openPreview);
@@ -1721,80 +1745,6 @@
   }
 
   function initPalantirHome() {
-    const canvas = $('heroCanvas');
-    const video = $('heroBgVideo');
-    const videoIn = $('heroVideoInput');
-    const playBtn = $('btnHeroPlayPause');
-    let animPaused = false;
-
-    if (videoIn && video) {
-      videoIn.addEventListener('change', e => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        video.src = URL.createObjectURL(f);
-        video.classList.add('ready');
-        video.play().catch(() => {});
-        showToast('Arka plan videosu yüklendi');
-      });
-    }
-
-    if (playBtn) {
-      playBtn.addEventListener('click', () => {
-        animPaused = !animPaused;
-        playBtn.textContent = animPaused ? '▶' : '❚❚';
-        if (video && video.classList.contains('ready')) {
-          if (animPaused) video.pause(); else video.play().catch(() => {});
-        }
-      });
-    }
-
-    if (canvas && canvas.getContext) {
-      const ctx = canvas.getContext('2d');
-      const nodes = Array.from({ length: 44 }, (_, i) => ({
-        x: ((i * 97) % 100) / 100,
-        y: ((i * 53) % 100) / 100,
-        vx: ((i % 7) - 3) * 0.00028,
-        vy: ((i % 5) - 2) * 0.00028
-      }));
-      const resize = () => {
-        canvas.width = canvas.clientWidth || 1280;
-        canvas.height = canvas.clientHeight || 720;
-      };
-      resize();
-      window.addEventListener('resize', resize);
-      const tick = () => {
-        if (!animPaused && state.page === 'home') {
-          const w = canvas.width, h = canvas.height;
-          ctx.fillStyle = '#F7F5F2';
-          ctx.fillRect(0, 0, w, h);
-          nodes.forEach(n => {
-            n.x += n.vx; n.y += n.vy;
-            if (n.x < 0 || n.x > 1) n.vx *= -1;
-            if (n.y < 0 || n.y > 1) n.vy *= -1;
-          });
-          for (let i = 0; i < nodes.length; i++) {
-            for (let j = i + 1; j < nodes.length; j++) {
-              const dx = (nodes[i].x - nodes[j].x) * w;
-              const dy = (nodes[i].y - nodes[j].y) * h;
-              const d = Math.hypot(dx, dy);
-              if (d < 190) {
-                ctx.strokeStyle = `rgba(43, 27, 23, ${(1 - d / 190) * 0.16})`;
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(nodes[i].x * w, nodes[i].y * h);
-                ctx.lineTo(nodes[j].x * w, nodes[j].y * h);
-                ctx.stroke();
-              }
-            }
-            ctx.fillStyle = (i % 4 === 0) ? '#8B1E1E' : '#2B1B17';
-            ctx.fillRect(nodes[i].x * w - 1.5, nodes[i].y * h - 1.5, 3, 3);
-          }
-        }
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }
-
     document.querySelectorAll('a[href="#home-showcase"]').forEach(a => {
       a.addEventListener('click', e => {
         e.preventDefault();

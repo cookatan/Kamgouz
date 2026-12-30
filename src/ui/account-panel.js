@@ -417,7 +417,7 @@
         ${media.length
           ? `<div class="acc-media-grid">${media.map(m => `
               <div class="acc-media-card">
-                <img src="${esc(m.dataUrl)}" alt="${esc(m.title)}" />
+                <img src="${esc(m.dataUrl)}" alt="${esc(m.title)}" width="400" height="300" loading="lazy" decoding="async" />
                 <div class="acc-media-meta">
                   <strong>${esc(m.title)}</strong>
                   <span>${esc(m.code || 'Özel')} · ${fmtDateTR(m.addedAt)}</span>

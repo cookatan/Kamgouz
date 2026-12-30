@@ -47,12 +47,12 @@ def main():
         img_path = os.path.join(ROOT, src)
         if not os.path.exists(img_path):
             return match.group(0)
-        ext = "jpeg" if src.lower().endswith((".jpg", ".jpeg")) else "png"
+        ext = "webp" if src.lower().endswith(".webp") else ("jpeg" if src.lower().endswith((".jpg", ".jpeg")) else "png")
         with open(img_path, "rb") as f:
             b64 = base64.b64encode(f.read()).decode("ascii")
         return f'src="data:image/{ext};base64,{b64}"'
 
-    html = re.sub(r'src="(assets/[^"]+\.(?:png|jpg|jpeg))(?:\?[^"]*)?"', inline_img, html)
+    html = re.sub(r'src="(assets/[^"]+\.(?:png|jpg|jpeg|webp))(?:\?[^"]*)?"', inline_img, html)
 
     def inline_script(match):
         src = match.group(1).split("?")[0]
@@ -60,7 +60,7 @@ def main():
         js_safe = js.replace("</script>", "<\\/script>")
         return f"<script>\n{js_safe}\n</script>"
 
-    html = re.sub(r'<script src="([^"]+)"></script>', inline_script, html)
+    html = re.sub(r'<script src="([^"]+)"(?:\s+defer)?></script>', inline_script, html)
 
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         f.write(html)

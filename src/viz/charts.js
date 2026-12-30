@@ -261,7 +261,7 @@
     const pairs = (postHoc && postHoc.pairs || []).filter(p => Number.isFinite(p.ciLow) && Number.isFinite(p.ciHigh));
     if (!pairs.length) return '';
     const w = opts.w || 660, h = Math.max(220, 90 + pairs.length * 46);
-    const pad = { t: 42, r: 122, b: 44, l: 170 };
+    const pad = { t: 42, r: 146, b: 44, l: 170 };
     const allX = [0, ...pairs.flatMap(p => [p.ciLow, p.ciHigh])];
     const [xMin, xMax] = niceDomain(Math.min(...allX), Math.max(...allX), 0.1);
     const sx = v => pad.l + ((v - xMin) / (xMax - xMin)) * (w - pad.l - pad.r);
@@ -278,7 +278,7 @@
       g += `<text x="${pad.l - 10}" y="${cy + 4}" text-anchor="end" font-size="11" font-weight="${p.significant ? '700' : '500'}" fill="#1e293b">${esc(p.group2)} − ${esc(p.group1)}</text>`;
       g += `<line x1="${sx(p.ciLow)}" y1="${cy}" x2="${sx(p.ciHigh)}" y2="${cy}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
       g += `<circle cx="${sx(p.diff)}" cy="${cy}" r="5" fill="${p.significant ? palPH.accent : col}"/>`;
-      g += `<text x="${w - pad.r}" y="${cy + 4}" text-anchor="end" font-size="10" fill="${col}" font-weight="600">${p.significant ? 'Anlamlı' : 'Fark yok'} (${dist.fmtP(p.pAdj)})</text>`;
+      g += `<text x="${w - pad.r + 10}" y="${cy + 4}" text-anchor="start" font-size="10" fill="${col}" font-weight="600">${p.significant ? 'Anlamlı' : 'Fark yok'} (${dist.fmtP(p.pAdj)})</text>`;
     });
     g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
     g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#334155">Ortalama Farkı (%95 Aile-Bazlı Güven Aralığı)</text>`;

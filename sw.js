@@ -1,11 +1,11 @@
 /* ============================================================================
- * Kamgouz — Çevrimdışı PWA Service Worker (v9.0)
+ * Kamgouz — Çevrimdışı PWA Service Worker (v9.1)
  * ----------------------------------------------------------------------------
  * Tüm HTML, CSS, 32 JS modülü, vendor kütüphaneleri ve harita verilerini
  * önbelleğe alarak çalışma sağlar. Network-first stratejisiyle
  * çevrimiçi iken güncel dosyaları alır, çevrimdışı iken önbellekten sunar.
  * ============================================================================ */
-const CACHE_NAME = 'kamgouz-pwa-v9.0';
+const CACHE_NAME = 'kamgouz-pwa-v9.1';
 
 const CORE_ASSETS = [
   './',
@@ -19,8 +19,8 @@ const CORE_ASSETS = [
   './topluluk.html',
   './manifest.json',
   './styles/main.css',
-  './assets/media/showcase-workspace.png',
-  './assets/media/engine-architecture.png',
+  './assets/media/showcase-workspace.webp',
+  './assets/media/engine-architecture.webp',
   './icons/icon.svg',
   './icons/icon-32.png',
   './icons/apple-touch-icon.png',

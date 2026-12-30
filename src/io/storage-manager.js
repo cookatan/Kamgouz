@@ -570,68 +570,68 @@
     if (kind === 'birthwt') {
       return `<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Doğum ağırlığı kutu grafiği">
         <rect width="640" height="300" fill="#FFFFFF"/>
-        <text x="28" y="28" font-family="-apple-system,Arial,sans-serif" font-size="13" font-weight="700" fill="#0A0C0E">Doğum Ağırlığı (g) — Anne Sigara Kullanımı ve Irk Kırılımı</text>
-        <line x1="68" y1="250" x2="604" y2="250" stroke="#CBD5E1" stroke-width="1.2"/>
-        <line x1="68" y1="54" x2="68" y2="250" stroke="#CBD5E1" stroke-width="1.2"/>
-        <line x1="68" y1="100" x2="604" y2="100" stroke="#F1F5F9"/>
-        <line x1="68" y1="150" x2="604" y2="150" stroke="#F1F5F9"/>
-        <line x1="68" y1="200" x2="604" y2="200" stroke="#F1F5F9"/>
-        <text x="58" y="60" text-anchor="end" font-size="10" fill="#475569">4500</text>
-        <text x="58" y="104" text-anchor="end" font-size="10" fill="#475569">3750</text>
-        <text x="58" y="154" text-anchor="end" font-size="10" fill="#475569">3000</text>
-        <text x="58" y="204" text-anchor="end" font-size="10" fill="#475569">2250</text>
-        <text x="58" y="254" text-anchor="end" font-size="10" fill="#475569">1500</text>
-        <line x1="165" y1="68" x2="165" y2="215" stroke="#3A7374" stroke-width="2"/>
-        <rect x="130" y="108" width="70" height="72" rx="4" fill="#3A7374" fill-opacity="0.22" stroke="#3A7374" stroke-width="2"/>
-        <line x1="130" y1="142" x2="200" y2="142" stroke="#0A0C0E" stroke-width="2.5"/>
-        <text x="165" y="270" text-anchor="middle" font-size="11" font-weight="600" fill="#0A0C0E">Beyaz (n=96)</text>
-        <line x1="336" y1="86" x2="336" y2="232" stroke="#A37632" stroke-width="2"/>
-        <rect x="301" y="132" width="70" height="68" rx="4" fill="#A37632" fill-opacity="0.22" stroke="#A37632" stroke-width="2"/>
-        <line x1="301" y1="168" x2="371" y2="168" stroke="#0A0C0E" stroke-width="2.5"/>
-        <text x="336" y="270" text-anchor="middle" font-size="11" font-weight="600" fill="#0A0C0E">Siyah (n=26)</text>
-        <line x1="507" y1="78" x2="507" y2="228" stroke="#475569" stroke-width="2"/>
-        <rect x="472" y="124" width="70" height="70" rx="4" fill="#475569" fill-opacity="0.18" stroke="#475569" stroke-width="2"/>
-        <line x1="472" y1="158" x2="542" y2="158" stroke="#0A0C0E" stroke-width="2.5"/>
-        <text x="507" y="270" text-anchor="middle" font-size="11" font-weight="600" fill="#0A0C0E">Diğer (n=67)</text>
+        <text x="28" y="28" font-family="-apple-system,Arial,sans-serif" font-size="13" font-weight="700" fill="#2B1B17">Doğum Ağırlığı (g) — Anne Sigara Kullanımı ve Irk Kırılımı</text>
+        <line x1="68" y1="250" x2="604" y2="250" stroke="rgba(43,27,23,0.22)" stroke-width="1.2"/>
+        <line x1="68" y1="54" x2="68" y2="250" stroke="rgba(43,27,23,0.22)" stroke-width="1.2"/>
+        <line x1="68" y1="100" x2="604" y2="100" stroke="#F7F5F2"/>
+        <line x1="68" y1="150" x2="604" y2="150" stroke="#F7F5F2"/>
+        <line x1="68" y1="200" x2="604" y2="200" stroke="#F7F5F2"/>
+        <text x="58" y="60" text-anchor="end" font-size="10" fill="#5C4D49">4500</text>
+        <text x="58" y="104" text-anchor="end" font-size="10" fill="#5C4D49">3750</text>
+        <text x="58" y="154" text-anchor="end" font-size="10" fill="#5C4D49">3000</text>
+        <text x="58" y="204" text-anchor="end" font-size="10" fill="#5C4D49">2250</text>
+        <text x="58" y="254" text-anchor="end" font-size="10" fill="#5C4D49">1500</text>
+        <line x1="165" y1="68" x2="165" y2="215" stroke="#8B1E1E" stroke-width="2"/>
+        <rect x="130" y="108" width="70" height="72" rx="4" fill="#8B1E1E" fill-opacity="0.16" stroke="#8B1E1E" stroke-width="2"/>
+        <line x1="130" y1="142" x2="200" y2="142" stroke="#2B1B17" stroke-width="2.5"/>
+        <text x="165" y="270" text-anchor="middle" font-size="11" font-weight="600" fill="#2B1B17">Beyaz (n=96)</text>
+        <line x1="336" y1="86" x2="336" y2="232" stroke="#2B1B17" stroke-width="2"/>
+        <rect x="301" y="132" width="70" height="68" rx="4" fill="#2B1B17" fill-opacity="0.12" stroke="#2B1B17" stroke-width="2"/>
+        <line x1="301" y1="168" x2="371" y2="168" stroke="#8B1E1E" stroke-width="2.5"/>
+        <text x="336" y="270" text-anchor="middle" font-size="11" font-weight="600" fill="#2B1B17">Siyah (n=26)</text>
+        <line x1="507" y1="78" x2="507" y2="228" stroke="#5C4D49" stroke-width="2"/>
+        <rect x="472" y="124" width="70" height="70" rx="4" fill="#5C4D49" fill-opacity="0.14" stroke="#5C4D49" stroke-width="2"/>
+        <line x1="472" y1="158" x2="542" y2="158" stroke="#2B1B17" stroke-width="2.5"/>
+        <text x="507" y="270" text-anchor="middle" font-size="11" font-weight="600" fill="#2B1B17">Diğer (n=67)</text>
       </svg>`;
     }
     if (kind === 'mtcars') {
       return `<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Regresyon saçılım grafiği">
         <rect width="640" height="300" fill="#FFFFFF"/>
-        <text x="28" y="28" font-family="-apple-system,Arial,sans-serif" font-size="13" font-weight="700" fill="#0A0C0E">Yakıt Verimliliği (mpg) vs Ağırlık (wt) — OLS Doğrusu (R² = 0,753)</text>
-        <line x1="68" y1="250" x2="604" y2="250" stroke="#CBD5E1" stroke-width="1.2"/>
-        <line x1="68" y1="54" x2="68" y2="250" stroke="#CBD5E1" stroke-width="1.2"/>
-        <polygon points="102,84 568,208 568,236 102,118" fill="#3A7374" fill-opacity="0.12"/>
-        <line x1="102" y1="101" x2="568" y2="222" stroke="#3A7374" stroke-width="2.6"/>
-        <circle cx="115" cy="96" r="5" fill="#A37632"/><circle cx="138" cy="112" r="5" fill="#A37632"/>
-        <circle cx="164" cy="122" r="5" fill="#3A7374"/><circle cx="195" cy="134" r="5" fill="#3A7374"/>
-        <circle cx="232" cy="148" r="5" fill="#3A7374"/><circle cx="268" cy="150" r="5" fill="#A37632"/>
-        <circle cx="295" cy="164" r="5" fill="#3A7374"/><circle cx="332" cy="176" r="5" fill="#3A7374"/>
-        <circle cx="364" cy="182" r="5" fill="#3A7374"/><circle cx="408" cy="196" r="5" fill="#A37632"/>
-        <circle cx="452" cy="194" r="5" fill="#3A7374"/><circle cx="496" cy="216" r="5" fill="#3A7374"/>
-        <circle cx="534" cy="226" r="5" fill="#A37632"/><circle cx="556" cy="218" r="5" fill="#A37632"/>
-        <text x="336" y="276" text-anchor="middle" font-size="11" fill="#475569">Araç Ağırlığı (1000 lb)</text>
-        <text x="24" y="152" text-anchor="middle" font-size="11" fill="#475569" transform="rotate(-90 24 152)">mpg</text>
+        <text x="28" y="28" font-family="-apple-system,Arial,sans-serif" font-size="13" font-weight="700" fill="#2B1B17">Yakıt Verimliliği (mpg) vs Ağırlık (wt) — OLS Doğrusu (R² = 0,753)</text>
+        <line x1="68" y1="250" x2="604" y2="250" stroke="rgba(43,27,23,0.22)" stroke-width="1.2"/>
+        <line x1="68" y1="54" x2="68" y2="250" stroke="rgba(43,27,23,0.22)" stroke-width="1.2"/>
+        <polygon points="102,84 568,208 568,236 102,118" fill="#8B1E1E" fill-opacity="0.10"/>
+        <line x1="102" y1="101" x2="568" y2="222" stroke="#8B1E1E" stroke-width="2.6"/>
+        <circle cx="115" cy="96" r="5" fill="#2B1B17"/><circle cx="138" cy="112" r="5" fill="#2B1B17"/>
+        <circle cx="164" cy="122" r="5" fill="#8B1E1E"/><circle cx="195" cy="134" r="5" fill="#8B1E1E"/>
+        <circle cx="232" cy="148" r="5" fill="#8B1E1E"/><circle cx="268" cy="150" r="5" fill="#2B1B17"/>
+        <circle cx="295" cy="164" r="5" fill="#8B1E1E"/><circle cx="332" cy="176" r="5" fill="#8B1E1E"/>
+        <circle cx="364" cy="182" r="5" fill="#8B1E1E"/><circle cx="408" cy="196" r="5" fill="#2B1B17"/>
+        <circle cx="452" cy="194" r="5" fill="#8B1E1E"/><circle cx="496" cy="216" r="5" fill="#8B1E1E"/>
+        <circle cx="534" cy="226" r="5" fill="#2B1B17"/><circle cx="556" cy="218" r="5" fill="#2B1B17"/>
+        <text x="336" y="276" text-anchor="middle" font-size="11" fill="#5C4D49">Araç Ağırlığı (1000 lb)</text>
+        <text x="24" y="152" text-anchor="middle" font-size="11" fill="#5C4D49" transform="rotate(-90 24 152)">mpg</text>
       </svg>`;
     }
     return `<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Penguen PCA biplot grafiği">
       <rect width="640" height="300" fill="#FFFFFF"/>
-      <text x="28" y="28" font-family="-apple-system,Arial,sans-serif" font-size="13" font-weight="700" fill="#0A0C0E">Palmer Penguenleri — PCA Biplot (PC1: %68,8 · PC2: %19,3)</text>
-      <line x1="68" y1="154" x2="604" y2="154" stroke="#CBD5E1" stroke-dasharray="4,4"/>
-      <line x1="336" y1="54" x2="336" y2="254" stroke="#CBD5E1" stroke-dasharray="4,4"/>
-      <circle cx="218" cy="118" r="5" fill="#3A7374"/><circle cx="236" cy="132" r="5" fill="#3A7374"/>
-      <circle cx="198" cy="144" r="5" fill="#3A7374"/><circle cx="252" cy="114" r="5" fill="#3A7374"/>
-      <circle cx="224" cy="162" r="5" fill="#3A7374"/><circle cx="240" cy="176" r="5" fill="#3A7374"/>
-      <circle cx="318" cy="192" r="5" fill="#A37632"/><circle cx="334" cy="212" r="5" fill="#A37632"/>
-      <circle cx="304" cy="208" r="5" fill="#A37632"/><circle cx="352" cy="198" r="5" fill="#A37632"/>
-      <circle cx="446" cy="108" r="5" fill="#0A0C0E"/><circle cx="468" cy="126" r="5" fill="#0A0C0E"/>
-      <circle cx="484" cy="96" r="5" fill="#0A0C0E"/><circle cx="452" cy="138" r="5" fill="#0A0C0E"/>
-      <circle cx="496" cy="118" r="5" fill="#0A0C0E"/><circle cx="432" cy="116" r="5" fill="#0A0C0E"/>
-      <line x1="336" y1="154" x2="438" y2="112" stroke="#DC2626" stroke-width="1.8"/>
-      <line x1="336" y1="154" x2="254" y2="196" stroke="#DC2626" stroke-width="1.8"/>
-      <text x="444" y="108" font-size="10" font-weight="700" fill="#DC2626">Yüzgeç Uzunluğu</text>
-      <text x="172" y="208" font-size="10" font-weight="700" fill="#DC2626">Gaga Derinliği</text>
-      <text x="336" y="276" text-anchor="middle" font-size="11" fill="#475569">PC1 (%68,8 Açıklanan Varyans)</text>
+      <text x="28" y="28" font-family="-apple-system,Arial,sans-serif" font-size="13" font-weight="700" fill="#2B1B17">Palmer Penguenleri — PCA Biplot (PC1: %68,8 · PC2: %19,3)</text>
+      <line x1="68" y1="154" x2="604" y2="154" stroke="rgba(43,27,23,0.2)" stroke-dasharray="4,4"/>
+      <line x1="336" y1="54" x2="336" y2="254" stroke="rgba(43,27,23,0.2)" stroke-dasharray="4,4"/>
+      <circle cx="218" cy="118" r="5" fill="#8B1E1E"/><circle cx="236" cy="132" r="5" fill="#8B1E1E"/>
+      <circle cx="198" cy="144" r="5" fill="#8B1E1E"/><circle cx="252" cy="114" r="5" fill="#8B1E1E"/>
+      <circle cx="224" cy="162" r="5" fill="#8B1E1E"/><circle cx="240" cy="176" r="5" fill="#8B1E1E"/>
+      <circle cx="318" cy="192" r="5" fill="#5C4D49"/><circle cx="334" cy="212" r="5" fill="#5C4D49"/>
+      <circle cx="304" cy="208" r="5" fill="#5C4D49"/><circle cx="352" cy="198" r="5" fill="#5C4D49"/>
+      <circle cx="446" cy="108" r="5" fill="#2B1B17"/><circle cx="468" cy="126" r="5" fill="#2B1B17"/>
+      <circle cx="484" cy="96" r="5" fill="#2B1B17"/><circle cx="452" cy="138" r="5" fill="#2B1B17"/>
+      <circle cx="496" cy="118" r="5" fill="#2B1B17"/><circle cx="432" cy="116" r="5" fill="#2B1B17"/>
+      <line x1="336" y1="154" x2="438" y2="112" stroke="#8B1E1E" stroke-width="1.8"/>
+      <line x1="336" y1="154" x2="254" y2="196" stroke="#8B1E1E" stroke-width="1.8"/>
+      <text x="444" y="108" font-size="10" font-weight="700" fill="#8B1E1E">Yüzgeç Uzunluğu</text>
+      <text x="172" y="208" font-size="10" font-weight="700" fill="#8B1E1E">Gaga Derinliği</text>
+      <text x="336" y="276" text-anchor="middle" font-size="11" fill="#5C4D49">PC1 (%68,8 Açıklanan Varyans)</text>
     </svg>`;
   }
 

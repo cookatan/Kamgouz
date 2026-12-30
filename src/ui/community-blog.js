@@ -91,7 +91,7 @@
 
   function renderVisualPreview(post, storage) {
     if (post.chartImageDataUrl && String(post.chartImageDataUrl).startsWith('data:image/')) {
-      return `<img src="${esc(post.chartImageDataUrl)}" alt="${esc(post.title)}" class="blog-visual-img" loading="lazy" />`;
+      return `<img src="${esc(post.chartImageDataUrl)}" alt="${esc(post.title)}" class="blog-visual-img" width="640" height="360" loading="lazy" decoding="async" />`;
     }
     if (post.chartSvg) {
       const clean = storage ? storage.sanitizeSvg(post.chartSvg) : '';
@@ -305,19 +305,19 @@
           </div>
         </div>
 
-        <header class="blog-detail-head">
+      <div class="blog-detail-head">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
             <span class="badge badge-primary">${esc(typeBadge(post.postType))}</span>
             <span class="badge badge-info">${esc(post.category)}</span>
           </div>
-          <h1>${esc(post.title)}</h1>
+          <h2 class="blog-detail-title">${esc(post.title)}</h2>
           <div class="blog-detail-meta">
             <strong>Yazar: ${esc(post.authorDisplay)}</strong>
             <span>Yayın: ${fmtDateTR(post.createdAt)}</span>
             ${post.datasetInfo ? `<span>Veri: ${esc(post.datasetInfo)}</span>` : ''}
           </div>
           ${(post.tags || []).length ? `<div class="blog-tags" style="margin-top:10px;">${post.tags.map(t => `<span class="blog-tag">#${esc(t)}</span>`).join('')}</div>` : ''}
-        </header>
+        </div>
 
         <div class="blog-detail-stage">
           ${renderVisualPreview(post, storage)}

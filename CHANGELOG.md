@@ -10,6 +10,7 @@
 
 | Sürüm | Tarih / Referans | Öne Çıkan Dönüm Noktası | Kapsam / Modül Sayısı |
 | :--- | :--- | :--- | :--- |
+| **`v9.1`** | 2026-12-30 · `main` | Denetim düzeltmeleri: açık tema WebP vitrin + 50/50 WebP promptlar, `<main>`/tek `<h1>`/SEO meta, `2×2` mega-menü, `Tukey HSD` etiket ve ölü kod temizliği | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v9.1` |
 | **`v9.0`** | 2026-12-30 · `main` | 60-30-10 Al & Kırık Beyaz yalnızca açık tema (`#F7F5F2` / `#2B1B17` / `#8B1E1E`), `Fraunces`/`Inter` tipografi, editoryal Hero ve WCAG AA `:focus-visible` cilası | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v9.0` |
 | **`v8.1`** | 2026-12-29 · `main` | Tekil kırık beyaz tema (`#F4F4F0` / `#FFFFFF`), tam tarayıcı Geri/İleri geçmişi (`pushState`/`popstate` + alt görünümler) ve üst bar doğrudan navigasyon düzeltmesi | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v8.1` |
 | **`v8.0`** | 2026-12-29 · `main` | Gerçek `d3.v7.min.js` + TopoJSON haritalar (177 ülke, ABD 50 eyalet, Türkiye 81 il), 360° döndürülebilir 3B küre ve beyaz kağıt üzerinde `Python · Matplotlib` / `R · ggplot2` çıktı stilleri | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v8.0` |
@@ -23,6 +24,21 @@
 | **`v3.0`** | Mimari dönüm noktası (`v4.0` öncesi) | 8 Hacettepe İstatistik eğitim modülü (20 canlı vaka), çok sayfalı arayüz ve özel açılır menüler | 17+ JS modülü |
 | **`v2.0`** | Mimari dönüm noktası (`v3.0` öncesi) | Çoklu-test akademik rapor üretici (PDF/HTML/Word/Quarto) ve 16:9 saf JS PowerPoint (`.pptx`) dışa aktarıcı | 14+ JS modülü |
 | **`v1.0`** | Mimari dönüm noktası (çekirdek) | Sunucusuz istatistiksel analiz, varsayım denetimi, 31 test, 11 karar şeması, Türkçe yorumlayıcı ve R/Python kod üretici | 11 çekirdek JS modülü |
+
+---
+
+## `v9.1` — Denetim Düzeltmeleri, Açık Tema WebP Vitrin ve 50/50 WebP Prompt Kütüphanesi
+**Tarih:** 2026-12-30 · **Özet:** 7 kategorili profesyonellik denetiminde tespit edilen tüm Kritik, Orta ve İyileştirme bulguları giderildi; medya varlıkları WebP'ye dönüştürülerek toplam boyut ~%70 azaltıldı.
+
+### Eklenenler & Güncellenenler
+- **Görsel & WebP Optimizasyonu (`assets/media/*.webp`, `assets/prompts/*.webp`):**
+  - Eski koyu tema PNG vitrin görselleri (`2,38 MB`) yeni 60-30-10 açık tema WebP illüstrasyonlarıyla (`117 KB`) değiştirildi; `og-cover.jpg` eklendi.
+  - 6 yeni AI prompt görseli (`pm-30, 32, 39, 40, 48, 49`) ve 5 editoryal illüstrasyon (`pm-33, 34, 43, 44, 50`) dahil **50/50** prompt görseli `.webp` formatına (`1,79 MB`) dönüştürüldü.
+- **Erişilebilirlik, SEO & Semantik Yapı (`index.html`, 7 yönlendirme HTML'i, `src/ui/app.js`, `src/ui/community-blog.js`):**
+  - Tekil `<main id="mainContent">`, `.skip-link`, Hero'da tek `<h1>`, dinamik `document.title`, 5 form `aria-label`/`<label>`, mutlak Open Graph/Canonical etiketleri, `script defer` ve Footer (`© 2026 Kamgouz`, `Topluluk`, GitHub bağlantısı) eklendi.
+- **UI/UX, Grafik & Kod Temizliği (`styles/main.css`, `src/viz/charts.js`, `src/viz/d3-gallery-renderers.js`, `src/io/storage-manager.js`):**
+  - `.topbar-inner` `1360px` hizalaması, opak `2×2` `Araçlar` mega-menüsü, `:active` durumları, `#pasteErrorBox` satır içi hata doğrulaması, `Tukey HSD` sağ etiket ayrışması, `768px` 2 sütunlu D3 kart önizleme dengesi, Topluluk SVG palet uyumu ve ölü Hero JS/CSS temizliği yapıldı.
+- **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v9.1`) ve `dist/Kamgouz-Mobil-TekDosya.html` (`2,76 MB`) güncellendi.
 
 ---
 

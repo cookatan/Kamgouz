@@ -2015,7 +2015,10 @@
     const k = item.kind;
     const isColorbarChart = item.category === 'Maps' || k === 'choropleth' || k === 'spike-map' || k === 'cartogram' || k === 'bubble-map' || k === 'geo-projection' || k === 'heatmap' || k === 'calendar' || (k === 'hexbin' && item.id.includes('state'));
     const isLegendChart = !isColorbarChart && (k === 'scatter' || k === 'bubble' || k === 'interactive-brush' || k === 'kde' || k === 'grouped-bar' || k === 'stacked-bar' || k === 'marimekko' || k === 'diverging-bar' || k === 'candlestick' || (k === 'multi-line' && !item.id.includes('parallel')) || k === 'stacked-area' || k === 'streamgraph' || k === 'pie' || k === 'donut' || k === 'radar' || k === 'force' || k === 'edge-bundling' || k === 'chord' || k === 'treemap' || k === 'sunburst' || k === 'circle-pack' || k === 'icicle' || k === 'radial-tree' || item.id.includes('cleveland') || item.id.includes('difference'));
-    const pad = isFull ? { t: 58, r: isColorbarChart ? 96 : (isLegendChart ? 148 : 28), b: 54, l: 64 } : { t: 14, r: 12, b: 22, l: 32 };
+    const isAxisFreeThumb = item.category === 'Maps' || ['choropleth', 'spike-map', 'cartogram', 'bubble-map', 'geo-projection', 'treemap', 'sunburst', 'icicle', 'circle-pack', 'pie', 'donut', 'radar', 'sankey', 'chord', 'force', 'arc', 'edge-bundling'].includes(k);
+    const pad = isFull
+      ? { t: 58, r: isColorbarChart ? 96 : (isLegendChart ? 148 : 28), b: 54, l: 64 }
+      : (isAxisFreeThumb ? { t: 14, r: 18, b: 16, l: 18 } : { t: 14, r: 18, b: 22, l: 30 });
 
     let res;
     if (item.category === 'Maps' || k === 'choropleth' || k === 'spike-map' || k === 'cartogram' || k === 'bubble-map' || k === 'geo-projection' || (k === 'hexbin' && item.id.includes('state'))) {

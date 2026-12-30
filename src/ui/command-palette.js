@@ -415,8 +415,12 @@
       const reason = ev && ev.detail && ev.detail.reason;
       if (reason === 'posts' || reason === 'hydrate' || reason === 'auth' || reason === 'reset') {
         cachedItems = null;
+        const { status } = getEls();
+        if (status && !isOpen) status.textContent = `Toplam ${getIndex().length} kayıt`;
       }
     });
+    const { status } = getEls();
+    if (status) status.textContent = `Toplam ${getIndex().length} kayıt`;
   }
 
   return {
