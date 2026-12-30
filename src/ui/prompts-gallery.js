@@ -57,7 +57,7 @@
       return `
       <article class="pm-card">
         <div class="pm-thumb" data-pm-zoom="${esc(item.id)}" role="button" tabindex="0" aria-label="${esc(item.code)} görselini büyüt">
-          <img src="${esc(item.image)}?v=9.1" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" width="640" height="480" loading="lazy" decoding="async" />
+          <img src="${esc(item.image)}?v=9.2" alt="${esc(item.code)} — ${esc(item.desc)}" class="pm-img" width="640" height="480" loading="lazy" decoding="async" />
           <span class="pm-thumb-code">${esc(item.code)}</span>
           <span class="pm-thumb-fmt">${esc(item.format)}</span>
         </div>
@@ -251,7 +251,7 @@
       lb.querySelector('#pm-lb-code').textContent = `${item.code} (${item.format})`;
       lb.querySelector('#pm-lb-cat').textContent = item.catLabel;
       const img = lb.querySelector('#pm-lb-img');
-      img.src = `${item.image}?v=9.1`;
+      img.src = `${item.image}?v=9.2`;
       img.alt = `${item.code} — ${item.desc}`;
       lb.querySelector('#pm-lb-desc').textContent = item.desc;
       lb.querySelector('#pm-lb-prompt').textContent = item.prompt;

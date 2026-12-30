@@ -10,6 +10,7 @@
 
 | Sürüm | Tarih / Referans | Öne Çıkan Dönüm Noktası | Kapsam / Modül Sayısı |
 | :--- | :--- | :--- | :--- |
+| **`v9.2`** | 2026-12-30 · `main` | Ek kalite standartları: `0.2s cubic-bezier(0.4, 0, 0.2, 1)` motion disiplini, kutu-içinde-kutu temizliği, bölüm başına tek `#8B1E1E` buton, `65ch` satır sınırı ve mobil A4 tablo kaydırma | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v9.2` |
 | **`v9.1`** | 2026-12-30 · `main` | Denetim düzeltmeleri: açık tema WebP vitrin + 50/50 WebP promptlar, `<main>`/tek `<h1>`/SEO meta, `2×2` mega-menü, `Tukey HSD` etiket ve ölü kod temizliği | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v9.1` |
 | **`v9.0`** | 2026-12-30 · `main` | 60-30-10 Al & Kırık Beyaz yalnızca açık tema (`#F7F5F2` / `#2B1B17` / `#8B1E1E`), `Fraunces`/`Inter` tipografi, editoryal Hero ve WCAG AA `:focus-visible` cilası | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v9.0` |
 | **`v8.1`** | 2026-12-29 · `main` | Tekil kırık beyaz tema (`#F4F4F0` / `#FFFFFF`), tam tarayıcı Geri/İleri geçmişi (`pushState`/`popstate` + alt görünümler) ve üst bar doğrudan navigasyon düzeltmesi | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v8.1` |
@@ -24,6 +25,19 @@
 | **`v3.0`** | Mimari dönüm noktası (`v4.0` öncesi) | 8 Hacettepe İstatistik eğitim modülü (20 canlı vaka), çok sayfalı arayüz ve özel açılır menüler | 17+ JS modülü |
 | **`v2.0`** | Mimari dönüm noktası (`v3.0` öncesi) | Çoklu-test akademik rapor üretici (PDF/HTML/Word/Quarto) ve 16:9 saf JS PowerPoint (`.pptx`) dışa aktarıcı | 14+ JS modülü |
 | **`v1.0`** | Mimari dönüm noktası (çekirdek) | Sunucusuz istatistiksel analiz, varsayım denetimi, 31 test, 11 karar şeması, Türkçe yorumlayıcı ve R/Python kod üretici | 11 çekirdek JS modülü |
+
+---
+
+## `v9.2` — Ek Kalite ve Ürün Standartları (Motion, Anti-Pattern ve `65ch` Disiplini)
+**Tarih:** 2026-12-30 · **Özet:** Hareket geçişleri `0.2s cubic-bezier(0.4, 0, 0.2, 1)` ile standartlaştırıldı; kutu-içinde-kutu katmanları düzleştirildi, bölüm başına tek `#8B1E1E` birincil buton kuralı uygulandı ve paragraflar `65ch` ile sınırlandı.
+
+### Eklenenler & Güncellenenler
+- **Motion Disiplini (`styles/main.css`):** `--ease-smooth: cubic-bezier(0.4, 0, 0.2, 1)`, sürekli `.d3-thumb-anim` `infinite` döngüsü kaldırıldı, `prefers-reduced-motion` korundu.
+- **Anti-Pattern & Okunabilirlik (`index.html`, `styles/main.css`, `education.js`, `community-blog.js`):**
+  - `.hero-spec-panel`, `.showcase-media-split`, `.edu-goals`, `.chart-meta-box`, `.a4-wrap` ve `.prep-section` iç içe kart katmanları düzleştirildi.
+  - İkincil butonlar çerçeveli (`outline`) / `.k-text-link` yapıldı; her bölümde en fazla tek dolgulu `#8B1E1E` birincil buton bırakıldı ve `"Turkuaz = Seçilen Yol"` rozeti `"Koyu Al = Seçilen Yol"` olarak güncellendi.
+  - Paragraf ve uzun metinlere `max-width: 65ch` eklendi; `.rpt-table-block` `overflow-x: auto` ile `390px` mobil A4 tablo kırpılması giderildi.
+- **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v9.2`) ve `dist/Kamgouz-Mobil-TekDosya.html` güncellendi.
 
 ---
 

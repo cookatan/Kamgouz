@@ -850,7 +850,7 @@
 
         <div class="edu-pager">
           ${prevMod ? `<button type="button" class="btn" id="btnEduPrev">← ${esc(prevMod.shortTitle)}</button>` : '<span></span>'}
-          ${nextMod ? `<button type="button" class="btn btn-primary" id="btnEduNext">${esc(nextMod.shortTitle)} →</button>` : '<span></span>'}
+          ${nextMod ? `<button type="button" class="btn" id="btnEduNext">${esc(nextMod.shortTitle)} →</button>` : '<span></span>'}
         </div>
       `;
 

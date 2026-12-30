@@ -187,7 +187,7 @@
         <div>
           <div class="k-eyebrow">TOPLULUK &amp; ARAŞTIRMA GÜNLÜĞÜ</div>
           <h2 class="k-h2" style="margin:6px 0 8px;">Veri Analizi, Grafik ve Rapor Paylaşımları</h2>
-          <p class="k-muted" style="margin:0;max-width:660px;">Kendi verinizle oluşturduğunuz grafik çıktılarını, R ve Python kodlarını, çalışmanızın ne üzerine yapıldığını ve bulgularınızı paylaşın. Telefon numaranız hiçbir zaman görüntülenmez; dilerseniz yalnızca kullanıcı adınız görünür.</p>
+          <p class="k-muted" style="margin:0;">Kendi verinizle oluşturduğunuz grafik çıktılarını, R ve Python kodlarını, çalışmanızın ne üzerine yapıldığını ve bulgularınızı paylaşın. Telefon numaranız hiçbir zaman görüntülenmez; dilerseniz yalnızca kullanıcı adınız görünür.</p>
         </div>
         <div class="blog-hero-actions">
           ${user
@@ -353,7 +353,7 @@
           </section>` : ''}
 
         <div class="blog-engage-bar">
-          <button type="button" class="btn btn-sm ${isLiked ? 'btn-primary' : ''}" id="btnBlogLike">${isLiked ? 'Beğenildi' : 'Beğen'} (${(post.likedBy || []).length})</button>
+          <button type="button" class="btn btn-sm ${isLiked ? 'btn-teal' : ''}" id="btnBlogLike">${isLiked ? 'Beğenildi' : 'Beğen'} (${(post.likedBy || []).length})</button>
           <span style="font-size:12.5px;color:var(--text-secondary);">${(post.comments || []).length} yorum</span>
         </div>
 

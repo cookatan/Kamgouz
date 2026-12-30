@@ -46,7 +46,17 @@
 
 ---
 
-## 5. `v9.1` — Denetim Düzeltmeleri, Açık Tema WebP Vitrin & 50/50 WebP Promptlar — `[TAMAMLANDI]`
+## 5. `v9.2` — Ek Kalite ve Ürün Standartları (Motion, Anti-Pattern & `65ch`) — `[TAMAMLANDI]`
+- [x] **Hareket (Motion) Disiplini (`styles/main.css`):** Tüm geçişler `0.2s cubic-bezier(0.4, 0, 0.2, 1)` standardına alındı; sürekli döngüsel `.d3-thumb-anim` (`infinite`) animasyonu kaldırıldı ve `@media (prefers-reduced-motion: reduce)` korundu.
+- [x] **Anti-Pattern Temizliği (`index.html`, `styles/main.css`, `education.js`, `community-blog.js`):**
+  - *Kutu İçinde Kutu Yasağı:* `.hero-spec-panel`, `.showcase-media-split`, `.edu-goals`, `.chart-meta-box`, `.a4-wrap` ve `.prep-section` iç içe kart katmanları düzleştirildi; `.blog-card` tek katmanlı editoryal kart haline getirildi.
+  - *Bölüm Başına Tek Birincil (`#8B1E1E`) Buton:* İkincil butonlar çerçeveli (`outline`) veya `.k-text-link` yapıldı; `#home-curriculum`, `.report-context-bar`, `#tab-rpt-tables`, `#dataPrepDrawer`, `Analiz` ve `Eğitim` görünümlerinde aynı anda en fazla 1 dolgulu `#8B1E1E` buton görünür kılındı.
+  - *`max-width: 65ch` Okunabilirlik & Mobil Tablo Taşması:* Tüm paragraflar `65ch` ile sınırlandı; `.rpt-table-block` içine `overflow-x: auto` eklenerek `390px` mobilde A4 rapor tablolarının kırpılması önlendi.
+- [x] **Doğrulama & Tek Dosya:** `sw.js` (`kamgouz-pwa-v9.2`), `dist/Kamgouz-Mobil-TekDosya.html`, WebKit `jsc` ve canlı tarayıcı (`1440×900` & `390×844`) sıfır hata ile doğrulandı.
+
+---
+
+## 5A. `v9.1` — Denetim Düzeltmeleri, Açık Tema WebP Vitrin & 50/50 WebP Promptlar — `[TAMAMLANDI]`
 - [x] **Görseller & WebP Optimizasyonu:** Eski koyu tema PNG vitrin görselleri (`2,38 MB`) yeni 60-30-10 açık tema `assets/media/showcase-workspace.webp` (`35 KB`) + `engine-architecture.webp` (`82 KB`) ve `og-cover.jpg` ile değiştirildi; kalan 11 prompt slotu tamamlanarak **50/50** prompt görseli `.webp` formatına (`1,79 MB`) dönüştürüldü.
 - [x] **Erişilebilirlik (A11y) & SEO:** Tekil `<main id="mainContent">`, `.skip-link`, Hero'da tek görünür `<h1>`, dinamik `document.title`, 5 eksik form `aria-label`/`<label>`, mutlak `og:image`/`canonical`/`twitter:card`, 7 yönlendirme HTML meta etiketleri ve Footer (`© 2026 Kamgouz`, `Topluluk`, GitHub linki) tamamlandı.
 - [x] **UI/UX & Grafik Düzeltmeleri:** `.topbar-inner` `1360px` hizalaması, opak `2×2` `Araçlar` mega-menüsü, `:active` durumları, `#pasteErrorBox` satır içi hata kutusu, `Tukey HSD` sağ etiket ayrışması, `768px` 2 sütunlu D3 galeri önizleme dengesi, Topluluk örnek SVG paleti (`#8B1E1E`/`#2B1B17`) ve ölü Hero JS/CSS temizliği uygulandı.
