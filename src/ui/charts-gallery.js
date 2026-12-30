@@ -25,10 +25,11 @@
   let activeGlobeOverride = null;
 
   function renderPlotStyleControls(rend) {
-    const cur = (rend && typeof rend.getPlotTheme === 'function') ? rend.getPlotTheme() : 'matplotlib';
+    const cur = (rend && typeof rend.getPlotTheme === 'function') ? rend.getPlotTheme() : 'kamgouz';
     return `
       <div class="d3-plot-style-bar" role="group" aria-label="Bilimsel Çıktı Stili">
         <span class="d3-style-lbl">Çıktı Stili:</span>
+        <button type="button" class="k-pill ${cur === 'kamgouz' ? 'active' : ''}" data-plot-style="kamgouz">Kamgouz · Editoryal</button>
         <button type="button" class="k-pill ${cur === 'matplotlib' ? 'active' : ''}" data-plot-style="matplotlib">Python · Matplotlib</button>
         <button type="button" class="k-pill ${cur === 'ggplot2' ? 'active' : ''}" data-plot-style="ggplot2">R · ggplot2</button>
       </div>`;

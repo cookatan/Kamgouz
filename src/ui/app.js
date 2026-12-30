@@ -528,9 +528,9 @@
       if (btn.id === 'btnNavEdu') {
         btn.classList.toggle('active', target === 'education');
       } else if (btn.id === 'btnNavTools') {
-        btn.classList.toggle('active', ['report', 'analysis', 'charts', 'prompts'].includes(target));
-      } else if (btn.id === 'btnNavCommunity') {
-        btn.classList.toggle('active', target === 'community');
+        btn.classList.toggle('active', ['analysis', 'charts', 'prompts', 'community'].includes(target));
+      } else if (btn.id === 'btnNavReport') {
+        btn.classList.toggle('active', target === 'report');
       } else {
         btn.classList.toggle('active', btn.dataset.page === target);
       }
@@ -1202,9 +1202,10 @@
         <div class="chart-code-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <strong>${state.cgCodeLang === 'py' ? 'Python Kodu' : 'R Kodu'}</strong>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:6px;align-items:center;">
               <button type="button" class="k-pill ${state.cgCodeLang === 'r' ? 'active' : ''}" data-cg-lang="r">R</button>
               <button type="button" class="k-pill ${state.cgCodeLang === 'py' ? 'active' : ''}" data-cg-lang="py">Python</button>
+              <button type="button" class="code-copy-btn" data-copy-cg="true">Kopyala</button>
             </div>
           </div>
           <pre>${esc(code)}</pre>
@@ -1215,6 +1216,12 @@
           previewCustomChart();
         });
       });
+      const cgCopyBtn = prev.querySelector('[data-copy-cg]');
+      if (cgCopyBtn) {
+        cgCopyBtn.addEventListener('click', () => {
+          copyToClipboard(code, cgCopyBtn, 'Kopyala');
+        });
+      }
     } catch (err) {
       prev.innerHTML = `<div style="padding:24px;color:var(--danger);font-size:12.5px;">${esc(err.message)}</div>`;
     }
@@ -1374,7 +1381,7 @@
         }
         const canHover = typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches;
         if (canHover || navDrop.classList.contains('open')) {
-          setPage('report');
+          setPage('analysis');
           return;
         }
         closeAllMegaMenus();
@@ -1494,12 +1501,7 @@
     } catch {}
 
     const copyText = (txt, btn, origLabel) => {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(txt).then(() => {
-          btn.textContent = 'Kopyalandı';
-          setTimeout(() => { btn.textContent = origLabel; }, 1600);
-        });
-      }
+      copyToClipboard(txt, btn, origLabel);
     };
     $('btnCopyR').addEventListener('click', () => copyText($('rCodeOutput').textContent, $('btnCopyR'), 'Kodu Kopyala'));
     $('btnCopyCombinedR').addEventListener('click', () => copyText($('combinedRCodeOutput').textContent, $('btnCopyCombinedR'), 'Kodu Kopyala'));
@@ -1744,30 +1746,165 @@
     }
   }
 
+  function copyToClipboard(txt, btn, origLabel) {
+    const done = () => {
+      if (btn) {
+        btn.textContent = 'Kopyalandı';
+        setTimeout(() => { btn.textContent = origLabel || 'Kopyala'; }, 1600);
+      }
+      showToast('Panoya kopyalandı');
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(txt).then(done).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          done();
+        } catch {}
+      });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        done();
+      } catch {}
+    }
+  }
+
   function initPalantirHome() {
-    document.querySelectorAll('a[href="#home-showcase"]').forEach(a => {
-      a.addEventListener('click', e => {
+    document.querySelectorAll('[data-scroll-about]').forEach(btn => {
+      btn.addEventListener('click', e => {
         e.preventDefault();
-        scrollToTarget('home-showcase');
+        closeTransientOverlays();
+        if (state.page !== 'home') {
+          setPage('home', { noScroll: true });
+          requestAnimationFrame(() => scrollToTarget('home-about'));
+        } else {
+          scrollToTarget('home-about');
+        }
       });
     });
 
-    const SHOWCASE = {
-      all: { title: 'Otomatik Varsayım Denetimi ve Karar Ağacı', desc: 'Normallik, varyans homojenliği ve beklenen frekans denetimlerinin ardından doğru parametrik veya parametrik olmayan testi seçen canlı SVG karar akışı.', page: 'analysis' },
-      decision: { title: '31 İstatistiksel Test İçin Akıllı Karar Şeması', desc: 'Tek örneklemden MANOVA ve kümelemeye kadar 11 etkileşimli karar ağacı üzerinde düğümlere tıklayarak anında test karşılaştırması yapın.', page: 'analysis' },
-      gallery: { title: 'Observable @d3/gallery · 174 Grafik Kataloğu', desc: '14 kategoride 174 görselleştirme; üstte etkileşimli SVG grafik, sayfayı kaydırdığınızda aşağıda R ve Python kodları.', page: 'charts' },
-      report: { title: 'Çoklu Test Birleşik Rapor, Sunum ve R / Python', desc: 'Birden çok testi ve 10 özel grafik türünü tek PDF, Word, PowerPoint (.pptx) ve R/Python betiğinde birleştirin.', page: 'report' }
+    const heroSampleBtn = $('btnHeroSampleReport');
+    if (heroSampleBtn) {
+      heroSampleBtn.addEventListener('click', () => {
+        if (!state.reportQueue.length) fillAutoMultiBundle();
+        setPage('report', { tab: 'tab-rpt-doc' });
+      });
+    }
+
+    const footerInstallBtn = $('btnFooterInstall');
+    if (footerInstallBtn) {
+      footerInstallBtn.addEventListener('click', () => {
+        if ($('installAppModal')) $('installAppModal').classList.add('open');
+      });
+    }
+
+    const HOME_EXAMPLES = {
+      ttest: {
+        sampleKey: 'birthwt',
+        goal: 'compare_2_indep',
+        dataset: 'ÖRNEK VERİ: BIRTHWT (N = 189)',
+        title: 'Bağımsız İki Örneklem Welch t-Testi',
+        verdict: 'H₀ Reddedildi · p = 0,007',
+        verdictClass: 'badge-ok',
+        formula: 't = (x̄₁ − x̄₂) / √(s₁²/n₁ + s₂²/n₂)',
+        rCode: `# Doğum Ağırlığı: Sigara İçen vs İçmeyen Anneler\nshapiro.test(veri$bwt[veri$smoke == "Hayır"])\nshapiro.test(veri$bwt[veri$smoke == "Evet"])\n\n# Varyans homojenliği ve Welch t-testi\nvar.test(bwt ~ smoke, data = veri)\nt.test(bwt ~ smoke, data = veri, var.equal = FALSE)`,
+        pyCode: `import scipy.stats as stats\n\ng0 = veri.loc[veri["smoke"] == "Hayır", "bwt"]\ng1 = veri.loc[veri["smoke"] == "Evet", "bwt"]\n\n# Normallik ve Welch t-testi\nprint(stats.shapiro(g0), stats.shapiro(g1))\nres = stats.ttest_ind(g0, g1, equal_var=False)\nprint(f"t = {res.statistic:.3f}, p = {res.pvalue:.4f}")`,
+        tableHtml: `<table><thead><tr><th>Grup / Ölçüt</th><th class="num">n</th><th class="num">Ortalama</th><th class="num">SS</th><th class="num">t (sd)</th><th class="num">p-değeri</th></tr></thead><tbody><tr><td><strong>Sigara: Hayır</strong></td><td class="num">115</td><td class="num">3055,70</td><td class="num">752,66</td><td class="num" rowspan="2">2,730 (170,1)</td><td class="num" rowspan="2">0,0070**</td></tr><tr><td><strong>Sigara: Evet</strong></td><td class="num">74</td><td class="num">2771,92</td><td class="num">659,63</td></tr></tbody></table>`,
+        interp: 'Sigara kullanmayan annelerin bebeklerinin doğum ağırlığı ortalaması (3055,70 ± 752,66 g), sigara kullananlara göre (2771,92 ± 659,63 g) istatistiksel olarak anlamlı düzeyde daha yüksektir (t(170,1) = 2,730, p = 0,007, Cohen d = 0,396).'
+      },
+      anova: {
+        sampleKey: 'penguins',
+        goal: 'compare_k_indep',
+        dataset: 'ÖRNEK VERİ: PALMER PENGUENS (N = 333)',
+        title: 'Tek Yönlü ANOVA ve Tukey HSD Post-Hoc',
+        verdict: 'H₀ Reddedildi · p < 0,001',
+        verdictClass: 'badge-ok',
+        formula: 'F = KO_Grup / KO_Hata · η² = KT_Grup / KT_Toplam',
+        rCode: `# Üç Penguen Türünde Gaga Uzunluğu Karşılaştırması\nfit <- aov(bill_length_mm ~ species, data = veri)\nsummary(fit)\n\n# İkili farklar için Tukey HSD\nTukeyHSD(fit, conf.level = 0.95)`,
+        pyCode: `import statsmodels.api as sm\nfrom statsmodels.formula.api import ols\nfrom statsmodels.stats.multicomp import pairwise_tukeyhsd\n\nmod = ols("bill_length_mm ~ C(species)", data=veri).fit()\nprint(sm.stats.anova_lm(mod, typ=2))\nprint(pairwise_tukeyhsd(veri["bill_length_mm"], veri["species"]))`,
+        tableHtml: `<table><thead><tr><th>Varyans Kaynağı</th><th class="num">KT</th><th class="num">sd</th><th class="num">KO</th><th class="num">F</th><th class="num">p-değeri</th></tr></thead><tbody><tr class="sig-row"><td><strong>Tür (species)</strong></td><td class="num">7015,4</td><td class="num">2</td><td class="num">3507,7</td><td class="num">397,30</td><td class="num">&lt; 0,0001***</td></tr><tr><td><strong>Hata (Artık)</strong></td><td class="num">2913,5</td><td class="num">330</td><td class="num">8,83</td><td class="num">—</td><td class="num">—</td></tr></tbody></table>`,
+        interp: 'Adelie, Chinstrap ve Gentoo türleri arasında gaga uzunluğu bakımından yüksek düzeyde anlamlı fark vardır (F(2, 330) = 397,30, p < 0,001, η² = 0,707). Tukey HSD sonuçlarına göre üç tür de birbirinden anlamlı biçimde ayrışmaktadır.'
+      },
+      reg: {
+        sampleKey: 'mtcars',
+        goal: 'simple_regression',
+        dataset: 'ÖRNEK VERİ: MTCARS (N = 32)',
+        title: 'Basit Doğrusal Regresyon Modeli',
+        verdict: 'R² = 0,753 · p < 0,001',
+        verdictClass: 'badge-ok',
+        formula: 'Ŷ = b₀ + b₁·X · R² = KT_Reg / KT_Top',
+        rCode: `# Araç Ağırlığının (wt) Yakıt Tüketimine (mpg) Etkisi\nfit <- lm(mpg ~ wt, data = veri)\nsummary(fit)\nconfint(fit, level = 0.95)`,
+        pyCode: `import statsmodels.formula.api as smf\n\nmodel = smf.ols("mpg ~ wt", data=veri).fit()\nprint(model.summary())`,
+        tableHtml: `<table><thead><tr><th>Parametre</th><th class="num">Katsayı (b)</th><th class="num">SH</th><th class="num">t</th><th class="num">p-değeri</th></tr></thead><tbody><tr><td><strong>Sabit (b₀)</strong></td><td class="num">37,285</td><td class="num">1,878</td><td class="num">19,858</td><td class="num">&lt; 0,0001***</td></tr><tr class="sig-row"><td><strong>Ağırlık (wt)</strong></td><td class="num">−5,344</td><td class="num">0,559</td><td class="num">−9,559</td><td class="num">&lt; 0,0001***</td></tr></tbody></table>`,
+        interp: 'Araç ağırlığındaki her 1000 lb artış, galon başına mil (mpg) değerini ortalama 5,344 birim azaltmaktadır (F(1, 30) = 91,38, p < 0,001). Model yakıt tüketimi varyansının %75,3’ünü açıklamaktadır.'
+      }
     };
-    document.querySelectorAll('[data-showcase]').forEach(btn => {
+    let activeHomeEx = 'ttest';
+    let activeHomeLang = 'r';
+
+    const renderHomeExample = () => {
+      const ex = HOME_EXAMPLES[activeHomeEx] || HOME_EXAMPLES.ttest;
+      if ($('homeExampleFormula')) $('homeExampleFormula').textContent = ex.formula;
+      if ($('homeExampleCode')) $('homeExampleCode').textContent = activeHomeLang === 'py' ? ex.pyCode : ex.rCode;
+      if ($('homeExampleDataset')) $('homeExampleDataset').textContent = ex.dataset;
+      if ($('homeExampleTitle')) $('homeExampleTitle').textContent = ex.title;
+      if ($('homeExampleVerdict')) {
+        $('homeExampleVerdict').textContent = ex.verdict;
+        $('homeExampleVerdict').className = `badge ${ex.verdictClass}`;
+      }
+      if ($('homeExampleTableWrap')) $('homeExampleTableWrap').innerHTML = ex.tableHtml;
+      if ($('homeExampleInterpText')) $('homeExampleInterpText').textContent = ex.interp;
+    };
+
+    document.querySelectorAll('[data-home-ex]').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-showcase]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const info = SHOWCASE[btn.dataset.showcase] || SHOWCASE.all;
-        if ($('showcaseTitle')) $('showcaseTitle').textContent = info.title;
-        if ($('showcaseDesc')) $('showcaseDesc').textContent = info.desc;
-        if ($('showcaseActionBtn')) $('showcaseActionBtn').dataset.gotoPage = info.page;
+        activeHomeEx = btn.dataset.homeEx;
+        document.querySelectorAll('[data-home-ex]').forEach(b => b.classList.toggle('active', b === btn));
+        renderHomeExample();
       });
     });
+    document.querySelectorAll('[data-home-lang]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeHomeLang = btn.dataset.homeLang;
+        document.querySelectorAll('[data-home-lang]').forEach(b => b.classList.toggle('active', b === btn));
+        renderHomeExample();
+      });
+    });
+    if ($('btnCopyHomeExample')) {
+      $('btnCopyHomeExample').addEventListener('click', () => {
+        const codeTxt = $('homeExampleCode') ? $('homeExampleCode').textContent : '';
+        copyToClipboard(codeTxt, $('btnCopyHomeExample'), 'Kopyala');
+      });
+    }
+    if ($('btnRunHomeExample')) {
+      $('btnRunHomeExample').addEventListener('click', () => {
+        const ex = HOME_EXAMPLES[activeHomeEx] || HOME_EXAMPLES.ttest;
+        loadSample(ex.sampleKey);
+        if (ex.goal) {
+          state.goal = ex.goal;
+          if ($('goalSelect')) $('goalSelect').value = ex.goal;
+          autoSelectVars();
+          renderDynamicVars();
+          runAndRender();
+        }
+        setPage('analysis');
+      });
+    }
+    renderHomeExample();
 
     const lines = document.querySelectorAll('.reveal-line');
     if (lines.length && typeof IntersectionObserver !== 'undefined') {
@@ -2323,11 +2460,36 @@
     state.slideIdx = Math.min(state.slideIdx, state.slideDeck.slides.length - 1);
 
     $('reportPreviewContainer').innerHTML = report.renderReportPreviewHTML(uModel);
+    renderReportStickyToc(uModel);
     renderSlideStage();
     renderOfficialTables(uModel);
     $('combinedRCodeOutput').textContent = state.rptCodeLang === 'py'
       ? report.buildCombinedPythonScript(uModel)
       : report.buildCombinedRScript(uModel);
+  }
+
+  function renderReportStickyToc(uModel) {
+    const tocEl = $('reportStickyToc');
+    if (!tocEl || !uModel) return;
+    const items = [
+      { target: 'sec-1', label: '1. Giriş', sub: false },
+      { target: 'sec-2', label: '2. Veri İnceleme', sub: false },
+      { target: 'sec-3', label: '3. Analiz ve Problemler', sub: false },
+      { target: 'sec-4', label: '4. Problemlerin İncelenmesi', sub: false },
+      ...(uModel.problems || []).map(p => ({ target: `prob-${p.number}`, label: `4.${p.number} ${p.title}`, sub: true })),
+      { target: 'sec-5', label: '5. Sonuçlar', sub: false }
+    ];
+    tocEl.innerHTML = items.map(it =>
+      `<button type="button" class="sticky-toc-link ${it.sub ? 'is-sub' : ''}" data-rpt-jump="${esc(it.target)}">${esc(it.label)}</button>`
+    ).join('');
+    tocEl.querySelectorAll('[data-rpt-jump]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tocEl.querySelectorAll('.sticky-toc-link').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const el = document.getElementById(btn.dataset.rptJump);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
   }
 
   function renderSlideStage() {

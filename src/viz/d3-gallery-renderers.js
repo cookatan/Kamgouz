@@ -21,6 +21,31 @@
   const PLOT_THEME_KEY = 'kamgouz-plot-style';
 
   const PLOT_THEMES = {
+    kamgouz: {
+      id: 'kamgouz',
+      label: 'Kamgouz · Editoryal',
+      paperBg: '#FFFFFF',
+      panelBg: '#FFFFFF',
+      spineColor: '#2B1B17',
+      spineWidth: 0.9,
+      allSpines: false,
+      gridColor: 'rgba(43, 27, 23, 0.08)',
+      gridWidth: 0.8,
+      minorGrid: false,
+      tickColor: '#2B1B17',
+      ink: '#2B1B17',
+      muted: '#5C4D49',
+      legendBg: '#FFFFFF',
+      legendBorder: '#DDD6CE',
+      titleAlign: 'start',
+      fontSans: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+      fontMono: '"JetBrains Mono", ui-monospace, monospace',
+      palette: ['#8B1E1E', '#2B1B17', '#9E8F8A', '#5C4D49', '#B24C4C', '#4A3733', '#C28D85', '#7A6A65', '#6E1616', '#8C7B75'],
+      primary: '#8B1E1E',
+      accent: '#2B1B17',
+      orange: '#9E8F8A',
+      green: '#5C4D49'
+    },
     matplotlib: {
       id: 'matplotlib',
       label: 'Python · Matplotlib',
@@ -79,14 +104,15 @@
   function getPlotTheme() {
     try {
       const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(PLOT_THEME_KEY) : null;
-      return saved === 'ggplot2' ? 'ggplot2' : 'matplotlib';
+      if (saved === 'matplotlib' || saved === 'ggplot2' || saved === 'kamgouz') return saved;
+      return 'kamgouz';
     } catch {
-      return 'matplotlib';
+      return 'kamgouz';
     }
   }
 
   function setPlotTheme(id) {
-    const next = id === 'ggplot2' ? 'ggplot2' : 'matplotlib';
+    const next = (id === 'matplotlib' || id === 'ggplot2' || id === 'kamgouz') ? id : 'kamgouz';
     try {
       if (typeof localStorage !== 'undefined') localStorage.setItem(PLOT_THEME_KEY, next);
     } catch {}
@@ -94,7 +120,7 @@
   }
 
   function T() {
-    return PLOT_THEMES[getPlotTheme()] || PLOT_THEMES.matplotlib;
+    return PLOT_THEMES[getPlotTheme()] || PLOT_THEMES.kamgouz;
   }
 
   function esc(s) {

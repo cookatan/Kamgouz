@@ -46,7 +46,19 @@
 
 ---
 
-## 5. `v9.2` — Ek Kalite ve Ürün Standartları (Motion, Anti-Pattern & `65ch`) — `[TAMAMLANDI]`
+## 5. `v10.0` — Alan Odaklı İstatistiksel Eğitim, Örnek ve Raporlama Platformu Mimarisi — `[TAMAMLANDI]`
+- [x] **Navbar & 6 Bölümlü Ana Sayfa (`index.html`, `styles/main.css`, `src/ui/app.js`):**
+  - Sade tek satır üst bar: Solda `Kamgouz`, ortada `Eğitimler`, `Uygulamalı Örnekler`, `Raporlama`, `Hakkında`, sağda yardımcı ikonlar ve tek `#8B1E1E` `Rapor Oluştur` CTA butonu.
+  - Hero: Sol değer önerisi + `Eğitimlere Başla` (`#8B1E1E`) & `Örnek Raporu İncele` (outline) butonları; sağda `tabular-nums` metrikli ve vektörel grafikli `#FFFFFF` Mini Rapor Önizleme Kartı.
+  - 4 sütunlu 8 Eğitim Modülü gridi (zorluk rozeti + tahmini süre + özet), Uygulamalı Örnekler (R/Python kod + `Kopyala` + yayın kalitesinde tablo + yorum), 3 sütunlu Raporlama Vitrini, `Hakkında` bölümü ve 4 sütunlu Footer (`© 2026 Kamgouz`).
+- [x] **Veri, Kod ve Grafik Görselleştirme Standartları (`output-palettes.js`, `charts.js`, `d3-gallery-renderers.js`, `charts-gallery.js`, `report-builder.js`):**
+  - Varsayılan `kamgouz_editorial` / `Kamgouz · Editoryal` grafik paleti (`#8B1E1E` ana seri, `#2B1B17` ikincil seri, `#9E8F8A` referans çizgisi, `rgba(43, 27, 23, 0.08)` ızgara).
+  - Tüm istatistik tablolarında dikey çizgisiz yatay yayın düzeni, satır `:hover` vurgusu ve `font-variant-numeric: tabular-nums`; tüm kod bloklarında `JetBrains Mono` ve sağ üstte çalışan `Kopyala` butonu.
+- [x] **Okuma Deneyimi (`education.js`, `app.js`, `styles/main.css`):** Eğitim (`#eduStickyToc`) ve Raporlama (`#reportStickyToc`) sayfalarında masaüstü sabit (`sticky`) İçindekiler çubuğu, `max-width: 65ch` okuma genişliği ve sol kenarı `3px solid #8B1E1E` bilgi/uyarı (`.callout`) kutuları.
+
+---
+
+## 5A. `v9.2` — Ek Kalite ve Ürün Standartları (Motion, Anti-Pattern & `65ch`) — `[TAMAMLANDI]`
 - [x] **Hareket (Motion) Disiplini (`styles/main.css`):** Tüm geçişler `0.2s cubic-bezier(0.4, 0, 0.2, 1)` standardına alındı; sürekli döngüsel `.d3-thumb-anim` (`infinite`) animasyonu kaldırıldı ve `@media (prefers-reduced-motion: reduce)` korundu.
 - [x] **Anti-Pattern Temizliği (`index.html`, `styles/main.css`, `education.js`, `community-blog.js`):**
   - *Kutu İçinde Kutu Yasağı:* `.hero-spec-panel`, `.showcase-media-split`, `.edu-goals`, `.chart-meta-box`, `.a4-wrap` ve `.prep-section` iç içe kart katmanları düzleştirildi; `.blog-card` tek katmanlı editoryal kart haline getirildi.

@@ -805,9 +805,10 @@
     .rpt-hyp{background:${p.softBg};border-left:3.5px solid ${p.accent};padding:8px 12px;border-radius:2px;font-size:12.8px;margin:8px 0;}
     .rpt-table-block{margin:11px 0;}
     .rpt-table-title{font-family:-apple-system,Arial,sans-serif;font-size:12px;font-weight:700;margin-bottom:4px;color:${p.dark};}
-    .rpt-table{width:100%;border-collapse:collapse;font-family:-apple-system,Arial,sans-serif;font-size:11.5px;}
-    .rpt-table th,.rpt-table td{border:1px solid ${p.border};padding:5px 7px;text-align:left;}
-    .rpt-table th{background:${p.primary};font-weight:700;color:#fff;}
+    .rpt-table{width:100%;border-collapse:collapse;font-family:-apple-system,Arial,sans-serif;font-size:11.5px;border-top:1.5px solid ${p.dark};border-bottom:1.5px solid ${p.dark};}
+    .rpt-table th,.rpt-table td{border:none;border-bottom:1px solid ${p.border};padding:6px 8px;text-align:left;font-variant-numeric:tabular-nums;}
+    .rpt-table th{background:${p.softBg};border-bottom:1.5px solid ${p.dark};font-weight:700;color:${p.dark};}
+    .rpt-table tbody tr:hover td{background:${p.softBg};}
     .rpt-table tr.rpt-hi td{background:${p.hiBg};color:${p.hiText};font-weight:600;}
     .apa-table-block{margin:14px 0;}
     .apa-table-title{font-family:-apple-system,Arial,sans-serif;font-size:12px;font-weight:700;color:${p.dark};margin-bottom:5px;}

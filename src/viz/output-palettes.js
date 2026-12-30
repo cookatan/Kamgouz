@@ -17,6 +17,20 @@
 
   const PRESETS = [
     {
+      id: 'kamgouz_editorial',
+      label: 'Kamgouz Editoryal (Koyu Al & Yağız)',
+      primary: '#8B1E1E',
+      secondary: '#2B1B17',
+      accent: '#6E1616',
+      ref: '#9E8F8A',
+      dark: '#2B1B17',
+      border: '#DDD6CE',
+      softBg: '#F7F5F2',
+      hiBg: '#F6ECEB',
+      hiText: '#8B1E1E',
+      series: ['#8B1E1E', '#2B1B17', '#9E8F8A', '#5C4D49', '#B24C4C', '#4A3733', '#C28D85', '#7A6A65']
+    },
+    {
       id: 'classic_academic',
       label: 'Akademik Lacivert ve Arduvaz',
       primary: '#1F4E79',
@@ -96,8 +110,8 @@
     }
   ];
 
-  let activeId = 'classic_academic';
-  let customColors = { primary: '#1D4ED8', accent: '#0F766E' };
+  let activeId = 'kamgouz_editorial';
+  let customColors = { primary: '#8B1E1E', accent: '#2B1B17' };
 
   function normHex(hex, fallback) {
     const s = String(hex || '').trim();

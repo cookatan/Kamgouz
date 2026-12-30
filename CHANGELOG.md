@@ -10,6 +10,7 @@
 
 | Sürüm | Tarih / Referans | Öne Çıkan Dönüm Noktası | Kapsam / Modül Sayısı |
 | :--- | :--- | :--- | :--- |
+| **`v10.0`** | 2026-12-30 · `main` | Alan odaklı platform mimarisi: yeni Navbar + 6 bölümlü Ana Sayfa, `#8B1E1E`/`#2B1B17`/`#9E8F8A` grafik paleti, dikey çizgisiz `tabular-nums` yayın tabloları, kod `Kopyala` butonları ve masaüstü sticky `İçindekiler` | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v10.0` |
 | **`v9.2`** | 2026-12-30 · `main` | Ek kalite standartları: `0.2s cubic-bezier(0.4, 0, 0.2, 1)` motion disiplini, kutu-içinde-kutu temizliği, bölüm başına tek `#8B1E1E` buton, `65ch` satır sınırı ve mobil A4 tablo kaydırma | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v9.2` |
 | **`v9.1`** | 2026-12-30 · `main` | Denetim düzeltmeleri: açık tema WebP vitrin + 50/50 WebP promptlar, `<main>`/tek `<h1>`/SEO meta, `2×2` mega-menü, `Tukey HSD` etiket ve ölü kod temizliği | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v9.1` |
 | **`v9.0`** | 2026-12-30 · `main` | 60-30-10 Al & Kırık Beyaz yalnızca açık tema (`#F7F5F2` / `#2B1B17` / `#8B1E1E`), `Fraunces`/`Inter` tipografi, editoryal Hero ve WCAG AA `:focus-visible` cilası | **32 JS modülü + 4 vendor** · `kamgouz-pwa-v9.0` |
@@ -25,6 +26,22 @@
 | **`v3.0`** | Mimari dönüm noktası (`v4.0` öncesi) | 8 Hacettepe İstatistik eğitim modülü (20 canlı vaka), çok sayfalı arayüz ve özel açılır menüler | 17+ JS modülü |
 | **`v2.0`** | Mimari dönüm noktası (`v3.0` öncesi) | Çoklu-test akademik rapor üretici (PDF/HTML/Word/Quarto) ve 16:9 saf JS PowerPoint (`.pptx`) dışa aktarıcı | 14+ JS modülü |
 | **`v1.0`** | Mimari dönüm noktası (çekirdek) | Sunucusuz istatistiksel analiz, varsayım denetimi, 31 test, 11 karar şeması, Türkçe yorumlayıcı ve R/Python kod üretici | 11 çekirdek JS modülü |
+
+---
+
+## `v10.0` — Alan Odaklı İstatistiksel Eğitim, Örnek ve Raporlama Platformu Mimarisi
+**Tarih:** 2026-12-30 · **Özet:** Platform bilgi mimarisi, grafik renk uyumu, yayın kalitesinde tablolar ve masaüstü okuma deneyimi (`sticky` İçindekiler + `3px solid #8B1E1E` callout) alan odaklı standartlara yükseltildi.
+
+### Eklenenler & Güncellenenler
+- **Navbar & 6 Bölümlü Ana Sayfa (`index.html`, `styles/main.css`, `src/ui/app.js`):**
+  - Üst menü tek satırda `Kamgouz` (sol), `Eğitimler` · `Uygulamalı Örnekler` · `Raporlama` · `Hakkında` (orta) ve yardımcı ikonlar + tek `#8B1E1E` `Rapor Oluştur` CTA (sağ) yapısına kavuşturuldu.
+  - Hero sol sütununa değer önerisi başlığı ve çift aksiyon (`Eğitimlere Başla` + `Örnek Raporu İncele`), sağ sütununa `#FFFFFF` yüzeyli ve `tabular-nums` metrikli **Mini Rapor & Grafik Önizleme Kartı** eklendi.
+  - 4 sütunlu **Eğitim Modülleri** gridi (Başlangıç / Orta / İleri zorluk rozeti ve tahmini süre), **Uygulamalı Örnekler** (R/Python kod + `Kopyala` + dikey çizgisiz özet tablo), **Raporlama Sistemi Vitrini**, **Hakkında** bölümü ve 4 sütunlu **Footer** oluşturuldu.
+- **Grafik Paleti, Tabular Nums ve Yayın Tabloları (`output-palettes.js`, `charts.js`, `d3-gallery-renderers.js`, `charts-gallery.js`, `report-builder.js`):**
+  - Varsayılan grafik paleti `#8B1E1E` (ana seri), `#2B1B17` (karşılaştırma), `#9E8F8A` (referans çizgisi) ve `rgba(43, 27, 23, 0.08)` (ızgara) olarak eşitlendi.
+  - İstatistik tablolarında dikey kenarlıklar kaldırıldı, `tabular-nums` zorunlu kılındı; tüm kod bloklarına `JetBrains Mono` ve sağ üst `Kopyala` butonu eklendi.
+- **Okuma Deneyimi (`education.js`, `app.js`, `styles/main.css`):** Eğitim (`#eduStickyToc`) ve Raporlama (`#reportStickyToc`) ekranlarına masaüstü sabit İçindekiler çubuğu ve `3px solid #8B1E1E` `.callout` kutuları eklendi.
+- **PWA & Tek Dosya:** `sw.js` (`kamgouz-pwa-v10.0`) ve `dist/Kamgouz-Mobil-TekDosya.html` yeniden derlendi.
 
 ---
 

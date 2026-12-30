@@ -35,11 +35,12 @@
   'use strict';
 
   const FALLBACK_PAL = {
-    primary: '#1F4E79',
-    secondary: '#2E75B6',
-    accent: '#B45309',
-    dark: '#1E293B',
-    series: ['#1F4E79', '#2E75B6', '#B45309', '#475569', '#0F766E', '#64748B', '#1D4ED8', '#78350F']
+    primary: '#8B1E1E',
+    secondary: '#2B1B17',
+    accent: '#6E1616',
+    ref: '#9E8F8A',
+    dark: '#2B1B17',
+    series: ['#8B1E1E', '#2B1B17', '#9E8F8A', '#5C4D49', '#B24C4C', '#4A3733', '#C28D85', '#7A6A65']
   };
 
   function getPal() {
@@ -79,10 +80,10 @@
   }
 
   function svgShell(w, h, title, inner) {
-    return `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}" font-family="'DejaVu Sans', Arial, Helvetica, sans-serif">
+    return `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}" font-family="Inter, 'DejaVu Sans', Arial, sans-serif">
       <rect width="${w}" height="${h}" fill="#ffffff" rx="0"/>
-      <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" fill="none" stroke="#CBD5E1" rx="0"/>
-      <text x="${w / 2}" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111111">${esc(title)}</text>
+      <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" fill="none" stroke="#DDD6CE" rx="0"/>
+      <text x="${w / 2}" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2B1B17">${esc(title)}</text>
       ${inner}
     </svg>`;
   }
@@ -95,7 +96,7 @@
     const w = opts.w || 460, h = opts.h || 290;
     const pad = { t: 40, r: 22, b: 48, l: 52 };
     const clean = desc.cleanNumeric(values).values;
-    if (clean.length < 2) return svgShell(w, h, opts.title || 'Histogram', '<text x="230" y="150" text-anchor="middle" fill="#222222">Yetersiz veri</text>');
+    if (clean.length < 2) return svgShell(w, h, opts.title || 'Histogram', '<text x="230" y="150" text-anchor="middle" fill="#2B1B17">Yetersiz veri</text>');
 
     const m = desc.mean(clean), s = desc.sd(clean, 1);
     const minV = Math.min(...clean), maxV = Math.max(...clean);
@@ -118,8 +119,8 @@
 
     let g = '';
     ticks(0, yMax, 4).forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#222222">${dist.fmtTR(t, 3)}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 3)}</text>`;
     });
     densities.forEach((d, i) => {
       const pal = getPal();
@@ -139,16 +140,17 @@
     }
     if (Number.isFinite(opts.refLine) && opts.refLine >= xMin && opts.refLine <= xMax) {
       const pal = getPal();
-      g += `<line x1="${sx(opts.refLine)}" y1="${pad.t}" x2="${sx(opts.refLine)}" y2="${sy(0)}" stroke="${pal.accent}" stroke-width="2" stroke-dasharray="5,3"/>`;
-      g += `<text x="${sx(opts.refLine) + 4}" y="${pad.t + 12}" font-size="10" fill="${pal.accent}" font-weight="700">μ₀=${dist.fmtTR(opts.refLine, 2)}</text>`;
+      const refCol = pal.ref || '#9E8F8A';
+      g += `<line x1="${sx(opts.refLine)}" y1="${pad.t}" x2="${sx(opts.refLine)}" y2="${sy(0)}" stroke="${refCol}" stroke-width="2" stroke-dasharray="5,3"/>`;
+      g += `<text x="${sx(opts.refLine) + 4}" y="${pad.t + 12}" font-size="10" fill="${refCol}" font-weight="700">μ₀=${dist.fmtTR(opts.refLine, 2)}</text>`;
     }
     ticks(xMin, xMax, 5).forEach(t => {
-      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
-    g += `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="#222222" stroke-width="1"/>`;
-    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${sy(0)}" stroke="#222222" stroke-width="1"/>`;
-    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#334155">${esc(opts.xLabel || 'Değer')}</text>`;
-    g += `<text x="14" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 14 ${(pad.t + h - pad.b) / 2})">Yoğunluk</text>`;
+    g += `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${sy(0)}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#5C4D49">${esc(opts.xLabel || 'Değer')}</text>`;
+    g += `<text x="14" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#5C4D49" transform="rotate(-90 14 ${(pad.t + h - pad.b) / 2})">Yoğunluk</text>`;
     return svgShell(w, h, opts.title || 'Histogram ve Normal Eğri', g);
   }
 
@@ -161,7 +163,7 @@
     const pad = { t: 40, r: 22, b: 48, l: 52 };
     const clean = desc.cleanNumeric(values).values.sort((a, b) => a - b);
     const n = clean.length;
-    if (n < 3) return svgShell(w, h, opts.title || 'Normal Q-Q', '<text x="230" y="150" text-anchor="middle" fill="#222222">Yetersiz veri</text>');
+    if (n < 3) return svgShell(w, h, opts.title || 'Normal Q-Q', '<text x="230" y="150" text-anchor="middle" fill="#2B1B17">Yetersiz veri</text>');
 
     const theo = clean.map((_, i) => dist.normalQuantile((i + 1 - 0.375) / (n + 0.25)));
     const [xMin, xMax] = niceDomain(theo[0], theo[n - 1], 0.06);
@@ -179,21 +181,21 @@
 
     let g = '';
     ticks(yMin, yMax, 5).forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     ticks(xMin, xMax, 5).forEach(t => {
-      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     const palQQ = getPal();
     g += `<line x1="${sx(xMin)}" y1="${sy(intercept + slope * xMin)}" x2="${sx(xMax)}" y2="${sy(intercept + slope * xMax)}" stroke="${palQQ.primary}" stroke-width="2.2"/>`;
     for (let i = 0; i < n; i++) {
       g += `<circle cx="${sx(theo[i]).toFixed(1)}" cy="${sy(clean[i]).toFixed(1)}" r="3.4" fill="${palQQ.secondary}" fill-opacity="0.8"/>`;
     }
-    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#334155">Kuramsal Normal Nicelikler</text>`;
-    g += `<text x="14" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 14 ${(pad.t + h - pad.b) / 2})">Örneklem Nicelikleri</text>`;
+    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#5C4D49">Kuramsal Normal Nicelikler</text>`;
+    g += `<text x="14" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#5C4D49" transform="rotate(-90 14 ${(pad.t + h - pad.b) / 2})">Örneklem Nicelikleri</text>`;
     return svgShell(w, h, opts.title || 'Normal Q-Q Grafiği', g);
   }
 
@@ -212,8 +214,8 @@
 
     let g = '';
     ticks(yMin, yMax, 5).forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10.5" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10.5" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
 
     groups.forEach((grp, idx) => {
@@ -243,13 +245,13 @@
       const my = sy(sm.mean);
       g += `<polygon points="${cx},${my - 6} ${cx + 6},${my} ${cx},${my + 6} ${cx - 6},${my}" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"><title>Ortalama: ${dist.fmtTR(sm.mean, 2)}</title></polygon>`;
       g += `<text x="${cx}" y="${h - pad.b + 18}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">${esc(grp.label)}</text>`;
-      g += `<text x="${cx}" y="${h - pad.b + 33}" text-anchor="middle" font-size="10" fill="#222222">(n=${sm.n})</text>`;
+      g += `<text x="${cx}" y="${h - pad.b + 33}" text-anchor="middle" font-size="10" fill="#2B1B17">(n=${sm.n})</text>`;
     });
 
-    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">${esc(opts.yLabel || 'Değer')}</text>`;
-    g += `<text x="${w - pad.r}" y="${pad.t - 10}" text-anchor="end" font-size="10" fill="#222222">◇ = Ortalama, çizgi = Medyan</text>`;
+    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#5C4D49" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">${esc(opts.yLabel || 'Değer')}</text>`;
+    g += `<text x="${w - pad.r}" y="${pad.t - 10}" text-anchor="end" font-size="10" fill="#2B1B17">◇ = Ortalama, çizgi = Medyan</text>`;
     return svgShell(w, h, opts.title || 'Gruplara Göre Kutu Grafiği ve Dağılım', g);
   }
 
@@ -268,9 +270,10 @@
     const rowH = (h - pad.t - pad.b) / pairs.length;
 
     const palPH = getPal();
-    let g = `<line x1="${sx(0)}" y1="${pad.t}" x2="${sx(0)}" y2="${h - pad.b}" stroke="${palPH.accent}" stroke-width="1.8" stroke-dasharray="4,3"/>`;
+    const refPH = palPH.ref || '#9E8F8A';
+    let g = `<line x1="${sx(0)}" y1="${pad.t}" x2="${sx(0)}" y2="${h - pad.b}" stroke="${refPH}" stroke-width="1.8" stroke-dasharray="4,3"/>`;
     ticks(xMin, xMax, 5).forEach(t => {
-      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     pairs.forEach((p, i) => {
       const cy = pad.t + rowH * (i + 0.5);
@@ -280,8 +283,8 @@
       g += `<circle cx="${sx(p.diff)}" cy="${cy}" r="5" fill="${p.significant ? palPH.accent : col}"/>`;
       g += `<text x="${w - pad.r + 10}" y="${cy + 4}" text-anchor="start" font-size="10" fill="${col}" font-weight="600">${p.significant ? 'Anlamlı' : 'Fark yok'} (${dist.fmtP(p.pAdj)})</text>`;
     });
-    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#334155">Ortalama Farkı (%95 Aile-Bazlı Güven Aralığı)</text>`;
+    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#5C4D49">Ortalama Farkı (%95 Aile-Bazlı Güven Aralığı)</text>`;
     return svgShell(w, h, `${postHoc.name} — İkili Fark Güven Aralıkları`, g);
   }
 
@@ -299,11 +302,11 @@
 
     let g = '';
     ticks(yMin, yMax, 5).forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     ticks(xMin, xMax, 5).forEach(t => {
-      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
 
     if (opts.reg) {
@@ -330,10 +333,10 @@
     for (let i = 0; i < x.length; i++) {
       g += `<circle cx="${sx(x[i]).toFixed(1)}" cy="${sy(y[i]).toFixed(1)}" r="3.6" fill="${palPts.primary}" fill-opacity="0.78"><title>(${dist.fmtTR(x[i], 2)}; ${dist.fmtTR(y[i], 2)})</title></circle>`;
     }
-    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#334155">${esc(opts.xLabel || 'X')}</text>`;
-    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">${esc(opts.yLabel || 'Y')}</text>`;
+    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#5C4D49">${esc(opts.xLabel || 'X')}</text>`;
+    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#5C4D49" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">${esc(opts.yLabel || 'Y')}</text>`;
     return svgShell(w, h, opts.title || 'Serpilme Grafiği', g);
   }
 
@@ -351,20 +354,20 @@
     const sy = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (h - pad.t - pad.b);
 
     const palRes = getPal();
-    let g = `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="${palRes.dark}" stroke-width="1.8" stroke-dasharray="5,3"/>`;
+    let g = `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="${palRes.ref || '#9E8F8A'}" stroke-width="1.8" stroke-dasharray="5,3"/>`;
     ticks(yMin, yMax, 5).forEach(t => {
-      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     ticks(xMin, xMax, 5).forEach(t => {
-      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     for (let i = 0; i < fitted.length; i++) {
       g += `<circle cx="${sx(fitted[i]).toFixed(1)}" cy="${sy(residuals[i]).toFixed(1)}" r="3.5" fill="${palRes.secondary}" fill-opacity="0.78"/>`;
     }
-    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#334155">Tahmin Edilen Değerler (Ŷ)</text>`;
-    g += `<text x="14" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 14 ${(pad.t + h - pad.b) / 2})">Artıklar (e)</text>`;
+    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#5C4D49">Tahmin Edilen Değerler (Ŷ)</text>`;
+    g += `<text x="14" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#5C4D49" transform="rotate(-90 14 ${(pad.t + h - pad.b) / 2})">Artıklar (e)</text>`;
     return svgShell(w, h, opts.title || 'Artıklar vs Tahminler Grafiği', g);
   }
 
@@ -382,8 +385,8 @@
 
     let g = '';
     ticks(yMin, yMax, 5).forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     const palSlp = getPal();
     for (let i = 0; i < x1.length; i++) {
@@ -411,8 +414,8 @@
 
     let g = '';
     ticks(yMin, yMax, 5).forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     const palInt = getPal();
     res.levelsA.forEach((lvA, ai) => {
@@ -431,10 +434,10 @@
     res.levelsB.forEach((lvB, bi) => {
       g += `<text x="${sx(bi)}" y="${h - pad.b + 18}" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">${esc(lvB)}</text>`;
     });
-    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#334155">${esc(res.nameB)}</text>`;
-    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">Ortalama ${esc(yName)}</text>`;
+    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#5C4D49">${esc(res.nameB)}</text>`;
+    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#5C4D49" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">Ortalama ${esc(yName)}</text>`;
     return svgShell(w, h, `Etkileşim Grafiği (${res.nameA} × ${res.nameB})`, g);
   }
 
@@ -450,20 +453,20 @@
     const h = padT + p * cell + padB;
     const palHm = getPal();
     const [pr, pg, pb] = hexToRgb(palHm.primary);
-    const [ar, ag, ab] = hexToRgb(palHm.accent);
+    const [ar, ag, ab] = hexToRgb(palHm.secondary || palHm.accent);
     const color = r => {
-      if (!Number.isFinite(r)) return '#f1f5f9';
+      if (!Number.isFinite(r)) return '#F7F5F2';
       if (r >= 0) {
         const t = r;
-        const R = Math.round(255 - t * (255 - pr));
-        const G = Math.round(255 - t * (255 - pg));
-        const B = Math.round(255 - t * (255 - pb));
+        const R = Math.round(247 - t * (247 - pr));
+        const G = Math.round(245 - t * (245 - pg));
+        const B = Math.round(242 - t * (242 - pb));
         return `rgb(${R},${G},${B})`;
       } else {
         const t = -r;
-        const R = Math.round(255 - t * (255 - ar));
-        const G = Math.round(255 - t * (255 - ag));
-        const B = Math.round(255 - t * (255 - ab));
+        const R = Math.round(247 - t * (247 - ar));
+        const G = Math.round(245 - t * (245 - ag));
+        const B = Math.round(242 - t * (242 - ab));
         return `rgb(${R},${G},${B})`;
       }
     };
@@ -494,8 +497,8 @@
     const barW = Math.min(64, slotW * 0.62);
     let g = '';
     ticks(0, maxV, 4).forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#222222">${Math.round(t)}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#2B1B17">${Math.round(t)}</text>`;
     });
     const palBar = getPal();
     rows.forEach((r, i) => {
@@ -505,7 +508,7 @@
       g += `<text x="${cx}" y="${sy(r.count) - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">${r.count} (%${dist.fmtTR(r.pct, 0)})</text>`;
       g += `<text x="${cx}" y="${h - pad.b + 18}" text-anchor="middle" font-size="10.5" fill="#1e293b">${esc(r.value.slice(0, 12))}</text>`;
     });
-    g += `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="#222222" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="#2B1B17" stroke-width="1"/>`;
     return svgShell(w, h, title || 'Kategori Frekans Dağılımı', g);
   }
 
@@ -519,8 +522,8 @@
     const barW = Math.min(34, (grpW * 0.72) / cCount);
     let g = '';
     ticks(0, maxV, 4).forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#222222">${Math.round(t)}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#2B1B17">${Math.round(t)}</text>`;
     });
     const palCt = getPal();
     cont.rowLabels.forEach((rl, i) => {
@@ -536,7 +539,7 @@
       g += `<rect x="${w - pad.r + 12}" y="${pad.t + j * 22}" width="12" height="12" rx="0" fill="${palCt.series[j % palCt.series.length]}"/>`;
       g += `<text x="${w - pad.r + 30}" y="${pad.t + j * 22 + 10}" font-size="10.5" fill="#1e293b">${esc(cl.slice(0, 12))}</text>`;
     });
-    g += `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="#222222" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="#2B1B17" stroke-width="1"/>`;
     return svgShell(w, h, `Çapraz Tablo Çubuk Grafiği (${rowName} × ${colName})`, g);
   }
 
@@ -562,7 +565,7 @@
       g += `<text x="${sx(i)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10.5" fill="#1e293b">${c.name}</text>`;
     });
     g += `<path d="${pathD}" fill="none" stroke="${palSc.primary}" stroke-width="2.2"/>`;
-    g += `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="#222222" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="#2B1B17" stroke-width="1"/>`;
     return svgShell(w, h, 'PCA Özdeğer (Scree) Grafiği', g);
   }
 
@@ -578,8 +581,8 @@
     const grpList = Array.from(new Set(pca.scores.map(s => s.group).filter(Boolean)));
     const grpColor = new Map(grpList.map((gl, i) => [gl, palBp.series[i % palBp.series.length]]));
 
-    let g = `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="#cbd5e1" stroke-dasharray="3,3"/>`;
-    g += `<line x1="${sx(0)}" y1="${pad.t}" x2="${sx(0)}" y2="${h - pad.b}" stroke="#cbd5e1" stroke-dasharray="3,3"/>`;
+    let g = `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="${palBp.ref || '#9E8F8A'}" stroke-dasharray="3,3"/>`;
+    g += `<line x1="${sx(0)}" y1="${pad.t}" x2="${sx(0)}" y2="${h - pad.b}" stroke="${palBp.ref || '#9E8F8A'}" stroke-dasharray="3,3"/>`;
     pca.scores.forEach(s => {
       const col = s.group ? grpColor.get(s.group) : palBp.secondary;
       g += `<circle cx="${sx(s.pc1).toFixed(1)}" cy="${sy(s.pc2).toFixed(1)}" r="3.6" fill="${col}" fill-opacity="0.78"/>`;
@@ -593,8 +596,8 @@
       g += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(lx)}" y2="${sy(ly)}" stroke="${palBp.accent}" stroke-width="2.1"/>`;
       g += `<text x="${sx(lx * 1.12)}" y="${sy(ly * 1.12)}" text-anchor="middle" font-size="10" font-weight="700" fill="${palBp.primary}">${esc(vn.slice(0, 12))}</text>`;
     });
-    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#334155">TB1 (%${dist.fmtTR(pca.components[0].variancePct, 1)})</text>`;
-    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">TB2 (%${dist.fmtTR(pca.components[1].variancePct, 1)})</text>`;
+    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#5C4D49">TB1 (%${dist.fmtTR(pca.components[0].variancePct, 1)})</text>`;
+    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#5C4D49" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">TB2 (%${dist.fmtTR(pca.components[1].variancePct, 1)})</text>`;
     return svgShell(w, h, 'PCA Biplot (Skorlar + Değişken Yükleri)', g);
   }
 
@@ -626,7 +629,7 @@
     }
     draw(root);
     ticks(0, maxH, 4).forEach(t => {
-      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     const suffix = clusterRes.dendrogramTruncated ? ` (ilk ${nLeaves} gözlem)` : '';
     return svgShell(w, h, `Hiyerarşik Kümeleme Dendrogramı${suffix}`, g);
@@ -640,7 +643,7 @@
     const w = opts.w || 640, h = opts.h || 340;
     const pad = { t: 42, r: 24, b: 56, l: 60 };
     const valid = groups.filter(g => g.values && g.values.length >= 2);
-    if (!valid.length) return svgShell(w, h, opts.title || 'Keman Grafiği', '<text x="320" y="170" text-anchor="middle" fill="#222222">Yetersiz veri</text>');
+    if (!valid.length) return svgShell(w, h, opts.title || 'Keman Grafiği', '<text x="320" y="170" text-anchor="middle" fill="#2B1B17">Yetersiz veri</text>');
     const allVals = valid.flatMap(g => g.values);
     const [yMin, yMax] = niceDomain(Math.min(...allVals), Math.max(...allVals), 0.12);
     const sy = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (h - pad.t - pad.b);
@@ -649,8 +652,8 @@
 
     let g = '';
     ticks(yMin, yMax, 5).forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10.5" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10.5" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
 
     const palVn = getPal();
@@ -680,13 +683,13 @@
       g += `<line x1="${cx - 7}" y1="${sy(sm.median)}" x2="${cx + 7}" y2="${sy(sm.median)}" stroke="${palVn.dark}" stroke-width="2.4"/>`;
       g += `<circle cx="${cx}" cy="${sy(sm.mean)}" r="3.4" fill="${palVn.accent}"/>`;
       g += `<text x="${cx}" y="${h - pad.b + 18}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">${esc(grp.label)}</text>`;
-      g += `<text x="${cx}" y="${h - pad.b + 33}" text-anchor="middle" font-size="10" fill="#222222">(n=${sm.n})</text>`;
+      g += `<text x="${cx}" y="${h - pad.b + 33}" text-anchor="middle" font-size="10" fill="#2B1B17">(n=${sm.n})</text>`;
     });
 
-    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">${esc(opts.yLabel || 'Değer')}</text>`;
-    g += `<text x="${w - pad.r}" y="${pad.t - 10}" text-anchor="end" font-size="10" fill="#222222">● = Ortalama, çizgi = Medyan</text>`;
+    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#5C4D49" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">${esc(opts.yLabel || 'Değer')}</text>`;
+    g += `<text x="${w - pad.r}" y="${pad.t - 10}" text-anchor="end" font-size="10" fill="#2B1B17">● = Ortalama, çizgi = Medyan</text>`;
     return svgShell(w, h, opts.title || 'Keman ve Kutu Grafiği (Violin–Boxplot)', g);
   }
 
@@ -703,7 +706,7 @@
       const margin = tCrit * sm.se;
       return { label: grp.label, n: sm.n, mean: sm.mean, lo: sm.mean - margin, hi: sm.mean + margin, sd: sm.sd };
     });
-    if (!stats.length) return svgShell(w, h, opts.title || 'Ortalama ve %95 GA', '<text x="310" y="165" text-anchor="middle" fill="#222222">Yetersiz veri</text>');
+    if (!stats.length) return svgShell(w, h, opts.title || 'Ortalama ve %95 GA', '<text x="310" y="165" text-anchor="middle" fill="#2B1B17">Yetersiz veri</text>');
     const allY = stats.flatMap(s => [s.lo, s.hi]);
     const [yMin, yMax] = niceDomain(Math.min(...allY), Math.max(...allY), 0.14);
     const sy = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (h - pad.t - pad.b);
@@ -711,8 +714,8 @@
 
     let g = '';
     ticks(yMin, yMax, 5).forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10.5" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10.5" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     const palCi = getPal();
     stats.forEach((s, idx) => {
@@ -724,11 +727,11 @@
       g += `<circle cx="${cx}" cy="${sy(s.mean)}" r="6" fill="${col}" stroke="#fff" stroke-width="1.8"><title>${esc(s.label)} | Ort=${dist.fmtTR(s.mean, 2)} | %95 GA: [${dist.fmtTR(s.lo, 2)}, ${dist.fmtTR(s.hi, 2)}]</title></circle>`;
       g += `<text x="${cx}" y="${sy(s.hi) - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${dist.fmtTR(s.mean, 1)}</text>`;
       g += `<text x="${cx}" y="${h - pad.b + 18}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">${esc(s.label)}</text>`;
-      g += `<text x="${cx}" y="${h - pad.b + 33}" text-anchor="middle" font-size="10" fill="#222222">(n=${s.n})</text>`;
+      g += `<text x="${cx}" y="${h - pad.b + 33}" text-anchor="middle" font-size="10" fill="#2B1B17">(n=${s.n})</text>`;
     });
-    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">${esc(opts.yLabel || 'Ortalama')}</text>`;
+    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#5C4D49" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">${esc(opts.yLabel || 'Ortalama')}</text>`;
     return svgShell(w, h, opts.title || 'Gruplara Göre Ortalama ve %95 Güven Aralığı', g);
   }
 
@@ -744,8 +747,8 @@
     const rowH = (h - pad.t - pad.b) / rows.length;
     let g = '';
     ticks(0, maxV, 4).forEach(t => {
-      g += `<line x1="${sx(t)}" y1="${pad.t}" x2="${sx(t)}" y2="${h - pad.b}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#222222">${Math.round(t)}</text>`;
+      g += `<line x1="${sx(t)}" y1="${pad.t}" x2="${sx(t)}" y2="${h - pad.b}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#2B1B17">${Math.round(t)}</text>`;
     });
     const palLp = getPal();
     rows.forEach((r, i) => {
@@ -756,7 +759,7 @@
       g += `<circle cx="${sx(r.count)}" cy="${cy}" r="6.5" fill="${col}"/>`;
       g += `<text x="${sx(r.count) + 11}" y="${cy + 4}" font-size="10.5" font-weight="700" fill="#0f172a">${r.count} (%${dist.fmtTR(r.pct, 0)})</text>`;
     });
-    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
     return svgShell(w, h, title || 'Kategori Lolipop Grafiği', g);
   }
 
@@ -772,8 +775,8 @@
     const sy = pct => pad.t + (1 - pct / 100) * (h - pad.t - pad.b);
     let g = '';
     [0, 25, 50, 75, 100].forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#222222">%${t}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 8}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#2B1B17">%${t}</text>`;
     });
     const palSt = getPal();
     cont.rowLabels.forEach((rl, i) => {
@@ -798,7 +801,7 @@
       g += `<rect x="${w - pad.r + 12}" y="${pad.t + j * 22}" width="12" height="12" rx="0" fill="${palSt.series[j % palSt.series.length]}"/>`;
       g += `<text x="${w - pad.r + 30}" y="${pad.t + j * 22 + 10}" font-size="10.5" fill="#1e293b">${esc(cl.slice(0, 14))}</text>`;
     });
-    g += `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="#222222" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${sy(0)}" x2="${w - pad.r}" y2="${sy(0)}" stroke="#2B1B17" stroke-width="1"/>`;
     return svgShell(w, h, title || `%100 Yığılmış Çubuk Grafiği (${rowName} × ${colName})`, g);
   }
 
@@ -814,7 +817,7 @@
       const gv = groupCol && groupCol !== '(Yok)' ? String(rows[i][groupCol] ?? '').trim() : 'Tümü';
       if (Number.isFinite(xv) && Number.isFinite(yv) && gv !== '') pts.push({ x: xv, y: yv, g: gv });
     }
-    if (pts.length < 2) return svgShell(620, 340, opts.title || 'Serpilme Grafiği', '<text x="310" y="170" text-anchor="middle" fill="#222222">Yetersiz veri</text>');
+    if (pts.length < 2) return svgShell(620, 340, opts.title || 'Serpilme Grafiği', '<text x="310" y="170" text-anchor="middle" fill="#2B1B17">Yetersiz veri</text>');
     const hasGroup = groupCol && groupCol !== '(Yok)';
     const w = opts.w || 640, h = opts.h || 340;
     const pad = { t: 42, r: hasGroup ? 120 : 24, b: 48, l: 58 };
@@ -828,11 +831,11 @@
 
     let g = '';
     ticks(yMin, yMax, 5).forEach(t => {
-      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="#EDF0F4" stroke-width="0.8"/>`;
-      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<line x1="${pad.l}" y1="${sy(t)}" x2="${w - pad.r}" y2="${sy(t)}" stroke="rgba(43, 27, 23, 0.08)" stroke-width="0.8"/>`;
+      g += `<text x="${pad.l - 7}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     ticks(xMin, xMax, 5).forEach(t => {
-      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#222222">${dist.fmtTR(t, 1)}</text>`;
+      g += `<text x="${sx(t)}" y="${h - pad.b + 16}" text-anchor="middle" font-size="10" fill="#2B1B17">${dist.fmtTR(t, 1)}</text>`;
     });
     // Genel doğrusal eğilim çizgisi
     const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
@@ -841,7 +844,7 @@
     for (let i = 0; i < pts.length; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) * (xs[i] - mx); }
     if (sxx > 0) {
       const b1 = sxy / sxx, b0 = my - b1 * mx;
-      g += `<line x1="${sx(xMin)}" y1="${sy(b0 + b1 * xMin)}" x2="${sx(xMax)}" y2="${sy(b0 + b1 * xMax)}" stroke="${palGs.accent}" stroke-width="1.9" stroke-dasharray="5,3"/>`;
+      g += `<line x1="${sx(xMin)}" y1="${sy(b0 + b1 * xMin)}" x2="${sx(xMax)}" y2="${sy(b0 + b1 * xMax)}" stroke="${palGs.ref || '#9E8F8A'}" stroke-width="1.9" stroke-dasharray="5,3"/>`;
     }
     pts.forEach(p => {
       const c = gColor.get(p.g);
@@ -853,10 +856,10 @@
         g += `<text x="${w - pad.r + 29}" y="${pad.t + 12 + i * 20}" font-size="10.5" fill="#1e293b">${esc(gl.slice(0, 12))}</text>`;
       });
     }
-    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#222222" stroke-width="1"/>`;
-    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#334155">${esc(xCol)}</text>`;
-    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">${esc(yCol)}</text>`;
+    g += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#2B1B17" stroke-width="1"/>`;
+    g += `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#5C4D49">${esc(xCol)}</text>`;
+    g += `<text x="16" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" font-size="11" fill="#5C4D49" transform="rotate(-90 16 ${(pad.t + h - pad.b) / 2})">${esc(yCol)}</text>`;
     return svgShell(w, h, opts.title || (hasGroup ? `${xCol} vs ${yCol} (${groupCol} grubuna göre)` : `${xCol} vs ${yCol} Serpilme Grafiği`), g);
   }
 

@@ -37,7 +37,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles/main.css?v=9.2" />
+  <link rel="stylesheet" href="styles/main.css?v=10.0" />
 </head>
 <body>
   <a href="#mainContent" class="skip-link">Ana içeriğe atla</a>
@@ -55,7 +55,7 @@
       <nav class="main-nav" role="navigation" aria-label="Ana menü">
         <div class="nav-dropdown nav-mega" id="navEduDropdown">
           <button type="button" class="nav-btn nav-drop-trigger" id="btnNavEdu" data-page="education" aria-expanded="false">
-            Eğitim <span class="caret" aria-hidden="true">▾</span>
+            Eğitimler <span class="caret" aria-hidden="true">▾</span>
           </button>
           <div class="nav-mega-sheet" id="navEduMenu" role="menu" aria-label="Eğitim menüsü">
             <div class="nav-mega-inner">
@@ -63,7 +63,7 @@
                 <div class="drawer-section-title">EĞİTİM PLATFORMU</div>
                 <h4>Hacettepe İstatistik Ders Modülleri</h4>
                 <p>İST155/156, İST347, İST373, İST377 ve İST432 kaynaklarına dayalı konu anlatımı, canlı grafikler ve 20 örnek vaka.</p>
-                <button type="button" class="k-btn k-btn-primary k-btn-sm" data-goto-page="education">Eğitim Sayfasına Git →</button>
+                <button type="button" class="k-btn k-btn-ghost k-btn-sm" data-goto-page="education">Eğitim Sayfasına Git →</button>
               </div>
               <div class="nav-mega-edu-grid">
                 <button type="button" class="nav-mega-link" data-open-edu="mod-descriptive" role="menuitem"><span class="idx-num">/0.1</span><div><strong>Betimsel İstatistik &amp; Aykırı Değer</strong><span>Konum, yayılım, çarpıklık ve Tukey çitleri</span></div></button>
@@ -81,32 +81,32 @@
 
         <div class="nav-dropdown nav-mega" id="navToolsDropdown">
           <button type="button" class="nav-btn nav-drop-trigger" id="btnNavTools" aria-expanded="false">
-            Araçlar <span class="nav-count" id="navReportCount">0</span> <span class="caret" aria-hidden="true">▾</span>
+            Uygulamalı Örnekler <span class="caret" aria-hidden="true">▾</span>
           </button>
-          <div class="nav-mega-sheet" id="navToolsMenu" role="menu" aria-label="Araçlar menüsü">
+          <div class="nav-mega-sheet" id="navToolsMenu" role="menu" aria-label="Uygulamalı Örnekler ve Araçlar menüsü">
             <div class="nav-mega-inner">
               <div class="nav-mega-lead">
-                <div class="drawer-section-title">ARAÇLAR STÜDYOSU</div>
+                <div class="drawer-section-title">UYGULAMALI ÖRNEKLER &amp; ARAÇLAR</div>
                 <h4>Analiz, Görselleştirme ve Raporlama</h4>
-                <p>Verinizi yükleyip testleri çalıştırın, birleşik akademik rapor üretin, 174 D3 grafiğini ve 50 görsel promptu inceleyin.</p>
+                <p>Verinizi yükleyip testleri çalıştırın, 174 D3 grafiğini ve 50 görsel promptu inceleyin, topluluk paylaşımlarına katılın.</p>
                 <button type="button" class="k-btn k-btn-ghost k-btn-sm" data-goto-page="analysis">↳ Veri Girişi &amp; Test Motoru</button>
               </div>
               <div class="nav-mega-cards">
-                <button type="button" class="nav-mega-card" data-goto-page="report" role="menuitem">
-                  <span class="idx-num">/0.1 · ARAÇ</span>
-                  <strong>Raporlama</strong>
-                  <p>Çoklu test paketi, A4 akademik rapor, 16:9 sunum, PDF, Word, PPTX ve birleşik R / Python çıktısı.</p>
-                  <span class="nav-mega-cta">Raporlama Aracını Aç →</span>
+                <button type="button" class="nav-mega-card" data-goto-page="analysis" role="menuitem">
+                  <span class="idx-num">/0.1 · MOTOR</span>
+                  <strong>Veri &amp; Test Analizi</strong>
+                  <p>31 istatistiksel test, otomatik varsayım denetimi, karar şeması ve anında R / Python kodu.</p>
+                  <span class="nav-mega-cta">Analiz Motorunu Aç →</span>
                 </button>
                 <button type="button" class="nav-mega-card" data-goto-page="charts" role="menuitem">
-                  <span class="idx-num">/0.2 · ARAÇ</span>
-                  <strong>Grafikler</strong>
-                  <p>Observable @d3/gallery şemasında 14 kategori, 174 etkileşimli SVG grafik ve R / Python kodları.</p>
+                  <span class="idx-num">/0.2 · GRAFİK</span>
+                  <strong>174 D3 Grafiği</strong>
+                  <p>Observable @d3/gallery şemasında 14 kategori, etkileşimli SVG grafik ve R / Python kodları.</p>
                   <span class="nav-mega-cta">174 Grafiği Keşfet →</span>
                 </button>
                 <button type="button" class="nav-mega-card" data-goto-page="prompts" role="menuitem">
-                  <span class="idx-num">/0.3 · ARAÇ</span>
-                  <strong>Promptlar</strong>
+                  <span class="idx-num">/0.3 · ŞABLON</span>
+                  <strong>50 Görsel Prompt</strong>
                   <p>10 kategoride 50 hazır /kod görsel şablonu, 4:3 örnek görsel çıktısı ve kopyalanabilir promptlar.</p>
                   <span class="nav-mega-cta">50 Promptu İncele →</span>
                 </button>
@@ -121,8 +121,12 @@
           </div>
         </div>
 
-        <button type="button" class="nav-btn" id="btnNavCommunity" data-page="community" data-goto-page="community">
-          Topluluk
+        <button type="button" class="nav-btn" id="btnNavReport" data-page="report" data-goto-page="report">
+          Raporlama <span class="nav-count" id="navReportCount">0</span>
+        </button>
+
+        <button type="button" class="nav-btn" id="btnNavAbout" data-scroll-about="true">
+          Hakkında
         </button>
       </nav>
 
@@ -154,6 +158,7 @@
           </svg>
         </button>
       </div>
+      <button type="button" class="k-btn k-btn-primary k-btn-sm topbar-cta" id="btnNavStartReport" data-goto-page="report">Rapor Oluştur</button>
     </div>
     </div>
   </header>
@@ -213,264 +218,366 @@
 
   <main id="mainContent" tabindex="-1">
   <!-- ========================================================================
-       SAYFA 1: ANA SAYFA (Editoryal 60-30-10 Mimarisi)
+       SAYFA 1: ANA SAYFA (Alan Odaklı İstatistiksel Platform Mimarisi)
        ======================================================================== -->
   <section class="page-view active" id="page-home">
-    <!-- BÖLÜM 1: Editoryal Hero (60-30-10 Al & Kırık Beyaz) -->
+    <!-- BÖLÜM 1: Hero & Canlı Mini Rapor Önizleme Kartı -->
     <section class="p-hero" id="home-hero">
       <div class="hero-inner">
         <div class="hero-copy">
-          <div class="hero-top-tag">KAMGOUZ · AKADEMİK İSTATİSTİK VE VERİ ANALİZİ</div>
+          <div class="hero-top-tag">İSTATİSTİKSEL EĞİTİM, UYGULAMA VE RAPORLAMA PLATFORMU</div>
           <h1 class="hero-title">
-            Veriden Karara,<br />
-            <span class="accent-ink">Varsayımdan Kanıta.</span>
+            Veriyi Anlayın, Modelleyin ve <span class="accent-ink">Raporlayın.</span>
           </h1>
           <p class="hero-lead">
-            Otomatik varsayım denetimi, 31 istatistiksel test, 174 D3 görselleştirme ve R / Python kod üretimini tek çalışma alanında birleştiren akademik karar platformu.
+            Otomatik varsayım denetiminden R ve Python kod üretimine, etkileşimli ders modüllerinden yayın kalitesinde APA raporlamaya uzanan akademik çalışma alanı.
           </p>
           <div class="hero-actions">
-            <button type="button" class="k-btn k-btn-primary hero-cta" data-goto-page="analysis">Analiz Stüdyosunu Aç →</button>
+            <button type="button" class="k-btn k-btn-primary hero-cta" data-goto-page="education">Eğitimlere Başla</button>
+            <button type="button" class="k-btn k-btn-ghost hero-cta-secondary" id="btnHeroSampleReport">Örnek Raporu İncele</button>
           </div>
         </div>
 
-        <aside class="hero-spec-panel" aria-label="Platform Yetenek Özeti">
-          <div class="hero-spec-head">ÇALIŞMA ALANI MODÜLLERİ</div>
-          <div class="hero-spec-grid">
-            <button type="button" class="hero-spec-item" data-goto-page="analysis">
-              <strong>31</strong>
-              <span>İstatistiksel Test</span>
-              <small>Otomatik varsayım denetimi</small>
-            </button>
-            <button type="button" class="hero-spec-item" data-goto-page="charts">
-              <strong>174</strong>
-              <span>D3.js Grafiği</span>
-              <small>Python &amp; R çıktı stilleri</small>
-            </button>
-            <button type="button" class="hero-spec-item" data-goto-page="education">
-              <strong>8</strong>
-              <span>Eğitim Modülü</span>
-              <small>20 canlı akademik vaka</small>
-            </button>
-            <button type="button" class="hero-spec-item" data-goto-page="report">
-              <strong>A4</strong>
-              <span>Birleşik Raporlama</span>
-              <small>PDF, Word, PPTX &amp; Quarto</small>
-            </button>
+        <aside class="hero-report-preview" aria-label="Örnek Rapor ve Grafik Önizlemesi">
+          <div class="hrp-head">
+            <div>
+              <span class="hrp-eyebrow">ÖRNEK RAPOR ÖZETİ</span>
+              <strong class="hrp-title">Doğum Ağırlığı Çalışması (N = 189)</strong>
+            </div>
+            <span class="badge badge-primary">APA 7</span>
+          </div>
+
+          <div class="hrp-metrics">
+            <div class="hrp-metric">
+              <span class="hrp-m-lbl">Shapiro–Wilk W</span>
+              <strong class="hrp-m-val">0,986</strong>
+              <small class="hrp-m-sub">p = 0,241 (Normal)</small>
+            </div>
+            <div class="hrp-metric">
+              <span class="hrp-m-lbl">ANOVA F(2, 186)</span>
+              <strong class="hrp-m-val">4,424</strong>
+              <small class="hrp-m-sub">p = 0,013* (Anlamlı)</small>
+            </div>
+            <div class="hrp-metric">
+              <span class="hrp-m-lbl">Etki Büyüklüğü</span>
+              <strong class="hrp-m-val">0,045</strong>
+              <small class="hrp-m-sub">η² (%95 Güven)</small>
+            </div>
+          </div>
+
+          <div class="hrp-chart-box">
+            <svg viewBox="0 0 420 156" width="100%" role="img" aria-label="Grup ortalamaları ve %95 güven aralığı önizleme grafiği" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+              <rect width="420" height="156" fill="#FFFFFF" />
+              <line x1="48" y1="24" x2="404" y2="24" stroke="rgba(43, 27, 23, 0.08)" stroke-width="1" />
+              <line x1="48" y1="56" x2="404" y2="56" stroke="rgba(43, 27, 23, 0.08)" stroke-width="1" />
+              <line x1="48" y1="88" x2="404" y2="88" stroke="rgba(43, 27, 23, 0.08)" stroke-width="1" />
+              <line x1="48" y1="120" x2="404" y2="120" stroke="#2B1B17" stroke-width="1" />
+              <!-- Referans çizgisi (Genel Ortalama) -->
+              <line x1="48" y1="68" x2="404" y2="68" stroke="#9E8F8A" stroke-width="1.3" stroke-dasharray="4,3" />
+              <text x="400" y="63" text-anchor="end" font-size="9.5" fill="#5C4D49" font-weight="600">Genel Ort. 2945 g</text>
+              <!-- Y Ekseni Etiketleri -->
+              <text x="42" y="27" text-anchor="end" font-size="9.5" fill="#5C4D49">3400</text>
+              <text x="42" y="59" text-anchor="end" font-size="9.5" fill="#5C4D49">3100</text>
+              <text x="42" y="91" text-anchor="end" font-size="9.5" fill="#5C4D49">2800</text>
+              <text x="42" y="123" text-anchor="end" font-size="9.5" fill="#5C4D49">2500</text>
+              <!-- Grup 1: Beyaz -->
+              <line x1="114" y1="34" x2="114" y2="64" stroke="#8B1E1E" stroke-width="2.4" />
+              <line x1="106" y1="34" x2="122" y2="34" stroke="#8B1E1E" stroke-width="2" />
+              <line x1="106" y1="64" x2="122" y2="64" stroke="#8B1E1E" stroke-width="2" />
+              <circle cx="114" cy="49" r="5" fill="#8B1E1E" stroke="#FFFFFF" stroke-width="1.5" />
+              <text x="114" y="26" text-anchor="middle" font-size="10" font-weight="700" fill="#8B1E1E">3103 g</text>
+              <text x="114" y="138" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2B1B17">Grup A (n=96)</text>
+              <!-- Grup 2: Siyah -->
+              <line x1="226" y1="62" x2="226" y2="106" stroke="#2B1B17" stroke-width="2.4" />
+              <line x1="218" y1="62" x2="234" y2="62" stroke="#2B1B17" stroke-width="2" />
+              <line x1="218" y1="106" x2="234" y2="106" stroke="#2B1B17" stroke-width="2" />
+              <circle cx="226" cy="84" r="5" fill="#2B1B17" stroke="#FFFFFF" stroke-width="1.5" />
+              <text x="226" y="54" text-anchor="middle" font-size="10" font-weight="700" fill="#2B1B17">2720 g</text>
+              <text x="226" y="138" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2B1B17">Grup B (n=26)</text>
+              <!-- Grup 3: Diğer -->
+              <line x1="338" y1="56" x2="338" y2="92" stroke="#5C4D49" stroke-width="2.4" />
+              <line x1="330" y1="56" x2="346" y2="56" stroke="#5C4D49" stroke-width="2" />
+              <line x1="330" y1="92" x2="346" y2="92" stroke="#5C4D49" stroke-width="2" />
+              <circle cx="338" cy="74" r="5" fill="#5C4D49" stroke="#FFFFFF" stroke-width="1.5" />
+              <text x="338" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#5C4D49">2805 g</text>
+              <text x="338" y="138" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2B1B17">Grup C (n=67)</text>
+            </svg>
+          </div>
+
+          <div class="hrp-footer">
+            <p class="hrp-finding">Tukey HSD post-hoc testine göre Grup A ve Grup C ortalamaları arasında istatistiksel olarak anlamlı fark bulunmuştur (p = 0,023).</p>
+            <button type="button" class="k-text-link" data-goto-page="analysis">Canlı Analizde Aç →</button>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- BÖLÜM 2: Vitrin Karuseli & Filtre Hapları -->
-    <section class="p-section p-showcase" id="home-showcase">
+    <!-- BÖLÜM 2: Eğitim Modülleri (4 Sütunlu Grid) -->
+    <section class="p-section" id="home-modules">
       <div class="p-container">
         <div class="p-section-head">
           <div>
-            <div class="k-eyebrow">01 / PLATFORM VİTRİNİ</div>
-            <h3 class="p-h2">Tek Veri Belleği, Dört Uzman Modül.</h3>
+            <div class="k-eyebrow">01 / EĞİTİM MODÜLLERİ</div>
+            <h2 class="p-h2">Adım Adım İstatistik Müfredatı</h2>
           </div>
-          <div class="showcase-pills" role="tablist">
-            <button type="button" class="k-pill active" data-showcase="all">Tümü</button>
-            <button type="button" class="k-pill" data-showcase="decision">Karar Ağacı</button>
-            <button type="button" class="k-pill" data-showcase="gallery">Grafik Galerisi</button>
-            <button type="button" class="k-pill" data-showcase="report">Raporlama &amp; R/Python</button>
+          <button type="button" class="k-btn k-btn-ghost k-btn-sm" data-goto-page="education">Tüm Eğitimlere Git →</button>
+        </div>
+
+        <div class="home-edu-grid">
+          <article class="home-edu-card">
+            <div class="hec-meta">
+              <span class="edu-lvl-badge" data-level="Başlangıç">Başlangıç</span>
+              <span class="hec-time">15 dk uygulama</span>
+            </div>
+            <h3>Betimsel İstatistik &amp; Aykırı Değer</h3>
+            <p>Konum ve yayılım ölçüleri, çarpıklık, basıklık ve Tukey çitleriyle uç değer tespiti.</p>
+            <div class="hec-foot">
+              <span class="hec-code">İST155 · İST347</span>
+              <button type="button" class="k-text-link" data-open-edu="mod-descriptive">Modülü Aç →</button>
+            </div>
+          </article>
+
+          <article class="home-edu-card">
+            <div class="hec-meta">
+              <span class="edu-lvl-badge" data-level="Başlangıç">Başlangıç</span>
+              <span class="hec-time">20 dk uygulama</span>
+            </div>
+            <h3>Grafiksel Veri Analizi</h3>
+            <p>Dağılım, ilişki ve grup karşılaştırmalarında veri tipine uygun bilimsel grafik seçimi.</p>
+            <div class="hec-foot">
+              <span class="hec-code">İST432 · GVA</span>
+              <button type="button" class="k-text-link" data-open-edu="mod-gva">Modülü Aç →</button>
+            </div>
+          </article>
+
+          <article class="home-edu-card">
+            <div class="hec-meta">
+              <span class="edu-lvl-badge" data-level="Başlangıç">Başlangıç</span>
+              <span class="hec-time">15 dk uygulama</span>
+            </div>
+            <h3>Normallik &amp; Varyans Homojenliği</h3>
+            <p>Shapiro–Wilk, Lilliefors, Bartlett ve Brown–Forsythe Levene ön koşul testleri.</p>
+            <div class="hec-foot">
+              <span class="hec-code">İST347</span>
+              <button type="button" class="k-text-link" data-open-edu="mod-assumptions">Modülü Aç →</button>
+            </div>
+          </article>
+
+          <article class="home-edu-card">
+            <div class="hec-meta">
+              <span class="edu-lvl-badge" data-level="Orta">Orta</span>
+              <span class="hec-time">20 dk uygulama</span>
+            </div>
+            <h3>Hipotez Testleri (Tek &amp; İki Örneklem)</h3>
+            <p>Student t, Welch t, eşleştirilmiş t, Wilcoxon ve Mann–Whitney U karar kuralları.</p>
+            <div class="hec-foot">
+              <span class="hec-code">İST156 · İST347</span>
+              <button type="button" class="k-text-link" data-open-edu="mod-two-sample">Modülü Aç →</button>
+            </div>
+          </article>
+
+          <article class="home-edu-card">
+            <div class="hec-meta">
+              <span class="edu-lvl-badge" data-level="Orta">Orta</span>
+              <span class="hec-time">25 dk uygulama</span>
+            </div>
+            <h3>ANOVA &amp; Çoklu Karşılaştırma</h3>
+            <p>Tek/iki yönlü varyans analizi, Kruskal–Wallis, Friedman, Tukey HSD ve Dunn testleri.</p>
+            <div class="hec-foot">
+              <span class="hec-code">İST347 · İST377</span>
+              <button type="button" class="k-text-link" data-open-edu="mod-anova">Modülü Aç →</button>
+            </div>
+          </article>
+
+          <article class="home-edu-card">
+            <div class="hec-meta">
+              <span class="edu-lvl-badge" data-level="Orta">Orta</span>
+              <span class="hec-time">18 dk uygulama</span>
+            </div>
+            <h3>Kategorik Veri &amp; Çapraz Tablolar</h3>
+            <p>Pearson ki-kare, Cochran beklenen frekans kuralı, Fisher kesin testi ve McNemar.</p>
+            <div class="hec-foot">
+              <span class="hec-code">İST156 · İST377</span>
+              <button type="button" class="k-text-link" data-open-edu="mod-categorical">Modülü Aç →</button>
+            </div>
+          </article>
+
+          <article class="home-edu-card">
+            <div class="hec-meta">
+              <span class="edu-lvl-badge" data-level="İleri">İleri</span>
+              <span class="hec-time">25 dk uygulama</span>
+            </div>
+            <h3>Korelasyon &amp; Regresyon Modelleri</h3>
+            <p>Pearson/Spearman korelasyon, basit/çoklu doğrusal regresyon ve lojistik modelleme.</p>
+            <div class="hec-foot">
+              <span class="hec-code">İST373 · İST377</span>
+              <button type="button" class="k-text-link" data-open-edu="mod-regression">Modülü Aç →</button>
+            </div>
+          </article>
+
+          <article class="home-edu-card">
+            <div class="hec-meta">
+              <span class="edu-lvl-badge" data-level="İleri">İleri</span>
+              <span class="hec-time">25 dk uygulama</span>
+            </div>
+            <h3>Çok Değişkenli İstatistik (PCA &amp; MANOVA)</h3>
+            <p>Temel bileşenler analizi, Hotelling T², tek yönlü MANOVA ve hiyerarşik kümeleme.</p>
+            <div class="hec-foot">
+              <span class="hec-code">İST373 · Çoklu</span>
+              <button type="button" class="k-text-link" data-open-edu="mod-multivariate">Modülü Aç →</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 3: Uygulamalı Örnekler (Kod + Yorumlanmış Çıktı) -->
+    <section class="p-section" id="home-examples">
+      <div class="p-container">
+        <div class="p-section-head">
+          <div>
+            <div class="k-eyebrow">02 / UYGULAMALI ÖRNEKLER</div>
+            <h2 class="p-h2">Teoriden Koda, Koddan Yorumlanmış Çıktıya</h2>
+          </div>
+          <div class="showcase-pills" role="tablist" aria-label="Uygulamalı örnek senaryoları">
+            <button type="button" class="k-pill active" data-home-ex="ttest">Bağımsız t-Testi</button>
+            <button type="button" class="k-pill" data-home-ex="anova">Tek Yönlü ANOVA</button>
+            <button type="button" class="k-pill" data-home-ex="reg">Doğrusal Regresyon</button>
           </div>
         </div>
 
-        <div class="showcase-grid">
-          <div class="showcase-media-box showcase-media-split">
-            <div class="showcase-img-wrap">
-              <img src="assets/media/showcase-workspace.webp" alt="Kamgouz Analiz ve Karar Akışı Vitrini" class="showcase-hero-img" width="1344" height="756" loading="lazy" decoding="async" />
-            </div>
-            <div class="showcase-copy-wrap">
-              <div class="k-eyebrow">ETKİLEŞİMLİ MODÜL VİTRİNİ</div>
-              <h4 id="showcaseTitle">Otomatik Varsayım Denetimi ve Karar Ağacı</h4>
-              <p id="showcaseDesc">Normallik, varyans homojenliği ve beklenen frekans denetimlerinin ardından doğru parametrik veya parametrik olmayan testi seçen canlı SVG karar akışı.</p>
-              <div class="showcase-meta-row">
-                <span class="ph-meta">CANLI İSTATİSTİK MOTORU</span>
-                <button type="button" class="k-btn k-btn-primary k-btn-sm" id="showcaseActionBtn" data-goto-page="analysis">Modülü Aç →</button>
+        <div class="examples-workbench">
+          <div class="ew-code-col">
+            <div class="ew-code-bar">
+              <div class="ew-lang-group">
+                <button type="button" class="k-pill active" data-home-lang="r">R Kodu</button>
+                <button type="button" class="k-pill" data-home-lang="py">Python Kodu</button>
+                <span class="ew-formula-chip" id="homeExampleFormula">t = (x̄₁ − x̄₂) / √(s₁²/n₁ + s₂²/n₂)</span>
               </div>
+              <button type="button" class="code-copy-btn" id="btnCopyHomeExample">Kopyala</button>
+            </div>
+            <pre class="k-code-block" id="homeExampleCode"></pre>
+          </div>
+
+          <div class="ew-output-col">
+            <div class="ew-out-head">
+              <div>
+                <span class="k-eyebrow" id="homeExampleDataset">ÖRNEK VERİ: BIRTHWT (N = 189)</span>
+                <h3 class="ew-out-title" id="homeExampleTitle">Bağımsız İki Örneklem Welch t-Testi</h3>
+              </div>
+              <span class="badge badge-ok" id="homeExampleVerdict">H₀ Reddedildi · p = 0,007</span>
+            </div>
+
+            <div class="table-wrap" id="homeExampleTableWrap"></div>
+
+            <div class="callout" id="homeExampleInterpretation">
+              <h4>Akademik Yorum</h4>
+              <p id="homeExampleInterpText"></p>
+            </div>
+
+            <div class="ew-out-actions">
+              <button type="button" class="k-btn k-btn-ghost k-btn-sm" id="btnRunHomeExample">Analiz Motorunda Çalıştır →</button>
+              <button type="button" class="k-text-link" data-goto-page="charts">174 D3 Grafiğini Keşfet →</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- BÖLÜM 3: Scroll-Reveal Büyük Tipografi Manifesto Blokları -->
-    <section class="p-section p-manifesto" id="home-manifesto">
-      <div class="p-container">
-        <div class="k-eyebrow">02 / MİMARİ YAKLAŞIM</div>
-        <div class="manifesto-stack">
-          <div class="reveal-line">İstatistiksel karar süreçleri tahminlere değil,</div>
-          <div class="reveal-line turq">doğrulanmış varsayımlara dayanır.</div>
-          <div class="reveal-line">Her analiz R ve Python koduyla birebir tekrarlanabilir;</div>
-          <div class="reveal-line">her grafik yayın kalitesinde vektörel üretilir.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BÖLÜM 4: Numaralı /0.1 - /0.5 Platform Dizini -->
-    <section class="p-section p-index-section" id="home-workflow">
-      <div class="p-container">
-        <div class="p-section-head">
-          <div>
-            <div class="k-eyebrow">03 / PLATFORM DİZİNİ</div>
-            <h3 class="p-h2">Çekirdek Yetenekler</h3>
-          </div>
-          <p class="k-muted">Hacettepe Üniversitesi İstatistik Bölümü ders kapsamından beslenen beş temel katman.</p>
-        </div>
-
-        <div class="p-index-list">
-          <div class="p-index-row" data-goto-page="analysis">
-            <span class="idx-num">/0.1</span>
-            <div class="idx-main">
-              <h4>Otomatik Ölçme Düzeyi &amp; Varsayım Motoru</h4>
-              <p>Shapiro–Wilk, Lilliefors, F testi, Bartlett, Levene ve Cochran kuralını saniyeler içinde hesaplar.</p>
-            </div>
-            <span class="idx-cta">Analiz →</span>
-          </div>
-          <div class="p-index-row" data-goto-page="charts">
-            <span class="idx-num">/0.2</span>
-            <div class="idx-main">
-              <h4>Observable @d3/gallery · 174 Grafik Kataloğu</h4>
-              <p>14 kategoride 174 görselleştirme; üstte etkileşimli SVG, aşağıda R ve Python kodu.</p>
-            </div>
-            <span class="idx-cta">Grafikler →</span>
-          </div>
-          <div class="p-index-row" data-goto-page="education">
-            <span class="idx-num">/0.3</span>
-            <div class="idx-main">
-              <h4>8 Modüllü Etkileşimli İstatistik Eğitimi</h4>
-              <p>İST155/156, İST347, İST373, İST377 ve İST432 ders notlarıyla canlı laboratuvar ve 20 vaka.</p>
-            </div>
-            <span class="idx-cta">Eğitim →</span>
-          </div>
-          <div class="p-index-row" data-goto-page="report">
-            <span class="idx-num">/0.4</span>
-            <div class="idx-main">
-              <h4>Çoklu Test Birleşik Rapor ve 16:9 Sunum</h4>
-              <p>PDF, Word (.doc), Quarto (.qmd), PowerPoint (.pptx), R ve Python betiklerini tek tıkla üretir.</p>
-            </div>
-            <span class="idx-cta">Rapor →</span>
-          </div>
-          <div class="p-index-row" id="btnHomeAtlas">
-            <span class="idx-num">/0.5</span>
-            <div class="idx-main">
-              <h4>11 Etkileşimli Karar Şeması Atlası</h4>
-              <p>Tek örneklemden çok değişkenli MANOVA ve PCA'ya tüm karar ağaçlarını tek pencerede inceleyin.</p>
-            </div>
-            <span class="idx-cta">Atlası Aç →</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BÖLÜM 5: Tam Genişlik Medya Bandı -->
-    <section class="p-section p-media-band" id="home-media-band">
-      <div class="p-container">
-        <div class="band-media-box band-visual-wrap">
-          <img src="assets/media/engine-architecture.webp" alt="Kamgouz Çevrimdışı Karar Motoru Mimarisi" class="band-arch-img" width="1344" height="756" loading="lazy" decoding="async" />
-          <div class="band-visual-caption">
-            <div class="k-eyebrow">GİZLİLİK VE HESAPLAMA MİMARİSİ</div>
-            <h3>Çevrimdışı, Sıfır Sunucu Bağımlılığı</h3>
-            <p>Yüklenen tüm CSV, TSV, TXT ve XLSX dosyaları yalnızca kullanıcının tarayıcısında işlenir; hiçbir veri dış sunucuya aktarılmaz.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BÖLÜM 6: Köşesi 45° Kırpılmış (Chamfered) Senaryo Kartları -->
-    <section class="p-section p-chamfer-section" id="home-curriculum">
+    <!-- BÖLÜM 4: Raporlama Sistemi Vitrini -->
+    <section class="p-section" id="home-reporting">
       <div class="p-container">
         <div class="p-section-head">
           <div>
-            <div class="k-eyebrow">04 / DERS KAPSAMI VE HAZIR VAKALAR</div>
-            <h3 class="p-h2">Hacettepe İstatistik Müfredat Modülleri</h3>
+            <div class="k-eyebrow">03 / RAPORLAMA SİSTEMİ</div>
+            <h2 class="p-h2">Tek Veri Belleğinden Yayın Kalitesinde Çıktılar</h2>
+          </div>
+          <p class="k-muted">Analiz kuyruğundaki testleri ve özel grafikleri tek tıklamayla baskıya hazır belgelere dönüştürün.</p>
+        </div>
+
+        <div class="reporting-showcase-grid">
+          <article class="report-feature-card">
+            <span class="idx-num">/0.1 · BELGE</span>
+            <h3>Otomatik PDF, Word ve Quarto Çıktısı</h3>
+            <p>Giriş, veri inceleme, varsayım matrisi, bulgular ve sonuçlardan oluşan 5 bölümlü tam A4 akademik rapor üretir.</p>
+            <span class="rfc-meta">PDF · Word (.doc) · Quarto (.qmd)</span>
+          </article>
+
+          <article class="report-feature-card">
+            <span class="idx-num">/0.2 · TABLO</span>
+            <h3>Yayın Kalitesinde APA 7 Tablolar</h3>
+            <p>Dikey çizgisiz, hizalanmış ondalık sayılarla değişken sözlüğü, Tablo 1 özetleri ve Post-Hoc güven aralıkları oluşturur.</p>
+            <span class="rfc-meta">APA 7 · Tek Tıkla TSV Kopyalama</span>
+          </article>
+
+          <article class="report-feature-card">
+            <span class="idx-num">/0.3 · SUNUM &amp; KOD</span>
+            <h3>Tek Tıkla Özet Analiz ve 16:9 Sunum</h3>
+            <p>Çoklu hipotez paketini otomatik çalıştırır; 16:9 PowerPoint (.pptx) destesi ve birleşik R / Python betiği verir.</p>
+            <span class="rfc-meta">PowerPoint (.pptx) · R &amp; Python</span>
+          </article>
+        </div>
+
+        <div class="reporting-cta-row">
+          <button type="button" class="k-btn k-btn-primary" data-goto-page="report">Rapor Oluşturmaya Başla →</button>
+          <button type="button" class="k-btn k-btn-ghost" id="btnHomeAtlas">11 Karar Şeması Atlasını Aç</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 5: Hakkında ve Hesaplama Mimarisi -->
+    <section class="p-section" id="home-about">
+      <div class="p-container about-grid">
+        <div class="about-copy">
+          <div class="k-eyebrow">04 / HAKKINDA VE MİMARİ</div>
+          <h2 class="p-h2">Akademik Müfredat Temelli, %100 Tarayıcı İçi Hesaplama</h2>
+          <p class="about-lead">
+            Kamgouz; Hacettepe Üniversitesi İstatistik Bölümü ders kapsamını esas alarak eğitim, uygulamalı veri analizi ve raporlamayı tek çatı altında sunar. Yüklenen CSV, TSV ve XLSX dosyaları hiçbir dış sunucuya gönderilmeden yalnızca tarayıcınızda işlenir.
+          </p>
+          <div class="about-stats-row">
+            <div class="about-stat"><strong>31</strong><span>İstatistiksel Test</span></div>
+            <div class="about-stat"><strong>37</strong><span>Hazır Veri Seti</span></div>
+            <div class="about-stat"><strong>174</strong><span>D3.js Grafiği</span></div>
+            <div class="about-stat"><strong>50</strong><span>Görsel Prompt</span></div>
           </div>
         </div>
-
-        <div class="chamfer-grid">
-          <article class="chamfer-card">
-            <span class="ch-tag">İST155 · İST347</span>
-            <h4>Betimsel İstatistik &amp; Aykırı Değerler</h4>
-            <p>Konum/yayılım ölçüleri, çarpıklık, basıklık, Tukey çitleri ve Z-skoru analizi.</p>
-            <div class="ch-actions">
-              <button type="button" class="k-text-link" data-open-edu="mod-descriptive">Modülü İncele</button>
-              <button type="button" class="k-btn k-btn-ghost k-btn-sm" data-try-sample="penguins" data-try-goal="one_sample">Penguins Yükle →</button>
-            </div>
-          </article>
-          <article class="chamfer-card">
-            <span class="ch-tag">İST432 · GVA</span>
-            <h4>Grafiksel Veri Analizi &amp; D3</h4>
-            <p>Histogram, Q-Q, keman, lolipop, %100 yığılmış çubuk ve 174 D3 görselleştirme.</p>
-            <div class="ch-actions">
-              <button type="button" class="k-text-link" data-open-edu="mod-gva">Modülü İncele</button>
-              <button type="button" class="k-btn k-btn-ghost k-btn-sm" data-goto-page="charts">174 Grafik →</button>
-            </div>
-          </article>
-          <article class="chamfer-card">
-            <span class="ch-tag">İST347 · İST377</span>
-            <h4>Hipotez Testleri, ANOVA &amp; Post-Hoc</h4>
-            <p>Student/Welch t, Mann–Whitney U, tek/iki yönlü ANOVA, Kruskal–Wallis, Tukey &amp; Dunn.</p>
-            <div class="ch-actions">
-              <button type="button" class="k-text-link" data-open-edu="mod-anova">Modülü İncele</button>
-              <button type="button" class="k-btn k-btn-ghost k-btn-sm" data-try-sample="toothgrowth" data-try-goal="two_way_anova">ToothGrowth →</button>
-            </div>
-          </article>
-          <article class="chamfer-card">
-            <span class="ch-tag">İST373 · ÇOK DEĞİŞKENLİ</span>
-            <h4>Kategorik, Regresyon, PCA &amp; MANOVA</h4>
-            <p>Ki-kare, Fisher, McNemar, basit/çoklu/lojistik regresyon, PCA ve kümeleme.</p>
-            <div class="ch-actions">
-              <button type="button" class="k-text-link" data-open-edu="mod-multivariate">Modülü İncele</button>
-              <button type="button" class="k-btn k-btn-ghost k-btn-sm" data-try-sample="crabs" data-try-goal="multivariate">Crabs Yükle →</button>
-            </div>
-          </article>
+        <div class="about-media">
+          <img src="assets/media/engine-architecture.webp" alt="Kamgouz İstatistiksel Hesaplama ve Karar Motoru Mimarisi" class="band-arch-img" width="1344" height="756" loading="lazy" decoding="async" />
         </div>
       </div>
     </section>
 
-    <!-- BÖLÜM 7: Bölünmüş Kontrast CTA & Çok Sütunlu Footer -->
-    <section class="p-split-cta" id="home-cta">
-      <div class="p-container split-cta-inner">
-        <div>
-          <div class="k-eyebrow">05 / HEMEN BAŞLAYIN</div>
-          <h3 class="p-h2">Verinizi Yükleyin veya 37 Hazır Setten Birini Seçin.</h3>
-        </div>
-        <div class="split-cta-actions">
-          <button type="button" class="k-btn k-btn-primary" data-goto-page="analysis">Veriyi Analizle</button>
-          <button type="button" class="k-btn k-btn-ghost" data-goto-page="report">Rapor Oluştur</button>
-        </div>
-      </div>
-    </section>
-
+    <!-- BÖLÜM 6: Sade 4 Sütunlu Footer -->
     <footer class="p-footer">
       <div class="p-container p-footer-grid">
         <div>
           <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>Kamgouz</strong></div>
-          <p class="k-muted" style="margin-top:10px;">Hacettepe Üniversitesi İstatistik Bölümü ders kapsamı esas alınarak geliştirilmiş çevrimdışı istatistiksel karar ve görselleştirme platformu.</p>
+          <p class="k-muted" style="margin-top:10px;">İstatistiksel eğitim, uygulamalı veri analizi ve yayın kalitesinde raporlama platformu.</p>
         </div>
         <div>
-          <div class="f-head">SAYFALAR</div>
-          <button type="button" class="f-link" data-goto-page="home">Ana Sayfa</button>
-          <button type="button" class="f-link" data-goto-page="education">Eğitim Modülleri</button>
-          <button type="button" class="f-link" data-goto-page="report">Araçlar · Raporlama ve Sunum</button>
-          <button type="button" class="f-link" data-goto-page="analysis">Araçlar · İstatistiksel Analiz</button>
-          <button type="button" class="f-link" data-goto-page="charts">Araçlar · Grafikler (174 D3)</button>
-          <button type="button" class="f-link" data-goto-page="prompts">Araçlar · Promptlar (50 /kod)</button>
-          <button type="button" class="f-link" data-goto-page="community">Topluluk · Blog &amp; Paylaşımlar</button>
+          <div class="f-head">EĞİTİM &amp; UYGULAMA</div>
+          <button type="button" class="f-link" data-goto-page="education">Eğitim Modülleri (8)</button>
+          <button type="button" class="f-link" data-goto-page="analysis">Veri &amp; Test Analizi (31)</button>
+          <button type="button" class="f-link" data-goto-page="charts">174 D3 Grafiği</button>
+          <button type="button" class="f-link" data-goto-page="prompts">50 Görsel Prompt</button>
         </div>
         <div>
-          <div class="f-head">KOD &amp; ÇIKTI</div>
-          <span class="f-text">R (ggplot2, stats, car)</span>
-          <span class="f-text">Python (SciPy, Statsmodels, Seaborn)</span>
+          <div class="f-head">RAPORLAMA &amp; TOPLULUK</div>
+          <button type="button" class="f-link" data-goto-page="report">Birleşik Akademik Rapor</button>
+          <button type="button" class="f-link" data-goto-page="community">Topluluk Paylaşımları</button>
           <span class="f-text">PDF, Word (.doc), PPTX, Quarto</span>
+          <span class="f-text">R (ggplot2) · Python (SciPy)</span>
+        </div>
+        <div>
+          <div class="f-head">PLATFORM &amp; KAYNAK</div>
+          <button type="button" class="f-link" data-scroll-about="true">Hakkında &amp; Gizlilik</button>
+          <button type="button" class="f-link" id="btnFooterInstall">Uygulama Olarak Kur</button>
           <a class="f-link" href="https://github.com/cookatan/Kamgouz" target="_blank" rel="noopener noreferrer">GitHub Deposu (cookatan/Kamgouz)</a>
         </div>
       </div>
       <div class="p-container p-footer-bottom">
-        <span>© 2026 Kamgouz · Akademik İstatistik ve Veri Analizi Platformu</span>
-        <span>v9.2 · 60-30-10 Al &amp; Kırık Beyaz Editoryal Tasarım Sistemi</span>
+        <span>© 2026 Kamgouz · İstatistiksel Eğitim, Örnek ve Raporlama Platformu</span>
+        <span>v10.0 · 60-30-10 Açık Tema Tasarım Sistemi</span>
       </div>
     </footer>
   </section>
@@ -496,6 +603,12 @@
         </div>
       </aside>
       <div class="edu-content" id="eduContentContainer"></div>
+      <aside class="edu-toc-rail" aria-label="Modül içindekiler">
+        <div class="sticky-toc-box">
+          <div class="sticky-toc-title">İÇİNDEKİLER</div>
+          <nav id="eduStickyToc" class="sticky-toc-list" aria-label="Modül başlıkları"></nav>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -888,7 +1001,15 @@
               <button type="button" class="btn btn-sm" id="btnShareReportBlog">Toplulukta Paylaş</button>
             </div>
           </div>
-          <div class="a4-wrap" id="reportPreviewContainer"></div>
+          <div class="rpt-doc-layout">
+            <aside class="rpt-toc-rail" aria-label="Rapor içindekiler">
+              <div class="sticky-toc-box">
+                <div class="sticky-toc-title">RAPOR İÇİNDEKİLER</div>
+                <nav id="reportStickyToc" class="sticky-toc-list" aria-label="Rapor bölümleri"></nav>
+              </div>
+            </aside>
+            <div class="a4-wrap" id="reportPreviewContainer"></div>
+          </div>
         </div>
       </div>
 
@@ -1203,41 +1324,41 @@
     </div>
   </div>
 
-  <script src="src/vendor/d3.v7.min.js?v=9.2" defer></script>
-  <script src="src/vendor/topojson-client.min.js?v=9.2" defer></script>
-  <script src="src/vendor/d3-sankey.min.js?v=9.2" defer></script>
-  <script src="src/vendor/kamgouz-geo.js?v=9.2" defer></script>
-  <script src="src/core/distributions.js?v=9.2" defer></script>
-  <script src="src/core/descriptive.js?v=9.2" defer></script>
-  <script src="src/core/assumptions.js?v=9.2" defer></script>
-  <script src="src/core/tests.js?v=9.2" defer></script>
-  <script src="src/core/multivariate.js?v=9.2" defer></script>
-  <script src="src/io/parser.js?v=9.2" defer></script>
-  <script src="src/io/sample-datasets.js?v=9.2" defer></script>
-  <script src="src/io/storage-manager.js?v=9.2" defer></script>
-  <script src="src/viz/d3-dataset-adapter.js?v=9.2" defer></script>
-  <script src="src/engine/profiler.js?v=9.2" defer></script>
-  <script src="src/engine/data-prep.js?v=9.2" defer></script>
-  <script src="src/engine/decision-tree.js?v=9.2" defer></script>
-  <script src="src/engine/interpreter.js?v=9.2" defer></script>
-  <script src="src/engine/r-codegen.js?v=9.2" defer></script>
-  <script src="src/viz/flowchart.js?v=9.2" defer></script>
-  <script src="src/viz/output-palettes.js?v=9.2" defer></script>
-  <script src="src/viz/charts.js?v=9.2" defer></script>
-  <script src="src/viz/d3-gallery-data.js?v=9.2" defer></script>
-  <script src="src/viz/d3-gallery-renderers.js?v=9.2" defer></script>
-  <script src="src/viz/prismind-prompts-data.js?v=9.2" defer></script>
-  <script src="src/report/pptx-exporter.js?v=9.2" defer></script>
-  <script src="src/report/table-builder.js?v=9.2" defer></script>
-  <script src="src/report/report-builder.js?v=9.2" defer></script>
-  <script src="src/report/slides-builder.js?v=9.2" defer></script>
-  <script src="src/ui/custom-select.js?v=9.2" defer></script>
-  <script src="src/ui/education.js?v=9.2" defer></script>
-  <script src="src/ui/charts-gallery.js?v=9.2" defer></script>
-  <script src="src/ui/prompts-gallery.js?v=9.2" defer></script>
-  <script src="src/ui/command-palette.js?v=9.2" defer></script>
-  <script src="src/ui/account-panel.js?v=9.2" defer></script>
-  <script src="src/ui/community-blog.js?v=9.2" defer></script>
-  <script src="src/ui/app.js?v=9.2" defer></script>
+  <script src="src/vendor/d3.v7.min.js?v=10.0" defer></script>
+  <script src="src/vendor/topojson-client.min.js?v=10.0" defer></script>
+  <script src="src/vendor/d3-sankey.min.js?v=10.0" defer></script>
+  <script src="src/vendor/kamgouz-geo.js?v=10.0" defer></script>
+  <script src="src/core/distributions.js?v=10.0" defer></script>
+  <script src="src/core/descriptive.js?v=10.0" defer></script>
+  <script src="src/core/assumptions.js?v=10.0" defer></script>
+  <script src="src/core/tests.js?v=10.0" defer></script>
+  <script src="src/core/multivariate.js?v=10.0" defer></script>
+  <script src="src/io/parser.js?v=10.0" defer></script>
+  <script src="src/io/sample-datasets.js?v=10.0" defer></script>
+  <script src="src/io/storage-manager.js?v=10.0" defer></script>
+  <script src="src/viz/d3-dataset-adapter.js?v=10.0" defer></script>
+  <script src="src/engine/profiler.js?v=10.0" defer></script>
+  <script src="src/engine/data-prep.js?v=10.0" defer></script>
+  <script src="src/engine/decision-tree.js?v=10.0" defer></script>
+  <script src="src/engine/interpreter.js?v=10.0" defer></script>
+  <script src="src/engine/r-codegen.js?v=10.0" defer></script>
+  <script src="src/viz/flowchart.js?v=10.0" defer></script>
+  <script src="src/viz/output-palettes.js?v=10.0" defer></script>
+  <script src="src/viz/charts.js?v=10.0" defer></script>
+  <script src="src/viz/d3-gallery-data.js?v=10.0" defer></script>
+  <script src="src/viz/d3-gallery-renderers.js?v=10.0" defer></script>
+  <script src="src/viz/prismind-prompts-data.js?v=10.0" defer></script>
+  <script src="src/report/pptx-exporter.js?v=10.0" defer></script>
+  <script src="src/report/table-builder.js?v=10.0" defer></script>
+  <script src="src/report/report-builder.js?v=10.0" defer></script>
+  <script src="src/report/slides-builder.js?v=10.0" defer></script>
+  <script src="src/ui/custom-select.js?v=10.0" defer></script>
+  <script src="src/ui/education.js?v=10.0" defer></script>
+  <script src="src/ui/charts-gallery.js?v=10.0" defer></script>
+  <script src="src/ui/prompts-gallery.js?v=10.0" defer></script>
+  <script src="src/ui/command-palette.js?v=10.0" defer></script>
+  <script src="src/ui/account-panel.js?v=10.0" defer></script>
+  <script src="src/ui/community-blog.js?v=10.0" defer></script>
+  <script src="src/ui/app.js?v=10.0" defer></script>
 </body>
 </html>

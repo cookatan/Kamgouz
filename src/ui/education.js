@@ -37,6 +37,8 @@
     {
       id: 'mod-descriptive',
       order: 1,
+      level: 'Başlangıç',
+      duration: '15 dk',
       shortTitle: 'Betimsel İstatistik & Aykırı Değer',
       title: 'Betimsel İstatistikler, Dağılım Şekli ve Aykırı Değerler',
       sources: ['İST155 Ders 9–10', 'İST347 Böl. 7'],
@@ -104,6 +106,8 @@
     {
       id: 'mod-gva',
       order: 2,
+      level: 'Başlangıç',
+      duration: '20 dk',
       shortTitle: 'Grafiksel Veri Analizi (İST432)',
       title: 'Grafiksel Veri Analizi ve Doğru Grafik Seçimi',
       sources: ['İST432 GVA', 'İST347 Böl. 6'],
@@ -164,6 +168,8 @@
     {
       id: 'mod-assumptions',
       order: 3,
+      level: 'Başlangıç',
+      duration: '15 dk',
       shortTitle: 'Normallik & Varyans Homojenliği',
       title: 'Normallik ve Varyans Homojenliği Denetimi',
       sources: ['İST155 Ders 9', 'İST347 Böl. 9.7 & 11.3'],
@@ -224,6 +230,8 @@
     {
       id: 'mod-two-sample',
       order: 4,
+      level: 'Orta',
+      duration: '20 dk',
       shortTitle: 'Tek & İki Örneklem Testleri',
       title: 'Hipotez Testi Mantığı, Tek ve İki Örneklem Testleri',
       sources: ['İST156 Ders 5–6', 'İST347 Böl. 11', 'İST377'],
@@ -280,6 +288,8 @@
     {
       id: 'mod-anova',
       order: 5,
+      level: 'Orta',
+      duration: '25 dk',
       shortTitle: 'ANOVA, Kruskal–Wallis & Post-Hoc',
       title: 'Varyans Analizi (ANOVA), Kruskal–Wallis ve Post-Hoc Testler',
       sources: ['İST347 Böl. 12', 'birthwt Uygulaması'],
@@ -352,6 +362,8 @@
     {
       id: 'mod-categorical',
       order: 6,
+      level: 'Orta',
+      duration: '18 dk',
       shortTitle: 'Ki-Kare & Fisher Kesin Testi',
       title: 'Kategorik Veri Analizi: Ki-Kare ve Fisher Kesin Testi',
       sources: ['İST347 Böl. 7.5 & 11.9', 'İST373', 'İST377'],
@@ -401,6 +413,8 @@
     {
       id: 'mod-regression',
       order: 7,
+      level: 'İleri',
+      duration: '25 dk',
       shortTitle: 'Korelasyon & Regresyon',
       title: 'Korelasyon ve Doğrusal / Lojistik Regresyon',
       sources: ['İST156 Ders 7–8', 'İST347 Böl. 13'],
@@ -466,6 +480,8 @@
     {
       id: 'mod-multivariate',
       order: 8,
+      level: 'İleri',
+      duration: '25 dk',
       shortTitle: 'PCA, MANOVA & Kümeleme',
       title: 'Çok Değişkenli Çözümleme: PCA, MANOVA ve Kümeleme',
       sources: ['Çok Değişkenli Çözümleme', 'İST432'],
@@ -608,7 +624,7 @@
           <span class="edu-nav-num">${m.order}</span>
           <span class="edu-nav-meta">
             <strong>${esc(m.shortTitle)}</strong>
-            <small>${esc(m.sources.join(' · '))}</small>
+            <small>${esc(m.level || 'Orta')} · ${esc(m.duration || '20 dk')} · ${esc(m.sources[0] || '')}</small>
           </span>
           <button type="button" class="fav-star-btn ${isFav ? 'is-fav' : ''}" data-fav-edu="${esc(m.id)}" aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${esc(m.shortTitle)} favorilere ${isFav ? 'çıkar' : 'ekle'}" title="${isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}" style="margin-left:auto;flex-shrink:0;">${isFav ? '★' : '☆'}</button>
         </div>
@@ -707,14 +723,15 @@
         </div>
         <div class="chart-card">${svg}${gvaMeta.desc ? `<div class="chart-meta-box"><div><strong>Açıklama:</strong> ${esc(gvaMeta.desc)}</div><div><strong>Önerilen Veri Türü:</strong> ${esc(gvaMeta.recommendedData)}</div></div>` : ''}</div>
         ${gvaSnippet ? `<div style="margin-top:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:8px;flex-wrap:wrap;">
             <strong style="font-size:11.5px;color:var(--text-muted);">${eduState.gvaCodeLang === 'py' ? 'Python Karşılığı:' : 'R Karşılığı:'}</strong>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:6px;align-items:center;">
               <button type="button" class="k-pill ${eduState.gvaCodeLang === 'r' ? 'active' : ''}" data-edu-gva-lang="r">R</button>
               <button type="button" class="k-pill ${eduState.gvaCodeLang === 'py' ? 'active' : ''}" data-edu-gva-lang="py">Python</button>
+              <button type="button" class="code-copy-btn" id="btnEduCopyGva">Kopyala</button>
             </div>
           </div>
-          <pre class="code-block" style="margin-top:5px;padding:10px 13px;font-size:11.6px;">${esc(gvaSnippet)}</pre>
+          <pre class="code-block" id="eduGvaCodeOutput" style="margin-top:5px;padding:10px 13px;font-size:11.6px;">${esc(gvaSnippet)}</pre>
         </div>` : ''}
       </div>`;
     }
@@ -768,6 +785,7 @@
         <div class="edu-hero">
           <div class="edu-source-row" style="align-items:center;">
             <span class="badge badge-primary">Modül ${mod.order} / ${MODULES.length}</span>
+            <span class="edu-lvl-badge" data-level="${esc(mod.level || 'Orta')}">${esc(mod.level || 'Orta')} · ${esc(mod.duration || '20 dk')}</span>
             ${mod.sources.map(src => `<span class="badge badge-info">${esc(src)}</span>`).join('')}
             <button type="button" class="btn btn-sm fav-edu-head-btn ${modIsFav ? 'is-fav' : ''}" id="btnEduFavModule" aria-pressed="${modIsFav ? 'true' : 'false'}" style="margin-left:auto;">${modIsFav ? '★ Favorilerde' : '☆ Modülü Favorile'}</button>
           </div>
@@ -935,6 +953,40 @@
           });
         }
       });
+
+      const gvaCopyBtn = document.getElementById('btnEduCopyGva');
+      const gvaCodeEl = document.getElementById('eduGvaCodeOutput');
+      if (gvaCopyBtn && gvaCodeEl && navigator.clipboard) {
+        gvaCopyBtn.addEventListener('click', () => {
+          navigator.clipboard.writeText(gvaCodeEl.textContent || '').then(() => {
+            gvaCopyBtn.textContent = 'Kopyalandı';
+            setTimeout(() => { gvaCopyBtn.textContent = 'Kopyala'; }, 1500);
+          });
+        });
+      }
+
+      const eduTocEl = document.getElementById('eduStickyToc');
+      if (eduTocEl) {
+        const tocItems = [
+          { id: 'edu-goals', label: 'Öğrenme Hedefleri', sub: false },
+          ...mod.sections.map((s, idx) => ({ id: `edu-sec-${idx}`, label: s.heading, sub: false })),
+          ...(mod.hasGvaLab ? [{ id: 'edu-gva-lab', label: 'Grafik Laboratuvarı', sub: false }] : []),
+          { id: 'edu-live-demo', label: 'Canlı Örnek Analizi', sub: false },
+          { id: 'edu-demo-charts', label: 'Örnek Grafikler', sub: true },
+          { id: 'edu-demo-rcode', label: 'R & Python Kodu', sub: true }
+        ];
+        eduTocEl.innerHTML = tocItems.map(it =>
+          `<button type="button" class="sticky-toc-link ${it.sub ? 'is-sub' : ''}" data-edu-jump="${esc(it.id)}">${esc(it.label)}</button>`
+        ).join('');
+        eduTocEl.querySelectorAll('[data-edu-jump]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            eduTocEl.querySelectorAll('.sticky-toc-link').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const el = document.getElementById(btn.dataset.eduJump);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
 
       const CROSS_LINKS = {
         'mod-descriptive': {
